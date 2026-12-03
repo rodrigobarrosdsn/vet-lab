@@ -1,2 +1,73 @@
 # vet-lab
-Repositório utilizado para o código do sistema megavet
+
+A veterinary clinic management system, built as a study lab.
+
+This is an "impossible project": a system much bigger than one person should build, used to apply one architecture topic per week and to **manufacture the problems** each topic solves (concurrency, load, failures, 100 million rows) instead of waiting for them to show up.
+
+- **Not a product.** No real clinic runs on it.
+- **Fictitious data only.** No real pet owners, ever.
+- **One topic per week, in a fixed order.** A module exists only when a topic needs it.
+
+## Stack
+
+Python 3.12 · FastAPI · SQLAlchemy 2 (async, psycopg 3) · PostgreSQL 16 · Docker Compose
+
+## Run
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+curl localhost:8000/health        # {"status":"ok"}
+```
+
+- API docs: <http://localhost:8000/docs>
+- Tests: `docker compose exec api pytest`
+- Concurrent bookings for one slot: `docker compose exec api python scripts/concurrent_bookings.py 50`
+- Reset the database (re-runs `db/init/*.sql`): `docker compose down -v`
+
+## Pre-commit
+
+Every commit runs these checks:
+
+- **Files:** LF line endings, final newline, no trailing spaces, valid YAML and TOML, no merge markers, no large files.
+- **Secrets:** no `.env` file, no private keys, no tokens (gitleaks).
+- **Python:** Ruff lint and format. The rules live in [`pyproject.toml`](pyproject.toml), so the editor applies the same ones.
+- **Tests:** a test name has an action and a condition, `test_<action>_when_<condition>`. A name like `test_ok` fails.
+- **Commit message:** starts with `feat:`, `fix:`, `refactor:`, `docs:`, `test:` or `chore:`.
+
+```bash
+uv tool install pre-commit --with pre-commit-uv   # once per machine
+pre-commit install                                 # once per clone
+pre-commit run --all-files                         # check every tracked file now
+```
+
+`pre-commit-uv` builds the hook environments with uv, which ignores a global `pip.conf`, such as one pointing at a private package index.
+
+## Layout
+
+```text
+main/
+├── app.py           # FastAPI app, lifespan (startup/shutdown), routers
+├── config.py        # Settings from env + initialize()/shutdown()
+├── db.py            # async engine, session factory, get_session dependency
+├── routes/          # one module per resource, aggregated in __init__.py
+└── schemas/         # Pydantic request/response schemas
+db/init/             # schema and seed, run by Postgres on first start
+scripts/             # tools that manufacture problems (load, concurrency)
+tests/               # pytest; conftest.py starts the app against the real database
+docs/adr/            # architecture decision records
+pyproject.toml       # Ruff rules (lint and format)
+.pre-commit-config.yaml  # hooks run on every commit
+```
+
+## Progress
+
+| # | Topic | What changed in the system | Problem manufactured | Commit |
+|---|---|---|---|---|
+| 3 | Consistency and transactions | One vet, one time slot | 50 concurrent bookings for the same slot | — |
+
+Decisions live in [`docs/adr/`](docs/adr/).
+
+## License
+
+[MIT](LICENSE)
