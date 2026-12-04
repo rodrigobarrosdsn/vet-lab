@@ -1,7 +1,7 @@
-# Based on the SaQ template (saq-git/.pre-commit-config.yaml), extended for this repo.
-# Setup once per clone: pre-commit install
+# Setup once per clone: pre-commit install   (and `npm ci` in web/ for the ESLint hook)
 # Run on every file:    pre-commit run --all-files
 # Ruff rules live in pyproject.toml, so the editor and this hook agree.
+# This is the only git hook manager in the repo: no Husky in web/.
 
 default_install_hook_types: [pre-commit, commit-msg]
 default_stages: [pre-commit]
@@ -52,7 +52,17 @@ repos:
         entry: 'def test_[^_(]*\('
         files: ^tests/.*\.py$
 
-  # Commit messages: SaQ prefixes (feat:, fix:, refactor:, docs:, test:) plus chore:.
+  # Web: ESLint with web/eslint.config.mjs, the same check as `npm run lint` in web/.
+  - repo: local
+    hooks:
+      - id: web-eslint
+        name: eslint (web)
+        language: system
+        entry: npm --prefix web run lint -- --max-warnings=0
+        files: ^web/.*\.(ts|tsx|js|mjs)$
+        pass_filenames: false
+
+  # Commit messages: Conventional Commits prefixes (feat:, fix:, refactor:, docs:, test:, chore:).
   - repo: https://github.com/compilerla/conventional-pre-commit
     rev: v4.5.0
     hooks:
