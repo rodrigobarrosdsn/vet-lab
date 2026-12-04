@@ -10,7 +10,9 @@ This is an "impossible project": a system much bigger than one person should bui
 
 ## Stack
 
-Python 3.12 · FastAPI · SQLAlchemy 2 (async, psycopg 3) · PostgreSQL 16 · Docker Compose
+- **API:** Python 3.12 · FastAPI · SQLAlchemy 2 (async, psycopg 3) · PostgreSQL 16
+- **Web:** Next.js 16 · React 19 · TypeScript · Tailwind CSS 4 · shadcn/ui · TanStack Query ([`web/README.md`](web/README.md))
+- **Both:** Docker Compose, one repository ([ADR 0001](docs/adr/0001-frontend-in-the-same-repository.md))
 
 ## Run
 
@@ -20,6 +22,7 @@ docker compose up --build -d
 curl localhost:8000/health        # {"status":"ok"}
 ```
 
+- Web: <http://localhost:3000> (calls the API through `/api/*`)
 - API docs: <http://localhost:8000/docs>
 - Tests: `docker compose exec api pytest`
 - Concurrent bookings for one slot: `docker compose exec api python scripts/concurrent_bookings.py 50`
@@ -32,6 +35,7 @@ Every commit runs these checks:
 - **Files:** LF line endings, final newline, no trailing spaces, valid YAML and TOML, no merge markers, no large files.
 - **Secrets:** no `.env` file, no private keys, no tokens (gitleaks).
 - **Python:** Ruff lint and format. The rules live in [`pyproject.toml`](pyproject.toml), so the editor applies the same ones.
+- **Web:** ESLint on `web/` when a staged file is under it. Needs `npm ci` in `web/` once.
 - **Tests:** a test name has an action and a condition, `test_<action>_when_<condition>`. A name like `test_ok` fails.
 - **Commit message:** starts with `feat:`, `fix:`, `refactor:`, `docs:`, `test:` or `chore:`.
 
@@ -56,6 +60,7 @@ db/init/             # schema and seed, run by Postgres on first start
 scripts/             # tools that manufacture problems (load, concurrency)
 tests/               # pytest; conftest.py starts the app against the real database
 docs/adr/            # architecture decision records
+web/                 # Next.js frontend, see web/README.md
 pyproject.toml       # Ruff rules (lint and format)
 .pre-commit-config.yaml  # hooks run on every commit
 ```

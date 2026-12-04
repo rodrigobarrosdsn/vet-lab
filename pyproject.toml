@@ -1,5 +1,5 @@
 # Ruff settings, read by pre-commit, the editor and the ruff CLI alike.
-# Each rule set below enforces a written SaQ convention (apps-v3 guideline, python.md).
+# Each rule set below enforces one of this repo's conventions; the comment says which.
 
 [tool.ruff]
 target-version = "py312"
@@ -26,7 +26,7 @@ select = [
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = [
     "S101", # pytest is built on assert
-    "ANN",  # fixtures and test functions stay unannotated, as in SaQ tests
+    "ANN",  # fixtures and test functions stay unannotated
 ]
 "scripts/**" = ["T20"] # command-line tools print their result
 
@@ -42,7 +42,7 @@ extend-immutable-calls = [
 ]
 
 [tool.ruff.lint.flake8-tidy-imports]
-# SaQ services import sibling routers relatively in routes/__init__.py (from .x import router);
+# Sibling routers are imported relatively in routes/__init__.py (from .x import router);
 # anything that climbs to a parent package must be absolute (from main.x import ...).
 ban-relative-imports = "parents"
 

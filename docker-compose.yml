@@ -23,7 +23,22 @@ services:
         condition: service_healthy
     volumes:
       - .:/code
-    command: uvicorn main.app:app --host 0.0.0.0 --port 8000 --reload
+    command: uvicorn main.app:app --host 0.0.0.0 --port 8000 --reload --reload-dir main
+
+  web:
+    build: ./web
+    environment:
+      API_URL: http://api:8000
+      NEXT_TELEMETRY_DISABLED: "1"
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    volumes:
+      - ./web:/web
+      # The image's node_modules (built for its OS), not whatever the host has in web/.
+      # After a dependency change: docker compose up --build --renew-anon-volumes web
+      - /web/node_modules
 
 volumes:
   pgdata:
