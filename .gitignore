@@ -15,7 +15,9 @@ __pycache__/
 *.csv
 data/
 
-# OS / editor
+# OS / editor. Formatter settings stay in the repo; personal editor files do not.
 .DS_Store
-.vscode/
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
 .idea/

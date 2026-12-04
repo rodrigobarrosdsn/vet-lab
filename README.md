@@ -34,7 +34,7 @@ Every commit runs these checks:
 
 - **Files:** LF line endings, final newline, no trailing spaces, valid YAML and TOML, no merge markers, no large files.
 - **Secrets:** no `.env` file, no private keys, no tokens (gitleaks).
-- **Python:** Ruff lint and format. The rules live in [`pyproject.toml`](pyproject.toml), so the editor applies the same ones.
+- **Python:** Ruff lint and format. The rules live in [`pyproject.toml`](pyproject.toml). The same Ruff runs on commit, on save in the editor (Ruff extension, [`.vscode/settings.json`](.vscode/settings.json)), and after the agent edits a `.py` file ([`.cursor/hooks.json`](.cursor/hooks.json)).
 - **Web:** ESLint on `web/` when a staged file is under it. Needs `npm ci` in `web/` once.
 - **Tests:** a test name has an action and a condition, `test_<action>_when_<condition>`. A name like `test_ok` fails.
 - **Commit message:** starts with `feat:`, `fix:`, `refactor:`, `docs:`, `test:` or `chore:`.
