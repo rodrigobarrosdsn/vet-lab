@@ -1,10 +1,13 @@
 import uuid
 from datetime import timedelta
 
+import jwt
 from sqlalchemy import select
 
+from main.auth.security import hash_password
+from main.config import settings
 from main.models import Group, Permission, StaffToken, StaffUser, Tenant
-from tests.conftest import bearer, login
+from tests.conftest import STAFF_PASSWORD, bearer, login
 
 CATALOG = {
     "permission:read",
@@ -460,3 +463,70 @@ def test_resend_activation_replaces_token_when_called(
     assert len(tokens) == 2
     assert tokens[0].used_at is not None
     assert tokens[1].used_at is None
+
+
+def test_staff_login_scopes_match_group_when_assigned(
+    client, db, admin_headers, megavet
+) -> None:
+    created = client.post(
+        "/v1/staff/",
+        headers=admin_headers,
+        json={
+            "email": _new_email(),
+            "name": "Shift Worker",
+            "group_id": _group_id(db, megavet, "Reception"),
+        },
+    ).json()
+    user = db.get(StaffUser, created["id"])
+    user.password_hash = hash_password(STAFF_PASSWORD)
+    user.is_active = True
+    db.commit()
+
+    first = login(client, user.email, STAFF_PASSWORD).json()["access_token"]
+    client.patch(
+        f"/v1/staff/{user.id}",
+        headers=admin_headers,
+        json={"group_id": _group_id(db, megavet, "Clinician")},
+    )
+    second = login(client, user.email, STAFF_PASSWORD).json()["access_token"]
+
+    assert set(_scopes(first)) == RECEPTION
+    assert set(_scopes(second)) == CLINICIAN
+
+
+def test_groups_list_returns_401_when_no_token(client) -> None:
+    assert client.get("/v1/groups/").status_code == 401
+    assert client.get("/v1/staff/").status_code == 401
+    assert client.get("/v1/permissions/").status_code == 401
+
+
+def test_groups_list_excludes_other_tenant(
+    client, db, admin_headers, make_tenant, make_staff
+) -> None:
+    other = make_tenant()
+    other_admin, password = make_staff("Admin", tenant=other)
+    other_headers = bearer(
+        login(client, other_admin.email, password, tenant_slug=other.slug).json()[
+            "access_token"
+        ]
+    )
+    other_group_ids = set(
+        db.scalars(select(Group.id).where(Group.tenant_id == other.id))
+    )
+
+    mine = client.get("/v1/groups/?limit=100", headers=admin_headers).json()
+    theirs = client.get("/v1/groups/?limit=100", headers=other_headers).json()
+    their_staff = client.get("/v1/staff/?limit=100", headers=other_headers).json()
+    cross_get = client.get(f"/v1/groups/{min(other_group_ids)}", headers=admin_headers)
+    cross_staff = client.get(f"/v1/staff/{other_admin.id}", headers=admin_headers)
+
+    assert other_group_ids.isdisjoint({g["id"] for g in mine["results"]})
+    assert {g["id"] for g in theirs["results"]} == other_group_ids
+    assert theirs["count"] == 2
+    assert [s["id"] for s in their_staff["results"]] == [other_admin.id]
+    assert cross_get.status_code == 404
+    assert cross_staff.status_code == 404
+
+
+def _scopes(token):
+    return jwt.decode(token, settings.JWT_SECRET, algorithms=["HS256"])["scopes"]

@@ -408,9 +408,10 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Named tests from Checks exist and pass
+- [x] Named tests from Checks exist and pass
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---
