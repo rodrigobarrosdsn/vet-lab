@@ -23,15 +23,17 @@ async def get_tenant_pet(session: AsyncSession, tenant_id: int, pet_id: int) -> 
 async def list_pets(
     request: Request,
     tutor_id: int = Query(),
+    include_inactive: bool = Query(default=False),
     params: PageParams = Depends(page_params),
     caller: CurrentStaff = require_scopes(Scopes.PET_READ),
     session: AsyncSession = Depends(get_session),
 ) -> PetPageSchema:
-    stmt = (
-        select(Pet)
-        .where(Pet.tenant_id == caller.tenant_id, Pet.tutor_id == tutor_id)
-        .order_by(Pet.id)
+    stmt = select(Pet).where(
+        Pet.tenant_id == caller.tenant_id, Pet.tutor_id == tutor_id
     )
+    if not include_inactive:
+        stmt = stmt.where(Pet.is_active.is_(True))
+    stmt = stmt.order_by(Pet.id)
     count, next_url, previous_url, rows = await paginate(session, stmt, request, params)
     return PetPageSchema(
         count=count,
@@ -90,6 +92,32 @@ async def update_pet(
     pet = await get_tenant_pet(session, caller.tenant_id, pet_id)
     for field, value in body.model_dump(exclude_unset=True).items():
         setattr(pet, field, value)
+    await session.commit()
+    await session.refresh(pet)
+    return PetSchema.model_validate(pet)
+
+
+@router.delete("/{pet_id}", response_model=PetSchema)
+async def deactivate_pet(
+    pet_id: int,
+    caller: CurrentStaff = require_scopes(Scopes.PET_MANAGE),
+    session: AsyncSession = Depends(get_session),
+) -> PetSchema:
+    pet = await get_tenant_pet(session, caller.tenant_id, pet_id)
+    pet.is_active = False
+    await session.commit()
+    await session.refresh(pet)
+    return PetSchema.model_validate(pet)
+
+
+@router.patch("/{pet_id}/activate", response_model=PetSchema)
+async def activate_pet(
+    pet_id: int,
+    caller: CurrentStaff = require_scopes(Scopes.PET_MANAGE),
+    session: AsyncSession = Depends(get_session),
+) -> PetSchema:
+    pet = await get_tenant_pet(session, caller.tenant_id, pet_id)
+    pet.is_active = True
     await session.commit()
     await session.refresh(pet)
     return PetSchema.model_validate(pet)
