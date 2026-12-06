@@ -1,3 +1,5 @@
+import uuid
+
 from sqlalchemy import select
 
 from main.models import Group, Permission, Tenant
@@ -105,3 +107,146 @@ def test_permissions_list_paginates_when_limit_small(client, admin_headers) -> N
     assert len(page3["results"]) == len(CATALOG) - 10
     assert page3["next"] is None
     assert "page=2" in page3["previous"]
+
+
+def _perm_ids(db, *names):
+    return [
+        p.id for p in db.scalars(select(Permission).where(Permission.name.in_(names)))
+    ]
+
+
+def _unique(prefix):
+    return f"{prefix} {uuid.uuid4().hex[:8]}"
+
+
+def test_create_group_when_admin(client, db, admin_headers, megavet) -> None:
+    name = _unique("Plantão")
+
+    response = client.post(
+        "/v1/groups/",
+        headers=admin_headers,
+        json={"name": name, "permission_ids": _perm_ids(db, "appointment:read")},
+    )
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["name"] == name
+    assert [p["name"] for p in body["permissions"]] == ["appointment:read"]
+    stored = db.get(Group, body["id"])
+    assert stored.tenant_id == megavet.id
+    assert [p.name for p in stored.permissions] == ["appointment:read"]
+    listed = client.get("/v1/groups/?limit=100", headers=admin_headers).json()
+    assert name in {g["name"] for g in listed["results"]}
+
+
+def test_create_group_returns_400_when_permission_unknown(
+    client, db, admin_headers
+) -> None:
+    name = _unique("Bad")
+
+    response = client.post(
+        "/v1/groups/",
+        headers=admin_headers,
+        json={"name": name, "permission_ids": [*_perm_ids(db, "pet:read"), 999999]},
+    )
+
+    assert response.status_code == 400
+    assert db.scalar(select(Group).where(Group.name == name)) is None
+
+
+def test_create_group_returns_403_when_missing_scope(client, db, make_staff) -> None:
+    headers = _token_headers(client, make_staff, "Reception")
+    name = _unique("Nope")
+
+    create = client.post(
+        "/v1/groups/",
+        headers=headers,
+        json={"name": name, "permission_ids": _perm_ids(db, "pet:read")},
+    )
+    reception = db.scalar(select(Group).where(Group.name == "Reception"))
+    update = client.patch(
+        f"/v1/groups/{reception.id}", headers=headers, json={"name": "Hacked"}
+    )
+
+    assert create.status_code == 403
+    assert update.status_code == 403
+    assert db.scalar(select(Group).where(Group.name == name)) is None
+
+
+def test_update_group_replaces_permissions_when_admin(
+    client, db, admin_headers
+) -> None:
+    created = client.post(
+        "/v1/groups/",
+        headers=admin_headers,
+        json={"name": _unique("Temp"), "permission_ids": _perm_ids(db, "pet:read")},
+    ).json()
+    new_name = _unique("Renamed")
+
+    response = client.patch(
+        f"/v1/groups/{created['id']}",
+        headers=admin_headers,
+        json={
+            "name": new_name,
+            "permission_ids": _perm_ids(db, "crm:read", "crm:manage"),
+        },
+    )
+
+    assert response.status_code == 200
+    assert response.json()["name"] == new_name
+    assert {p["name"] for p in response.json()["permissions"]} == {
+        "crm:read",
+        "crm:manage",
+    }
+    fetched = client.get(f"/v1/groups/{created['id']}", headers=admin_headers).json()
+    assert fetched == response.json()
+
+
+def test_update_group_returns_400_when_permission_unknown(
+    client, db, admin_headers
+) -> None:
+    created = client.post(
+        "/v1/groups/",
+        headers=admin_headers,
+        json={"name": _unique("Temp"), "permission_ids": _perm_ids(db, "pet:read")},
+    ).json()
+
+    response = client.patch(
+        f"/v1/groups/{created['id']}",
+        headers=admin_headers,
+        json={"permission_ids": [999999]},
+    )
+
+    assert response.status_code == 400
+
+
+def test_delete_group_returns_409_when_members_exist(
+    client, db, admin_headers, make_staff
+) -> None:
+    created = client.post(
+        "/v1/groups/",
+        headers=admin_headers,
+        json={"name": _unique("Busy"), "permission_ids": _perm_ids(db, "pet:read")},
+    ).json()
+    empty = client.post(
+        "/v1/groups/",
+        headers=admin_headers,
+        json={"name": _unique("Empty"), "permission_ids": _perm_ids(db, "pet:read")},
+    ).json()
+    user, _ = make_staff("Reception")
+    user.group_id = created["id"]
+    db.commit()
+
+    busy = client.delete(f"/v1/groups/{created['id']}", headers=admin_headers)
+    removed = client.delete(f"/v1/groups/{empty['id']}", headers=admin_headers)
+
+    assert busy.status_code == 409
+    assert (
+        client.get(f"/v1/groups/{created['id']}", headers=admin_headers).status_code
+        == 200
+    )
+    assert removed.status_code == 204
+    assert (
+        client.get(f"/v1/groups/{empty['id']}", headers=admin_headers).status_code
+        == 404
+    )
