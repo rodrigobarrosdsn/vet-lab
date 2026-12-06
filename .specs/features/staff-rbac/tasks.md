@@ -46,73 +46,73 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 **Run api**: `docker compose exec -T api pytest tests/test_auth.py tests/test_rbac.py tests/test_auth_crypto.py tests/test_appointments.py tests/test_health.py -v`
 
 **C1** - Valid login returns access JWT with sub, tenant_id, scopes (AUTH-01, AC 1)
-Proof: run api | PASSED test_login_returns_jwt_when_credentials_valid
+Proof: run api | test_login_returns_jwt_when_credentials_valid PASSED
 
 **C2** - Wrong password returns 401 without field hint (AUTH-01, AC 2)
-Proof: run api | PASSED test_login_returns_401_when_password_wrong
+Proof: run api | test_login_returns_401_when_password_wrong PASSED
 
 **C3** - Inactive user returns 401 (AUTH-01, AC 3)
-Proof: run api | PASSED test_login_returns_401_when_user_inactive
+Proof: run api | test_login_returns_401_when_user_inactive PASSED
 
 **C4** - Password stored hashed never plaintext (AUTH-01, AC 4)
-Proof: run api | PASSED test_staff_password_is_hashed_when_activated
+Proof: run api | test_staff_password_is_hashed_when_activated PASSED
 
 **C5** - Valid Bearer accepted on protected route (AUTH-01, AC 5)
-Proof: run api | PASSED test_me_returns_profile_when_bearer_valid
+Proof: run api | test_me_returns_profile_when_bearer_valid PASSED
 
 **C6** - Admin creates group with catalog permissions (RBAC-01, AC 1)
-Proof: run api | PASSED test_create_group_when_admin
+Proof: run api | test_create_group_when_admin PASSED
 
 **C7** - Unknown permission id on group returns 400 (RBAC-01, AC 4)
-Proof: run api | PASSED test_create_group_returns_400_when_permission_unknown
+Proof: run api | test_create_group_returns_400_when_permission_unknown PASSED
 
 **C8** - Caller without role:manage gets 403 on group create (RBAC-01, AC 5)
-Proof: run api | PASSED test_create_group_returns_403_when_missing_scope
+Proof: run api | test_create_group_returns_403_when_missing_scope PASSED
 
 **C9** - Catalog list has no create endpoint for permissions (RBAC-01, AC 6)
-Proof: run api | PASSED test_permissions_catalog_is_read_only
+Proof: run api | test_permissions_catalog_is_read_only PASSED
 
 **C10** - Staff create assigns one group; login scopes match (RBAC-03, AC 1+4)
-Proof: run api | PASSED test_staff_login_scopes_match_group_when_assigned
+Proof: run api | test_staff_login_scopes_match_group_when_assigned PASSED
 
 **C11** - Cross-tenant group_id rejected (RBAC-03, AC 3)
-Proof: run api | PASSED test_create_staff_returns_404_when_group_other_tenant
+Proof: run api | test_create_staff_returns_404_when_group_other_tenant PASSED
 
 **C12** - Missing Bearer returns 401 (RBAC-04, AC 1)
-Proof: run api | PASSED test_groups_list_returns_401_when_no_token
+Proof: run api | test_groups_list_returns_401_when_no_token PASSED
 
 **C13** - Tenant A does not see Tenant B groups (RBAC-04, AC 4)
-Proof: run api | PASSED test_groups_list_excludes_other_tenant
+Proof: run api | test_groups_list_excludes_other_tenant PASSED
 
 **C14** - Seed creates Admin Reception Clinician; Admin has full catalog (RBAC-05)
-Proof: run api | PASSED test_seed_groups_exist_when_db_fresh
+Proof: run api | test_seed_groups_exist_when_db_fresh PASSED
 
 **C15** - Forgot-password same response for unknown email (AUTH-03, AC 1)
-Proof: run api | PASSED test_forgot_password_same_response_when_email_unknown
+Proof: run api | test_forgot_password_same_response_when_email_unknown PASSED
 
 **C16** - Reset with valid token updates password; no auto-login (AUTH-03, AC 3)
-Proof: run api | PASSED test_reset_password_updates_hash_when_token_valid
+Proof: run api | test_reset_password_updates_hash_when_token_valid PASSED
 
 **C17** - After reset, MFA still required if enrolled (AUTH-03, AC 4)
-Proof: run api | PASSED test_login_requires_mfa_after_reset_when_enrolled
+Proof: run api | test_login_requires_mfa_after_reset_when_enrolled PASSED
 
 **C18** - Activation with token activates user (AUTH-04, AC 2)
-Proof: run api | PASSED test_activate_sets_password_and_active_when_token_valid
+Proof: run api | test_activate_sets_password_and_active_when_token_valid PASSED
 
 **C19** - MFA password step returns mfa_token not access JWT (AUTH-05, AC 3)
-Proof: run api | PASSED test_login_returns_mfa_token_when_mfa_enabled
+Proof: run api | test_login_returns_mfa_token_when_mfa_enabled PASSED
 
 **C20** - Valid TOTP completes login to access JWT (AUTH-05, AC 4)
-Proof: run api | PASSED test_mfa_challenge_returns_access_token_when_code_valid
+Proof: run api | test_mfa_challenge_returns_access_token_when_code_valid PASSED
 
 **C21** - Admin clear MFA allows password-only until re-enroll (AUTH-05, AC 6)
-Proof: run api | PASSED test_admin_clear_mfa_allows_password_login
+Proof: run api | test_admin_clear_mfa_allows_password_login PASSED
 
 **C22** - Last role:manage strip rejected 409 (edge)
-Proof: run api | PASSED test_strip_last_admin_returns_409
+Proof: run api | test_strip_last_admin_returns_409 PASSED
 
 **C23** - Delete group with members returns 409 (edge)
-Proof: run api | PASSED test_delete_group_returns_409_when_members_exist
+Proof: run api | test_delete_group_returns_409_when_members_exist PASSED
 
 **C24** - Login page reachable in web (walk)
 Proof: walk - /login shows tenant slug, email, password fields
