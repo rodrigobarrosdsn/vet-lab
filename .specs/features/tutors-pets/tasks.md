@@ -238,11 +238,12 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] Create requires name+phone; Update editable fields only
-- [ ] Page envelope `count/next/previous/results`
-- [ ] No status/origin fields
+- [x] Create requires name+phone; Update editable fields only
+- [x] Page envelope `count/next/previous/results`
+- [x] No status/origin fields
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
