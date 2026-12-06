@@ -299,11 +299,12 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] `q` applied in API select, not only UI
-- [ ] Tests prove name and phone match; empty q returns full tenant page
-- [ ] Gate: quick passes
+- [x] `q` applied in API select, not only UI
+- [x] Tests prove name and phone match; empty q returns full tenant page
+- [x] Gate: quick passes
 
 **Tests**: integration
+**Status**: Done
 **Gate**: quick
 
 ---

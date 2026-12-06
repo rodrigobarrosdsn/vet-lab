@@ -1,5 +1,5 @@
-from fastapi import APIRouter, Depends, HTTPException, Request, status
-from sqlalchemy import select
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from main.auth.deps import CurrentStaff, Scopes, require_scopes
@@ -28,11 +28,16 @@ async def get_tenant_tutor(
 @router.get("/", response_model=TutorPageSchema)
 async def list_tutors(
     request: Request,
+    q: str | None = Query(default=None),
     params: PageParams = Depends(page_params),
     caller: CurrentStaff = require_scopes(Scopes.TUTOR_READ),
     session: AsyncSession = Depends(get_session),
 ) -> TutorPageSchema:
-    stmt = select(Tutor).where(Tutor.tenant_id == caller.tenant_id).order_by(Tutor.id)
+    stmt = select(Tutor).where(Tutor.tenant_id == caller.tenant_id)
+    if q:
+        pattern = f"%{q}%"
+        stmt = stmt.where(or_(Tutor.name.ilike(pattern), Tutor.phone.ilike(pattern)))
+    stmt = stmt.order_by(Tutor.id)
     count, next_url, previous_url, rows = await paginate(session, stmt, request, params)
     return TutorPageSchema(
         count=count,

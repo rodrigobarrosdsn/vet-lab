@@ -176,7 +176,7 @@ Reception and clinicians need a multi-tenant cadastro of tutors (clients) and th
 | --- | --- | --- | --- |
 | TUTOR-01 | P1: Tutor CRUD | Tasks | Implemented |
 | TUTOR-02 | P1: Tutor CRUD | Tasks | Implemented |
-| TUTOR-03 | P1: Search tutors | Tasks | In Tasks |
+| TUTOR-03 | P1: Search tutors | Tasks | Implemented |
 | PET-01 | P1: Pet CRUD linked to tutor | Tasks | In Tasks |
 | PET-02 | P1: Pet CRUD linked to tutor | Tasks | In Tasks |
 | UI-01 | P1: Staff UI for tutors and pets | Tasks | In Tasks |
