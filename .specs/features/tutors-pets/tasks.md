@@ -423,11 +423,12 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] Pets loaded by tutor_id
-- [ ] Pet write controls gated on pet:manage
-- [ ] Errors toasted; retry possible
+- [x] Pets loaded by tutor_id
+- [x] Pet write controls gated on pet:manage
+- [x] Errors toasted; retry possible
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
