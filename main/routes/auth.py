@@ -1,29 +1,38 @@
+import jwt
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from main.auth import totp
 from main.auth.deps import CurrentStaff, require_scopes
+from main.auth.ratelimit import RateLimiter
 from main.auth.security import (
+    MFA_CHALLENGE,
     create_access_token,
     create_mfa_token,
+    decode_token,
     hash_password,
     verify_password,
 )
 from main.db import get_session
-from main.models import StaffUser, Tenant
+from main.models import StaffMfaDevice, StaffUser, Tenant
 from main.schemas.auth import (
     GroupRefSchema,
     LoginRequestSchema,
     LoginResponseSchema,
     MeResponseSchema,
+    MfaChallengeRequestSchema,
     ScopesResponseSchema,
 )
 
 router = APIRouter()
 
 INVALID_CREDENTIALS = "Invalid credentials"
+INVALID_MFA = "Invalid MFA code or token"
 # Verified when the email is unknown, so both failures cost one Argon2 verification.
 _DUMMY_HASH = hash_password("not-a-real-password")
+
+mfa_failures = RateLimiter(limit=5, window=15 * 60)
 
 
 def staff_scopes(staff: StaffUser) -> list[str]:
@@ -70,6 +79,45 @@ async def login(
         return LoginResponseSchema(
             mfa_required=True, mfa_token=create_mfa_token(staff.id, staff.tenant_id)
         )
+    return issue_access_token(staff)
+
+
+@router.post(
+    "/auth/mfa",
+    response_model=LoginResponseSchema,
+    response_model_exclude_none=True,
+)
+async def mfa_challenge(
+    body: MfaChallengeRequestSchema,
+    session: AsyncSession = Depends(get_session),
+) -> LoginResponseSchema:
+    try:
+        staff_id = int(decode_token(body.mfa_token, MFA_CHALLENGE)["sub"])
+    except (jwt.InvalidTokenError, ValueError):
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail=INVALID_MFA) from None
+    key = str(staff_id)
+    if mfa_failures.blocked(key):
+        raise HTTPException(
+            status.HTTP_429_TOO_MANY_REQUESTS, detail="Too many MFA attempts"
+        )
+    staff = await session.get(StaffUser, staff_id)
+    device = await session.get(StaffMfaDevice, staff_id)
+    valid = (
+        staff is not None
+        and staff.is_active
+        and staff.mfa_enabled
+        and device is not None
+        and device.confirmed_at is not None
+        and (
+            totp.verify_code(device, body.code)
+            or totp.consume_recovery_code(device, body.code)
+        )
+    )
+    if not valid:
+        mfa_failures.hit(key)
+        raise HTTPException(status.HTTP_401_UNAUTHORIZED, detail=INVALID_MFA)
+    await session.commit()
+    mfa_failures.reset(key)
     return issue_access_token(staff)
 
 
