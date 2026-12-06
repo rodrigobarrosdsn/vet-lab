@@ -125,10 +125,10 @@
 ## Handoff
 
 - **Feature**: `.specs/features/staff-rbac/`
-- **Phase / Task**: Execute — T1
-- **Completed**: spec, design and tasks Approved (“aprovado as tasks”, 2026-12-06)
-- **In-progress**: T1 (auth Python dependencies)
-- **Next step**: T1 → T26 in order, one commit each
+- **Phase / Task**: Execute — done (T1–T26 committed, verification PASS, self-verified)
+- **Completed**: all 26 tasks; `check_proofs.py` 27/27 pass; `validate_verification.py` exits 0 with the self-verified warning
+- **In-progress**: none
+- **Next step**: user clicks through `/login`, `/staff`, `/groups`, `/settings/mfa` in a browser; then review and merge `feat/staff-rbac` (not pushed)
 - **Blockers**: none
-- **Uncommitted files**: `.specs/`, `main/models/`, appointments/health ORM refactor
-- **Branch**: main
+- **Uncommitted files**: `.specs/features/staff-rbac/proofs.md` (regenerated at HEAD by `check_proofs.py`; committing it would move HEAD)
+- **Branch**: `feat/staff-rbac`

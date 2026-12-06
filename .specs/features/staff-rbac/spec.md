@@ -237,16 +237,16 @@ Seeded names (stable strings). Later features enforce these; staff-rbac owns cat
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| AUTH-01 | P1: Staff login with JWT | Execute | Implementing |
-| AUTH-02 | P1: Staff login with JWT | Execute | Implementing |
-| AUTH-03 | P1: Password forgot / reset | Execute | Implementing |
-| AUTH-04 | P1: Staff activation / first access | Execute | Implementing |
-| AUTH-05 | P1: MFA enroll and login challenge | Execute | Implementing |
-| RBAC-01 | P1: Permission catalog and custom groups | Execute | Implementing |
-| RBAC-02 | P1: Permission catalog and custom groups | Execute | Implementing |
-| RBAC-03 | P1: Assign group to staff user | Execute | Implementing |
-| RBAC-04 | P1: Enforce scopes and tenant on routes | Execute | Implementing |
-| RBAC-05 | P2: Seed groups | Execute | Implementing |
+| AUTH-01 | P1: Staff login with JWT | Execute | Verified |
+| AUTH-02 | P1: Staff login with JWT | Execute | Verified |
+| AUTH-03 | P1: Password forgot / reset | Execute | Verified |
+| AUTH-04 | P1: Staff activation / first access | Execute | Verified |
+| AUTH-05 | P1: MFA enroll and login challenge | Execute | Verified |
+| RBAC-01 | P1: Permission catalog and custom groups | Execute | Verified |
+| RBAC-02 | P1: Permission catalog and custom groups | Execute | Verified |
+| RBAC-03 | P1: Assign group to staff user | Execute | Verified |
+| RBAC-04 | P1: Enforce scopes and tenant on routes | Execute | Verified |
+| RBAC-05 | P2: Seed groups | Execute | Verified |
 
 **ID format:** `AUTH-NN` / `RBAC-NN`
 

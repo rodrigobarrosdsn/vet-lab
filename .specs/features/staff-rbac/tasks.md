@@ -658,4 +658,4 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 - **Settled mid-build:** none
 - **Dispatched:** none
-- **Walked:** HTTP walk through the Next.js server (pages return 200; BFF cookie session; `/bff/v1` proxy): admin login, group create, staff invite, activation email in Mailpit, activation via the emailed token, login, MFA setup + confirm (10 recovery codes), re-login answered `mfa_required`. Browser click-through not done here (no browser tab available to the agent): left for the user.
+- **Walked:** HTTP walk through the Next.js server (pages return 200; BFF cookie session; `/bff/v1` proxy): admin login, group create, staff invite, activation email in Mailpit, activation via the emailed token, login, MFA setup + confirm (10 recovery codes), re-login answered `mfa_required`. C24: `/login` HTML renders the `tenant_slug`, `email` and `password` inputs. C25: `docker-compose.yml` defines `mailpit` (api `SMTP_HOST: mailpit`), `.env.example` points SMTP at Mailpit, README links its UI. Browser click-through not done here (no browser tab available to the agent): left for the user.
