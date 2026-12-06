@@ -176,10 +176,11 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Dependencies listed with pins compatible with Python 3.12
-- [ ] Image rebuild note if needed for Compose
+- [x] Dependencies listed with pins compatible with Python 3.12
+- [x] Image rebuild note if needed for Compose
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---

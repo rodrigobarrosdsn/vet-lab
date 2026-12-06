@@ -237,22 +237,22 @@ Seeded names (stable strings). Later features enforce these; staff-rbac owns cat
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| AUTH-01 | P1: Staff login with JWT | Design | In Design |
-| AUTH-02 | P1: Staff login with JWT | Design | In Design |
-| AUTH-03 | P1: Password forgot / reset | Design | In Design |
-| AUTH-04 | P1: Staff activation / first access | Design | In Design |
-| AUTH-05 | P1: MFA enroll and login challenge | Design | In Design |
-| RBAC-01 | P1: Permission catalog and custom groups | Design | In Design |
-| RBAC-02 | P1: Permission catalog and custom groups | Design | In Design |
-| RBAC-03 | P1: Assign group to staff user | Design | In Design |
-| RBAC-04 | P1: Enforce scopes and tenant on routes | Design | In Design |
-| RBAC-05 | P2: Seed groups | Design | In Design |
+| AUTH-01 | P1: Staff login with JWT | Execute | Implementing |
+| AUTH-02 | P1: Staff login with JWT | Execute | Implementing |
+| AUTH-03 | P1: Password forgot / reset | Execute | Implementing |
+| AUTH-04 | P1: Staff activation / first access | Execute | Implementing |
+| AUTH-05 | P1: MFA enroll and login challenge | Execute | Implementing |
+| RBAC-01 | P1: Permission catalog and custom groups | Execute | Implementing |
+| RBAC-02 | P1: Permission catalog and custom groups | Execute | Implementing |
+| RBAC-03 | P1: Assign group to staff user | Execute | Implementing |
+| RBAC-04 | P1: Enforce scopes and tenant on routes | Execute | Implementing |
+| RBAC-05 | P2: Seed groups | Execute | Implementing |
 
 **ID format:** `AUTH-NN` / `RBAC-NN`
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 10 total, 0 mapped to tasks, 10 unmapped
+**Coverage:** 10 total, 8 mapped by ID in tasks.md; AUTH-02 rides on T8–T9 and RBAC-02 on T11 (same stories)
 
 ---
 
