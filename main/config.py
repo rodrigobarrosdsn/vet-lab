@@ -1,6 +1,5 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from main.auth.bootstrap import bootstrap_admin
 from main.db import close_engine, get_session, init_engine
 
 
@@ -44,6 +43,9 @@ settings = Settings()
 
 async def initialize() -> None:
     """Create the database engine, then the bootstrap admin when it is missing."""
+    # Imported here: main.auth reads `settings` from this module at import time.
+    from main.auth.bootstrap import bootstrap_admin
+
     init_engine(
         settings.DATABASE_URL,
         pool_size=settings.DB_POOL_SIZE,

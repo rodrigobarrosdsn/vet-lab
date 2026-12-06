@@ -1,9 +1,9 @@
 import logging
 
-from argon2 import PasswordHasher
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from main.auth.security import hash_password
 from main.models import Group, StaffUser, Tenant
 
 logger = logging.getLogger(__name__)
@@ -39,7 +39,7 @@ async def bootstrap_admin(
             group_id=admin_group.id,
             email=email,
             name=name,
-            password_hash=PasswordHasher().hash(password),
+            password_hash=hash_password(password),
             is_active=True,
         )
     )
