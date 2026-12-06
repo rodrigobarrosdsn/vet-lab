@@ -7,6 +7,14 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "sonner";
 import InputField from "@/app/components/form/input-field";
+import {
+  DataTable,
+  fieldLabelClass,
+  pageTitleClass,
+  panelClass,
+  StatusBadge,
+  textLinkClass,
+} from "@/app/components/shell/chrome";
 import { Button } from "@/app/components/ui/button";
 import { Form } from "@/app/components/ui/form";
 import { Input } from "@/app/components/ui/input";
@@ -63,10 +71,10 @@ export default function TutorsPage() {
 
   return (
     <main className="flex flex-col gap-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Tutores</h1>
+      <h1 className={pageTitleClass}>Tutores</h1>
 
-      <div className="flex flex-col gap-1">
-        <label htmlFor="tutor-search" className="font-bold">
+      <div className="flex max-w-xl flex-col gap-1">
+        <label htmlFor="tutor-search" className={fieldLabelClass}>
           Buscar por nome ou telefone
         </label>
         <Input
@@ -82,7 +90,7 @@ export default function TutorsPage() {
         <Form {...form}>
           <form
             aria-label="Cadastrar tutor"
-            className="flex flex-col gap-4 rounded-md border p-4"
+            className={panelClass}
             onSubmit={form.handleSubmit((values) => create.mutate(values))}
           >
             <h2 className="font-semibold">Novo tutor</h2>
@@ -99,7 +107,7 @@ export default function TutorsPage() {
         <Form {...editForm}>
           <form
             aria-label="Editar tutor"
-            className="flex flex-col gap-4 rounded-md border p-4"
+            className={panelClass}
             onSubmit={editForm.handleSubmit((values) =>
               update.mutate({ id: editing.id, ...values }),
             )}
@@ -135,10 +143,10 @@ export default function TutorsPage() {
       )}
 
       {tutors.isSuccess && tutors.data.length > 0 && (
-        <table className="w-full text-left text-sm">
+        <DataTable label="Tutores">
           <thead>
-            <tr className="border-b">
-              <th className="py-2">Nome</th>
+            <tr>
+              <th>Nome</th>
               <th>Telefone</th>
               <th>Situação</th>
               {canManage && <th>Ações</th>}
@@ -146,16 +154,18 @@ export default function TutorsPage() {
           </thead>
           <tbody>
             {tutors.data.map((tutor) => (
-              <tr key={tutor.id} className="border-b align-top">
-                <td className="py-2 font-medium">
-                  <Link href={`/tutors/${tutor.id}`} className="underline">
+              <tr key={tutor.id} className="align-top">
+                <td className="font-medium">
+                  <Link href={`/tutors/${tutor.id}`} className={textLinkClass}>
                     {tutor.name}
                   </Link>
                 </td>
-                <td className="py-2">{tutor.phone}</td>
-                <td className="py-2">{tutor.is_active ? "Ativo" : "Inativo"}</td>
+                <td>{tutor.phone}</td>
+                <td>
+                  <StatusBadge active={tutor.is_active} />
+                </td>
                 {canManage && (
-                  <td className="py-2">
+                  <td>
                     <Button size="sm" variant="outline" onClick={() => startEdit(tutor)}>
                       Editar
                     </Button>
@@ -164,7 +174,7 @@ export default function TutorsPage() {
               </tr>
             ))}
           </tbody>
-        </table>
+        </DataTable>
       )}
     </main>
   );

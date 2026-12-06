@@ -40,7 +40,7 @@ const InputField = <T extends FieldValues>({
       render={({ field }) => (
         <FormItem className="flex flex-col gap-1">
           {label && (
-            <FormLabel htmlFor={field.name} className="font-bold">
+            <FormLabel htmlFor={field.name} className="font-normal text-muted-foreground">
               {label}
             </FormLabel>
           )}

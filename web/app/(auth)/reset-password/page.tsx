@@ -1,10 +1,10 @@
 import { Suspense } from "react";
+import { AuthFrame } from "@/app/components/shell/auth-frame";
 import SetPasswordForm from "../set-password-form";
 
 export default function ResetPasswordPage() {
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Redefinir senha</h1>
+    <AuthFrame title="Redefinir senha">
       <Suspense>
         <SetPasswordForm
           mode="reset"
@@ -12,6 +12,6 @@ export default function ResetPasswordPage() {
           doneMessage="Senha alterada. Entre com a nova senha."
         />
       </Suspense>
-    </main>
+    </AuthFrame>
   );
 }
