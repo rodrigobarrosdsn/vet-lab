@@ -388,11 +388,12 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Create does not accept final password from admin
-- [ ] Exactly one group_id; cross-tenant group rejected
-- [ ] Last admin protection 409
+- [x] Create does not accept final password from admin
+- [x] Exactly one group_id; cross-tenant group rejected
+- [x] Last admin protection 409
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---

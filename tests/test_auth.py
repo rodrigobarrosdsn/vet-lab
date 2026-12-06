@@ -106,7 +106,7 @@ def test_login_returns_401_when_password_wrong(client, make_staff) -> None:
     user, _ = make_staff()
 
     wrong_password = login(client, user.email, "wrong-password")
-    unknown_email = login(client, "nobody@example.test", "wrong-password")
+    unknown_email = login(client, "nobody@example.com", "wrong-password")
 
     assert wrong_password.status_code == 401
     assert unknown_email.status_code == 401
