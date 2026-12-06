@@ -402,12 +402,13 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] Search wired to `q` API
-- [ ] Write controls hidden without manage
-- [ ] Empty state copy when zero results
-- [ ] Failed create shows toast/inline error
+- [x] Search wired to `q` API
+- [x] Write controls hidden without manage
+- [x] Empty state copy when zero results
+- [x] Failed create shows toast/inline error
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
