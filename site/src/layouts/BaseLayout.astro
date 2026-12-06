@@ -5,12 +5,77 @@ import { siteConfig } from "../content/site";
 interface Props {
   title?: string;
   description?: string;
+  canonicalPath?: string;
+  ogType?: "website" | "article";
+  ogImage?: string;
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
   title = `${siteConfig.brand} | ${siteConfig.headline}`,
-  description = siteConfig.tagline,
+  description = siteConfig.seoDescription,
+  canonicalPath = "/",
+  ogType = "website",
+  ogImage = "/gallery/gallery-clinic.jpg",
+  noindex = false,
+  jsonLd,
 } = Astro.props;
+
+const canonical = new URL(canonicalPath, siteConfig.siteUrl).toString();
+const imageUrl = new URL(ogImage, siteConfig.siteUrl).toString();
+
+const localBusiness = {
+  "@context": "https://schema.org",
+  "@type": "VeterinaryCare",
+  name: siteConfig.brand,
+  legalName: siteConfig.legalName,
+  url: siteConfig.siteUrl,
+  image: imageUrl,
+  description: siteConfig.seoDescription,
+  telephone: "+5521985115209",
+  email: undefined,
+  taxID: siteConfig.cnpj,
+  areaServed: {
+    "@type": "City",
+    name: siteConfig.city,
+  },
+  address: {
+    "@type": "PostalAddress",
+    addressLocality: siteConfig.city,
+    addressRegion: siteConfig.state,
+    addressCountry: "BR",
+    streetAddress: siteConfig.neighborhood,
+  },
+  sameAs: [siteConfig.instagramUrl],
+  knowsAbout: [
+    "Consulta veterinária",
+    "Vacinação de cães e gatos",
+    "Cirurgia veterinária",
+    "Anestesia veterinária",
+  ],
+};
+
+const faqLd = {
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  mainEntity: siteConfig.faqs.map((item) => ({
+    "@type": "Question",
+    name: item.question,
+    acceptedAnswer: {
+      "@type": "Answer",
+      text: item.answer,
+    },
+  })),
+};
+
+const schemas = jsonLd
+  ? Array.isArray(jsonLd)
+    ? jsonLd
+    : [jsonLd]
+  : canonicalPath === "/"
+    ? [localBusiness, faqLd]
+    : [localBusiness];
 ---
 
 <!doctype html>
@@ -18,14 +83,37 @@ const {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
     <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta
+      name="robots"
+      content={noindex ? "noindex,nofollow" : "index,follow,max-image-preview:large"}
+    />
+    <link rel="canonical" href={canonical} />
+    <meta name="geo.region" content="BR-RJ" />
+    <meta name="geo.placename" content={`${siteConfig.neighborhood}, ${siteConfig.city}`} />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:site_name" content={siteConfig.brand} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={imageUrl} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={imageUrl} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
       href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap"
       rel="stylesheet"
     />
+    {
+      schemas.map((schema) => (
+        <script type="application/ld+json" set:html={JSON.stringify(schema)} />
+      ))
+    }
   </head>
   <body>
     <slot />

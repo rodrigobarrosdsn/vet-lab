@@ -63,7 +63,7 @@ What the market implies for the `vet-lab` SaaS path:
 ## Mega Vet e Pet — lead client / tenant
 
 - **Role:** lead client of the `vet-lab` SaaS (not the product itself). Institutional Mega Vet site remains a **separate** presence from the app.
-- **Entity:** MEGA VET E PET BCJ LTDA · CNPJ 69.810.240/0001-58 · sócias 1/3: Carol (cirurgia/clínica), Blenda (anestesia/clínica), Julia (gestão/marketing/recepção).
+- **Entity:** MEGA VET E PET BCJ LTDA · CNPJ 69.810.240/0001-58 · sócias 1/3: Carol (cirurgia/clínica), Blenda (anestesia/clínica), Julia (clínica/gestão/recepção — também formada em veterinária).
 - **Status:** implantação real (imóvel/obra); viabilidade financeira ainda não fechada; 8 critérios de abertura no hub.
 - **Tech asks already in sources:** ativos digitais da empresa; WhatsApp dual; sistema com encaminhador + follow-up; CAPEX de TI; domínio `megavetpet.com.br` (nome Mega Vet já usado por terceiro em megavet.com.br).
 - **Infra (Rodrigo — 2026-12-04):** deploy inicial **gratuito** do **sistema** (`vet-lab`); custo de servidor com Rodrigo; domínio **institucional** levantado/resolvido por Rodrigo; site institucional e app em **deploys independentes** (links/domínios distintos — não um único deploy misturado).

@@ -1,0 +1,137 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import { siteConfig, whatsappLink } from "../../content/site";
+
+export async function getStaticPaths() {
+  const posts = await getCollection("blog");
+  return posts
+    .filter((post) => !post.data.draft)
+    .map((post) => ({
+      params: { slug: post.id },
+      props: { post },
+    }));
+}
+
+const { post } = Astro.props;
+const { Content } = await render(post);
+const cta = whatsappLink(
+  `Olá! Li o artigo "${post.data.title}" e quero falar com a Mega Vet e Pet.`,
+);
+
+const articleLd = {
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  headline: post.data.title,
+  description: post.data.description,
+  datePublished: post.data.pubDate.toISOString(),
+  dateModified: (post.data.updatedDate ?? post.data.pubDate).toISOString(),
+  author: {
+    "@type": "Organization",
+    name: siteConfig.brand,
+  },
+  publisher: {
+    "@type": "Organization",
+    name: siteConfig.brand,
+    logo: {
+      "@type": "ImageObject",
+      url: new URL("/gallery/gallery-clinic.jpg", siteConfig.siteUrl).toString(),
+    },
+  },
+  mainEntityOfPage: new URL(`/blog/${post.id}/`, siteConfig.siteUrl).toString(),
+  image: post.data.heroImage
+    ? new URL(post.data.heroImage, siteConfig.siteUrl).toString()
+    : undefined,
+};
+---
+
+<BaseLayout
+  title={`${post.data.title} | ${siteConfig.brand}`}
+  description={post.data.description}
+  canonicalPath={`/blog/${post.id}/`}
+  ogType="article"
+  ogImage={post.data.heroImage ?? "/gallery/gallery-clinic.jpg"}
+  jsonLd={articleLd}
+>
+  <SiteHeader />
+  <article class="section post">
+    <p class="section__eyebrow">Blog</p>
+    <h1>{post.data.title}</h1>
+    <p class="post__meta">
+      <time datetime={post.data.pubDate.toISOString()}>
+        {post.data.pubDate.toLocaleDateString("pt-BR")}
+      </time>
+      · {siteConfig.city}/{siteConfig.state}
+    </p>
+    {
+      post.data.heroImage && (
+        <img class="post__hero" src={post.data.heroImage} alt="" width="1200" height="675" />
+      )
+    }
+    <div class="post__body">
+      <Content />
+    </div>
+    {
+      cta && (
+        <p class="post__cta">
+          <a class="btn" href={cta} rel="noopener noreferrer" target="_blank">
+            Falar no WhatsApp sobre este assunto
+          </a>
+        </p>
+      )
+    }
+    <p class="post__back">
+      <a href="/blog/">← Todos os artigos</a>
+    </p>
+  </article>
+</BaseLayout>
+
+<style>
+  .post h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.85rem, 4vw, 2.5rem);
+    max-width: 22ch;
+  }
+
+  .post__meta {
+    margin: 0 0 1.5rem;
+    color: var(--color-muted);
+    font-weight: 600;
+  }
+
+  .post__hero {
+    width: 100%;
+    max-height: 22rem;
+    object-fit: cover;
+    border-radius: 0.6rem;
+    margin-bottom: 1.5rem;
+  }
+
+  .post__body {
+    max-width: 42rem;
+  }
+
+  .post__body :global(h2) {
+    margin: 1.75rem 0 0.65rem;
+    font-size: 1.35rem;
+  }
+
+  .post__body :global(p),
+  .post__body :global(li) {
+    color: var(--color-slate);
+  }
+
+  .post__body :global(ul) {
+    padding-left: 1.2rem;
+  }
+
+  .post__cta {
+    margin: 2rem 0 1rem;
+  }
+
+  .post__back a {
+    font-weight: 700;
+    text-decoration: none;
+  }
+</style>

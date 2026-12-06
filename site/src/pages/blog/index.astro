@@ -1,0 +1,98 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import SiteHeader from "../../components/SiteHeader.astro";
+import { siteConfig, whatsappLink } from "../../content/site";
+
+const posts = (await getCollection("blog"))
+  .filter((post) => !post.data.draft)
+  .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
+
+const waitlist = whatsappLink(
+  "Olá! Li o blog da Mega Vet e Pet e quero saber da abertura.",
+);
+---
+
+<BaseLayout
+  title={`Blog | ${siteConfig.brand} — cuidados pet em Guapimirim`}
+  description="Conteúdos sobre saúde de cães e gatos, prevenção e a chegada da Mega Vet e Pet a Parada Modelo, Guapimirim/RJ."
+  canonicalPath="/blog/"
+>
+  <SiteHeader />
+  <main class="section blog-index">
+    <p class="section__eyebrow">Blog</p>
+    <h1>Conteúdo para tutores em Guapimirim e região</h1>
+    <p class="lead">
+      Artigos curtos sobre prevenção, sinais de alerta e novidades da Mega Vet e Pet.
+      Cada post tem um atalho para falar no WhatsApp.
+    </p>
+    <ul class="blog-index__list">
+      {
+        posts.map((post) => (
+          <li>
+            <a href={`/blog/${post.id}/`}>
+              <h2>{post.data.title}</h2>
+              <p>{post.data.description}</p>
+              <time datetime={post.data.pubDate.toISOString()}>
+                {post.data.pubDate.toLocaleDateString("pt-BR")}
+              </time>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    {
+      waitlist && (
+        <p class="blog-index__cta">
+          <a class="btn" href={waitlist} rel="noopener noreferrer" target="_blank">
+            Falar no WhatsApp
+          </a>
+        </p>
+      )
+    }
+  </main>
+</BaseLayout>
+
+<style>
+  .blog-index h1 {
+    margin: 0 0 0.75rem;
+    font-size: clamp(1.9rem, 4vw, 2.6rem);
+  }
+
+  .blog-index__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+  }
+
+  .blog-index__list a {
+    display: block;
+    text-decoration: none;
+    padding: 1.1rem 0;
+    border-top: 2px solid color-mix(in srgb, var(--color-green) 30%, transparent);
+    color: inherit;
+  }
+
+  .blog-index__list h2 {
+    margin: 0 0 0.45rem;
+    font-size: 1.35rem;
+    color: var(--color-slate);
+  }
+
+  .blog-index__list p {
+    margin: 0 0 0.45rem;
+    color: var(--color-muted);
+  }
+
+  .blog-index__list time {
+    font-size: 0.88rem;
+    color: var(--color-green);
+    font-weight: 700;
+  }
+
+  .blog-index__cta {
+    margin-top: 2rem;
+  }
+</style>

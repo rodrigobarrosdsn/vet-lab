@@ -16,7 +16,7 @@ Relacionado: [[project-context]] · [[reuniao-donas-pauta]] · [[architecture-cl
 | Regra | Detalhe |
 |---|---|
 | Decisão final | **Rodrigo** aprova escopo, prioridade, go-live, arquitetura e o que entra no MVP |
-| Stakeholders | **Carol** (cirurgia/clínica), **Blenda** (anestesia/clínica), **Julia** (gestão/marketing/recepção) — validam domínio e operação; não escrevem código nem tickets de implementação |
+| Stakeholders | **Carol** (cirurgia/clínica), **Blenda** (anestesia/clínica), **Julia** (clínica/gestão/recepção; também veterinária) — validam domínio e operação; não escrevem código nem tickets de implementação |
 | Código | Um lineage: `vet-lab` (FastAPI + Postgres + Next.js) é o sistema de produção da clínica |
 | Dados | Impossible System / caos de lab **nunca** toca dados reais de tutores |
 | Handoff | Cada agente entrega artefatos explícitos; o próximo só começa com inputs suficientes |
@@ -204,5 +204,5 @@ Clinic-domain liaison ──► PO ──► Full-stack eng ──► QA/Spec
 | **Rodrigo** | Owner de produto/tecnologia; única autoridade de decisão no time técnico |
 | **Carol** | Stakeholder — cirurgia/clínica |
 | **Blenda** | Stakeholder — anestesia/clínica |
-| **Julia** | Stakeholder — gestão, marketing, recepção |
+| **Julia** | Stakeholder — clínica, gestão, marketing e recepção (veterinária formada) |
 | Agentes acima | Execução contínua; sem autonomia de go-live |

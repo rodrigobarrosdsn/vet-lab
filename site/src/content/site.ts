@@ -16,8 +16,10 @@ export type DiffItem = { title: string; blurb: string };
 
 export type SiteConfig = {
   brand: string;
+  siteUrl: string;
   tagline: string;
   headline: string;
+  seoDescription: string;
   openingSoon: boolean;
   openingSoonLabel: string;
   speciesLine: string;
@@ -60,10 +62,13 @@ export function whatsappLink(message: string, base = siteConfig.whatsappUrl): st
 
 export const siteConfig: SiteConfig = {
   brand: "Mega Vet e Pet",
+  siteUrl: "https://megavetpet.com.br",
   legalName: "Mega Vet e Pet BCJ LTDA",
   headline: "Clínica veterinária para cães e gatos em Guapimirim",
   tagline:
     "Atendimento clínico e cirúrgico com equipe especializada — em breve em Parada Modelo.",
+  seoDescription:
+    "Mega Vet e Pet: clínica veterinária em Parada Modelo, Guapimirim/RJ, para cães e gatos. Consultas, vacinação, cirurgia e anestesia. Em breve — fale no WhatsApp.",
   openingSoon: true,
   openingSoonLabel: "Em breve",
   speciesLine: "Cães e gatos",
@@ -81,7 +86,7 @@ export const siteConfig: SiteConfig = {
     {
       title: "Equipe com especialidades",
       blurb:
-        "Cirurgia, anestesia e gestão sob o mesmo teto — três sócias alinhadas no cuidado do pet e do tutor.",
+        "Três sócias veterinárias sob o mesmo teto — cirurgia, anestesia, clínica e gestão alinhadas no cuidado do pet e do tutor.",
     },
     {
       title: "Foco em cães e gatos",
@@ -146,8 +151,9 @@ export const siteConfig: SiteConfig = {
     },
     {
       name: "Julia",
-      role: "Gestão, marketing e recepção",
-      focus: "Experiência do tutor, comunicação da clínica e organização do atendimento.",
+      role: "Clínica, gestão e recepção",
+      focus:
+        "Médica veterinária formada, com olhar para a experiência do tutor, comunicação da clínica e organização do atendimento.",
     },
   ],
   faqs: [
