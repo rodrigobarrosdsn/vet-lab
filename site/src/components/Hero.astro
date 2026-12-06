@@ -1,0 +1,94 @@
+---
+import { contactCtas, siteConfig } from "../content/site";
+
+const primary = contactCtas()[0];
+---
+
+<header class="hero">
+  <div class="hero__plane" aria-hidden="true"></div>
+  <div class="hero__content fade-up">
+    {
+      siteConfig.openingSoon && (
+        <p class="hero__status">{siteConfig.openingSoonLabel}</p>
+      )
+    }
+    <h1 class="hero__brand">{siteConfig.brand}</h1>
+    <p class="hero__tagline">{siteConfig.tagline}</p>
+    <div class="hero__actions">
+      <a class="btn" href={primary.href}>{primary.label}</a>
+      {
+        contactCtas().length > 1 && (
+          <a class="btn btn-ghost" href={contactCtas()[1].href}>
+            {contactCtas()[1].label}
+          </a>
+        )
+      }
+    </div>
+  </div>
+</header>
+
+<style>
+  .hero {
+    position: relative;
+    min-height: 100svh;
+    display: grid;
+    align-items: end;
+    overflow: hidden;
+    color: #f7faf8;
+  }
+
+  .hero__plane {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(180deg, rgba(13, 61, 46, 0.25) 0%, rgba(15, 28, 26, 0.88) 72%),
+      radial-gradient(80% 60% at 70% 20%, #2f8f6d 0%, transparent 55%),
+      linear-gradient(135deg, #0d3d2e 0%, #16352f 45%, #0f1c1a 100%);
+  }
+
+  .hero__content {
+    position: relative;
+    z-index: 1;
+    width: min(100% - 2 * var(--space), var(--max));
+    margin: 0 auto;
+    padding: clamp(4rem, 14vh, 7rem) 0 clamp(3rem, 10vh, 5rem);
+  }
+
+  .hero__status {
+    margin: 0 0 0.75rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-accent);
+  }
+
+  .hero__brand {
+    margin: 0;
+    font-size: clamp(2.8rem, 10vw, 5.5rem);
+    max-width: 12ch;
+    color: #fff;
+  }
+
+  .hero__tagline {
+    margin: 1rem 0 1.75rem;
+    max-width: 28rem;
+    font-size: clamp(1.05rem, 2.4vw, 1.25rem);
+    color: color-mix(in srgb, #fff 82%, transparent);
+  }
+
+  .hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .hero .btn-ghost {
+    color: #fff;
+    border-color: color-mix(in srgb, #fff 45%, transparent);
+  }
+
+  .hero .btn-ghost:hover {
+    background: color-mix(in srgb, #fff 12%, transparent);
+  }
+</style>

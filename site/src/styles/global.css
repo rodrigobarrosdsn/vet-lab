@@ -1,0 +1,126 @@
+:root {
+  --color-ink: #0f1c1a;
+  --color-slate: #1e3330;
+  --color-muted: #5c736e;
+  --color-cream: #f3f6f4;
+  --color-green: #1f6b4f;
+  --color-green-deep: #0d3d2e;
+  --color-accent: #c4a35a;
+  --font-display: "Fraunces", "Times New Roman", serif;
+  --font-body: "Source Sans 3", "Segoe UI", sans-serif;
+  --space: clamp(1rem, 3vw, 2rem);
+  --max: 68rem;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1.05rem;
+  line-height: 1.55;
+  background:
+    radial-gradient(120% 80% at 10% -10%, #d7ebe3 0%, transparent 55%),
+    radial-gradient(90% 60% at 100% 0%, #e8efe4 0%, transparent 45%),
+    linear-gradient(180deg, #eef3f0 0%, var(--color-cream) 40%, #e7eee9 100%);
+}
+
+img {
+  max-width: 100%;
+  display: block;
+}
+
+a {
+  color: var(--color-green-deep);
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.section {
+  width: min(100% - 2 * var(--space), var(--max));
+  margin-inline: auto;
+  padding-block: clamp(2.5rem, 8vw, 5rem);
+}
+
+.section h2 {
+  font-size: clamp(1.75rem, 4vw, 2.4rem);
+  margin: 0 0 1rem;
+  color: var(--color-slate);
+}
+
+.section p.lead {
+  margin: 0 0 1.75rem;
+  max-width: 36rem;
+  color: var(--color-muted);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.4rem;
+  padding: 0.85rem 1.35rem;
+  border-radius: 0.35rem;
+  background: var(--color-green);
+  color: #fff;
+  text-decoration: none;
+  font-weight: 600;
+  transition: transform 180ms ease, background 180ms ease;
+}
+
+.btn:hover {
+  background: var(--color-green-deep);
+  transform: translateY(-1px);
+}
+
+.btn-ghost {
+  background: transparent;
+  color: var(--color-green-deep);
+  border: 1px solid color-mix(in srgb, var(--color-green) 45%, transparent);
+}
+
+.btn-ghost:hover {
+  background: color-mix(in srgb, var(--color-green) 12%, white);
+}
+
+.fade-up {
+  animation: fade-up 700ms ease both;
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .fade-up {
+    animation: none;
+  }
+}

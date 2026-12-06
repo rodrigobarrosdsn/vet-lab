@@ -1,0 +1,44 @@
+---
+import { siteConfig } from "../content/site";
+---
+
+<section class="section about" id="equipe" aria-labelledby="equipe-title">
+  <h2 id="equipe-title">Equipe</h2>
+  <p class="lead">Sócias à frente da Mega Vet e Pet.</p>
+  <ul class="about__list">
+    {
+      siteConfig.team.map((member) => (
+        <li>
+          <h3>{member.name}</h3>
+          <p>{member.role}</p>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .about__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.25rem;
+  }
+
+  @media (min-width: 720px) {
+    .about__list {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+
+  .about__list h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.35rem;
+  }
+
+  .about__list p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+</style>
