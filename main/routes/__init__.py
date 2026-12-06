@@ -1,7 +1,16 @@
 from fastapi import APIRouter
 
 from .appointments import router as router_appointments
+from .auth import router as router_auth
+from .auth_activate import router as router_auth_activate
+from .auth_password import router as router_auth_password
+from .groups import router as router_groups
 from .health import router as router_health
+from .mfa import router as router_mfa
+from .permissions import router as router_permissions
+from .pets import router as router_pets
+from .staff import router as router_staff
+from .tutors import router as router_tutors
 
 router = APIRouter()
 
@@ -9,3 +18,14 @@ router.include_router(router_health, tags=["health"])
 router.include_router(
     router_appointments, prefix="/appointments", tags=["appointments"]
 )
+router.include_router(router_auth, prefix="/v1", tags=["auth"])
+router.include_router(router_auth_password, prefix="/v1/auth", tags=["auth"])
+router.include_router(router_auth_activate, prefix="/v1/auth", tags=["auth"])
+router.include_router(
+    router_permissions, prefix="/v1/permissions", tags=["permissions"]
+)
+router.include_router(router_groups, prefix="/v1/groups", tags=["groups"])
+router.include_router(router_staff, prefix="/v1/staff", tags=["staff"])
+router.include_router(router_tutors, prefix="/v1/tutors", tags=["tutors"])
+router.include_router(router_pets, prefix="/v1/pets", tags=["pets"])
+router.include_router(router_mfa, prefix="/v1/me/mfa", tags=["mfa"])
