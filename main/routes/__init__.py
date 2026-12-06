@@ -6,6 +6,7 @@ from .auth_activate import router as router_auth_activate
 from .auth_password import router as router_auth_password
 from .groups import router as router_groups
 from .health import router as router_health
+from .mfa import router as router_mfa
 from .permissions import router as router_permissions
 from .staff import router as router_staff
 
@@ -23,3 +24,4 @@ router.include_router(
 )
 router.include_router(router_groups, prefix="/v1/groups", tags=["groups"])
 router.include_router(router_staff, prefix="/v1/staff", tags=["staff"])
+router.include_router(router_mfa, prefix="/v1/me/mfa", tags=["mfa"])
