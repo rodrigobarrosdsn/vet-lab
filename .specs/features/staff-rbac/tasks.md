@@ -554,9 +554,10 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Login/MFA/forgot/reset/activate callable from browser via proxy
+- [x] Login/MFA/forgot/reset/activate callable from browser via proxy (httpOnly cookie BFF under `web/app/bff/`; client in `web/app/service/endpoints/auth.ts` per web README convention)
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
