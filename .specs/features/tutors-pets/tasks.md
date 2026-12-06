@@ -258,11 +258,12 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] Create requires tutor_id, name, species
-- [ ] Species/sex enums match design
-- [ ] Page envelope matches SAQ style
+- [x] Create requires tutor_id, name, species
+- [x] Species/sex enums match design
+- [x] Page envelope matches SAQ style
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
