@@ -1,8 +1,10 @@
+import asyncio
 from datetime import UTC, datetime, timedelta
 
 import jwt
 import pytest
 
+from main.auth import mail
 from main.auth.security import (
     ACCESS,
     MFA_CHALLENGE,
@@ -91,3 +93,62 @@ def test_opaque_token_stores_only_hash_when_created() -> None:
     assert raw != stored
     assert stored == hash_opaque_token(raw)
     assert len(raw) >= 43
+
+
+class _FakeSmtp:
+    sent: list = []
+
+    def __init__(self, host, port, timeout):
+        self.address = (host, port)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        return False
+
+    def send_message(self, message):
+        self.sent.append((self.address, message))
+
+
+class _DownSmtp:
+    def __init__(self, host, port, timeout):
+        raise ConnectionRefusedError("smtp down")
+
+
+def test_send_mail_delivers_via_smtp_settings_when_server_up(monkeypatch) -> None:
+    _FakeSmtp.sent = []
+    monkeypatch.setattr(mail.smtplib, "SMTP", _FakeSmtp)
+
+    delivered = asyncio.run(
+        mail.send_password_reset_email("ana@example.com", "tok-123")
+    )
+
+    assert delivered is True
+    (address, message) = _FakeSmtp.sent[0]
+    assert address == (settings.SMTP_HOST, settings.SMTP_PORT)
+    assert message["To"] == "ana@example.com"
+    assert message["From"] == settings.SMTP_FROM
+    assert f"{settings.APP_PUBLIC_URL}/reset-password?token=tok-123" in (
+        message.get_content()
+    )
+
+
+def test_send_activation_email_links_activate_page_when_sent(monkeypatch) -> None:
+    _FakeSmtp.sent = []
+    monkeypatch.setattr(mail.smtplib, "SMTP", _FakeSmtp)
+
+    asyncio.run(mail.send_activation_email("bia@example.com", "Bia", "tok-9"))
+
+    (_, message) = _FakeSmtp.sent[0]
+    assert message["To"] == "bia@example.com"
+    assert f"{settings.APP_PUBLIC_URL}/activate?token=tok-9" in message.get_content()
+
+
+def test_send_mail_returns_false_when_smtp_down(monkeypatch, caplog) -> None:
+    monkeypatch.setattr(mail.smtplib, "SMTP", _DownSmtp)
+
+    delivered = asyncio.run(mail.send_mail("x@example.com", "Subject", "Body"))
+
+    assert delivered is False
+    assert "Mail delivery failed" in caplog.text
