@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 from main.app import app
 from main.auth.security import hash_password
 from main.config import settings
-from main.models import Group, StaffUser, Tenant
+from main.models import Group, Permission, StaffUser, Tenant
 
 STAFF_PASSWORD = "staff-pass-123"  # noqa: S105 - test fixture credential
 
@@ -40,6 +40,31 @@ def megavet(db):
 
 
 @pytest.fixture
+def make_tenant(db):
+    """Insert another tenant with an all-permission Admin group and Reception."""
+
+    def factory():
+        tenant = Tenant(slug=f"clinic-{uuid.uuid4().hex[:10]}", name="Other Clinic")
+        catalog = list(db.scalars(select(Permission)))
+        db.add(tenant)
+        db.flush()
+        db.add_all(
+            [
+                Group(tenant_id=tenant.id, name="Admin", permissions=catalog),
+                Group(
+                    tenant_id=tenant.id,
+                    name="Reception",
+                    permissions=[p for p in catalog if p.name == "staff:read"],
+                ),
+            ]
+        )
+        db.commit()
+        return tenant
+
+    return factory
+
+
+@pytest.fixture
 def make_staff(db, megavet):
     """Insert a staff user with a unique email; returns (user, plaintext password)."""
 
@@ -53,7 +78,7 @@ def make_staff(db, megavet):
         user = StaffUser(
             tenant_id=tenant.id,
             group_id=group.id,
-            email=f"staff-{uuid.uuid4().hex[:10]}@example.test",
+            email=f"staff-{uuid.uuid4().hex[:10]}@example.com",
             name="Test Staff",
             password_hash=hash_password(password),
             is_active=active,

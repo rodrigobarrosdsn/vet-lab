@@ -1,8 +1,9 @@
 import uuid
+from datetime import timedelta
 
 from sqlalchemy import select
 
-from main.models import Group, Permission, Tenant
+from main.models import Group, Permission, StaffToken, StaffUser, Tenant
 from tests.conftest import bearer, login
 
 CATALOG = {
@@ -250,3 +251,212 @@ def test_delete_group_returns_409_when_members_exist(
         client.get(f"/v1/groups/{empty['id']}", headers=admin_headers).status_code
         == 404
     )
+
+
+def _group_id(db, tenant, name):
+    return db.scalar(
+        select(Group.id).where(Group.tenant_id == tenant.id, Group.name == name)
+    )
+
+
+def _new_email():
+    return f"invite-{uuid.uuid4().hex[:10]}@example.com"
+
+
+def test_create_staff_issues_activation_when_admin(
+    client, db, admin_headers, megavet
+) -> None:
+    email = _new_email()
+
+    response = client.post(
+        "/v1/staff/",
+        headers=admin_headers,
+        json={
+            "email": email.upper(),
+            "name": "New Hire",
+            "group_id": _group_id(db, megavet, "Reception"),
+        },
+    )
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["email"] == email
+    assert body["group"]["name"] == "Reception"
+    assert body["is_active"] is False
+    assert "password" not in str(body)
+    user = db.get(StaffUser, body["id"])
+    assert user.tenant_id == megavet.id
+    assert user.password_hash is None
+    tokens = list(db.scalars(select(StaffToken).where(StaffToken.staff_id == user.id)))
+    assert [t.purpose for t in tokens] == ["activation"]
+    assert tokens[0].used_at is None
+    lifetime = tokens[0].expires_at - tokens[0].created_at
+    assert abs(lifetime - timedelta(hours=72)) < timedelta(minutes=1)
+
+
+def test_create_staff_returns_422_when_admin_sends_password(
+    client, db, admin_headers, megavet
+) -> None:
+    email = _new_email()
+
+    response = client.post(
+        "/v1/staff/",
+        headers=admin_headers,
+        json={
+            "email": email,
+            "name": "New Hire",
+            "group_id": _group_id(db, megavet, "Reception"),
+            "password": "admin-chosen-1",
+        },
+    )
+
+    assert response.status_code == 422
+    assert db.scalar(select(StaffUser).where(StaffUser.email == email)) is None
+
+
+def test_create_staff_returns_404_when_group_other_tenant(
+    client, db, admin_headers, make_tenant
+) -> None:
+    other = make_tenant()
+    email = _new_email()
+
+    response = client.post(
+        "/v1/staff/",
+        headers=admin_headers,
+        json={
+            "email": email,
+            "name": "X",
+            "group_id": _group_id(db, other, "Admin"),
+        },
+    )
+
+    assert response.status_code == 404
+    assert response.json() == {"detail": "Group not found"}
+    assert db.scalar(select(StaffUser).where(StaffUser.email == email)) is None
+
+
+def test_create_staff_returns_403_when_missing_scope(
+    client, db, make_staff, megavet
+) -> None:
+    headers = _token_headers(client, make_staff, "Reception")
+    email = _new_email()
+
+    response = client.post(
+        "/v1/staff/",
+        headers=headers,
+        json={
+            "email": email,
+            "name": "X",
+            "group_id": _group_id(db, megavet, "Reception"),
+        },
+    )
+    target, _ = make_staff("Reception")
+    reassign = client.patch(
+        f"/v1/staff/{target.id}",
+        headers=headers,
+        json={"group_id": _group_id(db, megavet, "Admin")},
+    )
+
+    assert response.status_code == 403
+    assert reassign.status_code == 403
+    db.refresh(target)
+    assert target.group_id == _group_id(db, megavet, "Reception")
+
+
+def test_strip_last_admin_returns_409(client, db, make_tenant, make_staff) -> None:
+    tenant = make_tenant()
+    admin, password = make_staff("Admin", tenant=tenant)
+    headers = bearer(
+        login(client, admin.email, password, tenant_slug=tenant.slug).json()[
+            "access_token"
+        ]
+    )
+    admin_group = _group_id(db, tenant, "Admin")
+    staff_read = _perm_ids(db, "staff:read")
+
+    reassign = client.patch(
+        f"/v1/staff/{admin.id}",
+        headers=headers,
+        json={"group_id": _group_id(db, tenant, "Reception")},
+    )
+    strip_group = client.patch(
+        f"/v1/groups/{admin_group}",
+        headers=headers,
+        json={"permission_ids": staff_read},
+    )
+    deactivate = client.delete(f"/v1/staff/{admin.id}", headers=headers)
+
+    assert reassign.status_code == 409
+    assert strip_group.status_code == 409
+    assert deactivate.status_code == 409
+    db.refresh(admin)
+    assert admin.group_id == admin_group
+    assert admin.is_active is True
+    assert "role:manage" in {p.name for p in db.get(Group, admin_group).permissions}
+
+
+def test_update_staff_replaces_group_when_admin(
+    client, db, admin_headers, make_staff, megavet
+) -> None:
+    user, _ = make_staff("Reception")
+
+    response = client.patch(
+        f"/v1/staff/{user.id}",
+        headers=admin_headers,
+        json={"group_id": _group_id(db, megavet, "Clinician"), "name": "Renamed"},
+    )
+
+    assert response.status_code == 200
+    assert response.json()["group"]["name"] == "Clinician"
+    assert response.json()["name"] == "Renamed"
+    db.refresh(user)
+    assert user.group_id == _group_id(db, megavet, "Clinician")
+
+
+def test_deactivate_then_activate_staff_when_admin(
+    client, db, admin_headers, make_staff
+) -> None:
+    user, password = make_staff("Reception")
+    hash_before = user.password_hash
+
+    deactivated = client.delete(f"/v1/staff/{user.id}", headers=admin_headers)
+    login_inactive = login(client, user.email, password)
+    activated = client.patch(f"/v1/staff/{user.id}/activate", headers=admin_headers)
+
+    assert deactivated.status_code == 204
+    assert login_inactive.status_code == 401
+    assert activated.status_code == 200
+    assert activated.json()["is_active"] is True
+    db.refresh(user)
+    assert user.password_hash == hash_before
+    assert login(client, user.email, password).status_code == 200
+
+
+def test_resend_activation_replaces_token_when_called(
+    client, db, admin_headers, megavet
+) -> None:
+    created = client.post(
+        "/v1/staff/",
+        headers=admin_headers,
+        json={
+            "email": _new_email(),
+            "name": "Invitee",
+            "group_id": _group_id(db, megavet, "Reception"),
+        },
+    ).json()
+
+    response = client.post(
+        f"/v1/staff/{created['id']}/resend-activation", headers=admin_headers
+    )
+
+    assert response.status_code == 204
+    tokens = list(
+        db.scalars(
+            select(StaffToken)
+            .where(StaffToken.staff_id == created["id"])
+            .order_by(StaffToken.id)
+        )
+    )
+    assert len(tokens) == 2
+    assert tokens[0].used_at is not None
+    assert tokens[1].used_at is None

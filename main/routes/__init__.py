@@ -5,6 +5,7 @@ from .auth import router as router_auth
 from .groups import router as router_groups
 from .health import router as router_health
 from .permissions import router as router_permissions
+from .staff import router as router_staff
 
 router = APIRouter()
 
@@ -17,3 +18,4 @@ router.include_router(
     router_permissions, prefix="/v1/permissions", tags=["permissions"]
 )
 router.include_router(router_groups, prefix="/v1/groups", tags=["groups"])
+router.include_router(router_staff, prefix="/v1/staff", tags=["staff"])
