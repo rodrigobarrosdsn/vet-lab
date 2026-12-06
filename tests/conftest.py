@@ -1,10 +1,16 @@
+import uuid
+
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session
 
 from main.app import app
+from main.auth.security import hash_password
 from main.config import settings
+from main.models import Group, StaffUser, Tenant
+
+STAFF_PASSWORD = "staff-pass-123"  # noqa: S105 - test fixture credential
 
 
 @pytest.fixture
@@ -26,3 +32,53 @@ def db(engine):
     """Synchronous ORM session on the same database, to arrange and inspect rows."""
     with Session(engine, expire_on_commit=False) as session:
         yield session
+
+
+@pytest.fixture
+def megavet(db):
+    return db.scalar(select(Tenant).where(Tenant.slug == "megavet"))
+
+
+@pytest.fixture
+def make_staff(db, megavet):
+    """Insert a staff user with a unique email; returns (user, plaintext password)."""
+
+    def factory(
+        group_name="Reception", *, active=True, password=STAFF_PASSWORD, tenant=None
+    ):
+        tenant = tenant or megavet
+        group = db.scalar(
+            select(Group).where(Group.tenant_id == tenant.id, Group.name == group_name)
+        )
+        user = StaffUser(
+            tenant_id=tenant.id,
+            group_id=group.id,
+            email=f"staff-{uuid.uuid4().hex[:10]}@example.test",
+            name="Test Staff",
+            password_hash=hash_password(password),
+            is_active=active,
+        )
+        db.add(user)
+        db.commit()
+        return user, password
+
+    return factory
+
+
+def login(client, email, password, tenant_slug="megavet"):
+    return client.post(
+        "/v1/auth/login",
+        json={"tenant_slug": tenant_slug, "email": email, "password": password},
+    )
+
+
+def bearer(token):
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def admin_headers(client):
+    response = login(
+        client, settings.BOOTSTRAP_ADMIN_EMAIL, settings.BOOTSTRAP_ADMIN_PASSWORD
+    )
+    return bearer(response.json()["access_token"])
