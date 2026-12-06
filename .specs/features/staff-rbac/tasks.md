@@ -536,9 +536,10 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] C17, C21 pass
+- [x] C17, C21 pass
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---

@@ -19,7 +19,7 @@ from main.auth.guards import ensure_role_manager_remains
 from main.auth.tokens import ACTIVATION, PASSWORD_RESET, invalidate_tokens, issue_token
 from main.config import settings
 from main.db import get_session
-from main.models import Group, StaffUser
+from main.models import Group, StaffMfaDevice, StaffUser
 from main.pagination import PageParams, page_params, paginate
 from main.routes.groups import get_tenant_group
 from main.schemas.staff import (
@@ -177,5 +177,20 @@ async def deactivate_staff(
     )
     staff.is_active = False
     await invalidate_tokens(session, staff.id, (PASSWORD_RESET, ACTIVATION))
+    await session.commit()
+    return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+@router.delete("/{staff_id}/mfa", status_code=status.HTTP_204_NO_CONTENT)
+async def clear_staff_mfa(
+    staff_id: int,
+    caller: CurrentStaff = require_scopes(Scopes.STAFF_MANAGE),
+    session: AsyncSession = Depends(get_session),
+) -> Response:
+    staff = await get_tenant_staff(session, caller.tenant_id, staff_id)
+    device = await session.get(StaffMfaDevice, staff.id)
+    if device is not None:
+        await session.delete(device)
+    staff.mfa_enabled = False
     await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
