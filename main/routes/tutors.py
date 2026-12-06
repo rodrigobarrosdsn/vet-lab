@@ -40,7 +40,7 @@ async def list_tutors(
     if q:
         pattern = f"%{q}%"
         stmt = stmt.where(or_(Tutor.name.ilike(pattern), Tutor.phone.ilike(pattern)))
-    stmt = stmt.order_by(Tutor.id)
+    stmt = stmt.order_by(Tutor.id.desc())
     count, next_url, previous_url, rows = await paginate(session, stmt, request, params)
     return TutorPageSchema(
         count=count,
