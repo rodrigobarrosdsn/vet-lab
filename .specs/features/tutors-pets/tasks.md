@@ -362,11 +362,12 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] TutorsApi and PetsApi expose methods used by UI
-- [ ] Types match API JSON (no CRM fields)
-- [ ] Lint clean for touched files
+- [x] TutorsApi and PetsApi expose methods used by UI
+- [x] Types match API JSON (no CRM fields)
+- [x] Lint clean for touched files
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
