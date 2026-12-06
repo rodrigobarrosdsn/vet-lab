@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: vet-lab-api
+  labels:
+    app: vet-lab-api
+    service: vet-lab-api
+spec:
+  selector:
+    app: vet-lab-api
+  ports:
+    - port: 8000
+      name: http
+      targetPort: 8000

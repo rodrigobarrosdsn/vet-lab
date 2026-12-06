@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vet-lab-api
+data:
+  ENABLE_TRACE_SQL: "false"
+  JWT_EXPIRE_HOURS: "8"
+  MFA_TOKEN_EXPIRE_MINUTES: "5"
+  RESET_TOKEN_EXPIRE_MINUTES: "30"
+  ACTIVATION_TOKEN_EXPIRE_HOURS: "72"
+  SMTP_HOST: "smtp.example.invalid"
+  SMTP_PORT: "587"
+  SMTP_FROM: "vet-lab <no-reply@example.invalid>"
+  SMTP_USER: ""
+  SMTP_STARTTLS: "true"
+  APP_PUBLIC_URL: "http://vet-lab.example.invalid"
+  BOOTSTRAP_TENANT_SLUG: "megavet"
+  BOOTSTRAP_ADMIN_NAME: "Admin"
