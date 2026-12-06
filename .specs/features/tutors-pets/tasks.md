@@ -382,11 +382,12 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] Tutor schema requires name+phone
-- [ ] Pet schema requires name+species
-- [ ] Messages pt-BR via existing schema-message utils if used
+- [x] Tutor schema requires name+phone
+- [x] Pet schema requires name+species
+- [x] Messages pt-BR via existing schema-message utils if used
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
