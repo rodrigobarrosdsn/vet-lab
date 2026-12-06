@@ -124,11 +124,11 @@
 
 ## Handoff
 
-- **Feature**: `.specs/features/staff-rbac/`
-- **Phase / Task**: Execute — done (T1–T26 committed, verification PASS, self-verified)
-- **Completed**: all 26 tasks; `check_proofs.py` 27/27 pass; `validate_verification.py` exits 0 with the self-verified warning
-- **In-progress**: none
-- **Next step**: user clicks through `/login`, `/staff`, `/groups`, `/settings/mfa` in a browser; then review and merge `feat/staff-rbac` (not pushed)
+- **Feature**: `.specs/features/tutors-pets/`
+- **Phase / Task**: Execute — start with 2 batch workers (user chose parallel)
+- **Completed**: Spec/design/tasks approved (`aprovado` / `aprovado o design` / `aprovado as tasks`); `validate_tasks --execute` 0 errors
+- **In-progress**: none yet — new chat resumes Execute
+- **Next step**: Activate `tlc-spec-driven`; dispatch Batch 1 (Phases 1–2, T1–T6) then Batch 2 (Phases 3–4, T7–T13) sequentially; after last task: check_proofs → Verifier → validate_verification
 - **Blockers**: none
-- **Uncommitted files**: `.specs/features/staff-rbac/proofs.md` (regenerated at HEAD by `check_proofs.py`; committing it would move HEAD)
+- **Uncommitted files**: tutors-pets spec/context/design/tasks may still be uncommitted until T1
 - **Branch**: `feat/staff-rbac`
