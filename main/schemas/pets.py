@@ -17,7 +17,7 @@ def _required_text(value: str) -> str:
 class PetCreate(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    tutor_id: int
+    tutor_id: int | None = None
     name: str
     species: Species
     breed: str | None = None
