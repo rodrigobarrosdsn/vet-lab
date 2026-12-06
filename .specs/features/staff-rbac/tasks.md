@@ -591,9 +591,10 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Forms call API; generic success on forgot
+- [x] Forms call API; generic success on forgot
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
