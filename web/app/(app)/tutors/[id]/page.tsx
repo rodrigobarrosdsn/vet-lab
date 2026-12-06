@@ -8,6 +8,15 @@ import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import InputField from "@/app/components/form/input-field";
+import {
+  DataTable,
+  fieldLabelClass,
+  pageTitleClass,
+  panelClass,
+  selectClass,
+  StatusBadge,
+  textLinkClass,
+} from "@/app/components/shell/chrome";
 import { Button } from "@/app/components/ui/button";
 import { Form } from "@/app/components/ui/form";
 import { petSchema, PetValues } from "@/app/schemas/pets/pet-schema";
@@ -20,8 +29,6 @@ const SPECIES: { value: PetSpecies; label: string }[] = [
   { value: "cat", label: "Gato" },
   { value: "other", label: "Outro" },
 ];
-
-const selectClass = "h-9 rounded-md border bg-transparent px-2 text-sm";
 
 function speciesLabel(species: PetSpecies) {
   return SPECIES.find((item) => item.value === species)?.label ?? species;
@@ -81,7 +88,7 @@ function PetForm({
     <Form {...form}>
       <form
         aria-label={label}
-        className="flex flex-col gap-4 rounded-md border p-4"
+        className={panelClass}
         onSubmit={form.handleSubmit(onSubmit)}
       >
         <h2 className="font-semibold">{title}</h2>
@@ -91,7 +98,7 @@ function PetForm({
           name="species"
           render={({ field, fieldState }) => (
             <div className="flex flex-col gap-1">
-              <span className="font-bold">Espécie</span>
+              <span className={fieldLabelClass}>Espécie</span>
               <SpeciesSelect
                 label="Espécie"
                 value={field.value ?? ""}
@@ -161,7 +168,7 @@ export default function TutorDetailPage() {
 
   return (
     <main className="flex flex-col gap-8">
-      <Link href="/tutors" className="text-sm underline">
+      <Link href="/tutors" className={textLinkClass}>
         Voltar para tutores
       </Link>
 
@@ -181,9 +188,9 @@ export default function TutorDetailPage() {
       {tutor.isSuccess && (
         <>
           <div className="flex flex-col gap-1">
-            <h1 className="text-2xl font-semibold tracking-tight">{tutor.data.name}</h1>
+            <h1 className={pageTitleClass}>{tutor.data.name}</h1>
             <p className="text-sm">{tutor.data.phone}</p>
-            <p className="text-sm">{tutor.data.is_active ? "Ativo" : "Inativo"}</p>
+            <StatusBadge active={tutor.data.is_active} />
           </div>
 
           {canManage && (
@@ -225,10 +232,10 @@ export default function TutorDetailPage() {
           {pets.isSuccess && pets.data.length === 0 && <p>Nenhum pet cadastrado.</p>}
 
           {pets.isSuccess && pets.data.length > 0 && (
-            <table className="w-full text-left text-sm">
+            <DataTable label="Pets">
               <thead>
-                <tr className="border-b">
-                  <th className="py-2">Nome</th>
+                <tr>
+                  <th>Nome</th>
                   <th>Espécie</th>
                   <th>Situação</th>
                   {canManage && <th>Ações</th>}
@@ -236,12 +243,14 @@ export default function TutorDetailPage() {
               </thead>
               <tbody>
                 {pets.data.map((pet) => (
-                  <tr key={pet.id} className="border-b align-top">
-                    <td className="py-2 font-medium">{pet.name}</td>
-                    <td className="py-2">{speciesLabel(pet.species)}</td>
-                    <td className="py-2">{pet.is_active ? "Ativo" : "Inativo"}</td>
+                  <tr key={pet.id} className="align-top">
+                    <td className="font-medium">{pet.name}</td>
+                    <td>{speciesLabel(pet.species)}</td>
+                    <td>
+                      <StatusBadge active={pet.is_active} />
+                    </td>
                     {canManage && (
-                      <td className="py-2">
+                      <td>
                         <Button
                           size="sm"
                           variant="outline"
@@ -254,7 +263,7 @@ export default function TutorDetailPage() {
                   </tr>
                 ))}
               </tbody>
-            </table>
+            </DataTable>
           )}
         </>
       )}

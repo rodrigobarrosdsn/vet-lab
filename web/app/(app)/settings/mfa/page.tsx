@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useForm } from "react-hook-form";
 import InputField from "@/app/components/form/input-field";
+import { pageTitleClass } from "@/app/components/shell/chrome";
 import { Button } from "@/app/components/ui/button";
 import { Form } from "@/app/components/ui/form";
 import { mfaCodeSchema, MfaCodeValues } from "@/app/schemas/auth/login-schema";
@@ -37,7 +38,7 @@ function CodeForm({
           label={label}
           autoComplete="one-time-code"
         />
-        <Button type="submit" disabled={pending}>
+        <Button type="submit" className="w-fit rounded-full px-6" disabled={pending}>
           {submitLabel}
         </Button>
       </form>
@@ -64,12 +65,12 @@ export default function MfaSettingsPage() {
   if (confirm.isSuccess) {
     return (
       <main className="flex flex-col gap-4">
-        <h1 className="text-2xl font-semibold tracking-tight">MFA ativado</h1>
+        <h1 className={pageTitleClass}>MFA ativado</h1>
         <p>
           Guarde estes códigos de recuperação. Cada um funciona uma vez e eles não
           serão mostrados de novo.
         </p>
-        <ul aria-label="Códigos de recuperação" className="grid max-w-sm grid-cols-2 gap-1 font-mono">
+        <ul aria-label="Códigos de recuperação" className="grid max-w-sm grid-cols-2 gap-2 rounded-md border bg-card p-4 font-mono">
           {confirm.data.map((code) => (
             <li key={code}>{code}</li>
           ))}
@@ -80,7 +81,7 @@ export default function MfaSettingsPage() {
 
   return (
     <main className="flex flex-col gap-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Autenticação em dois fatores</h1>
+      <h1 className={pageTitleClass}>Autenticação em dois fatores</h1>
 
       {me.data?.mfa_enabled ? (
         <>
@@ -116,7 +117,7 @@ export default function MfaSettingsPage() {
       ) : (
         <>
           <p>O MFA está desativado. Com ele, a senha sozinha não abre sua conta.</p>
-          <Button className="w-fit" disabled={setup.isPending} onClick={() => setup.mutate()}>
+          <Button className="w-fit rounded-full px-6" disabled={setup.isPending} onClick={() => setup.mutate()}>
             Ativar MFA
           </Button>
         </>

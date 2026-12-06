@@ -1,25 +1,13 @@
 import { ThemeProvider } from "next-themes";
-import { Geist, Inter, Public_Sans } from "next/font/google";
+import { Exo } from "next/font/google";
 import { ReactNode } from "react";
 import { Toaster } from "../components/ui/sonner";
 import QueryProvider from "./query-provider";
 
-const publicSans = Public_Sans({
+const exo = Exo({
   subsets: ["latin"],
-  variable: "--font-public-sans",
-  weight: ["400", "700"],
-});
-
-const inter = Inter({
-  subsets: ["latin"],
-  variable: "--font-inter",
-  weight: ["400", "700"],
-});
-
-const geist = Geist({
-  subsets: ["latin"],
-  variable: "--font-geist",
-  weight: ["400", "700"],
+  variable: "--font-exo",
+  weight: ["300", "400", "600", "700"],
 });
 
 export type Props = {
@@ -30,9 +18,9 @@ export default async function LocaleLayout({ children }: Props) {
   return (
     <html suppressHydrationWarning>
       <body
-        className={`${publicSans.className} ${inter.variable} ${geist.variable} antialiased`}
+        className={`${exo.className} ${exo.variable} antialiased`}
       >
-        <ThemeProvider attribute="class" defaultTheme="light" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="light" enableSystem={false}>
           <QueryProvider>
             <Toaster />
             {children}
