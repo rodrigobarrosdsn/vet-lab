@@ -278,12 +278,13 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] Routes wired in `main/routes/__init__.py` under `/v1/tutors`
-- [ ] Tenant filter + 404 cross-tenant; scopes 403; no JWT 401
-- [ ] Tests in `tests/test_tutors.py` cover C1–C10
-- [ ] Gate: quick passes
+- [x] Routes wired in `main/routes/__init__.py` under `/v1/tutors`
+- [x] Tenant filter + 404 cross-tenant; scopes 403; no JWT 401
+- [x] Tests in `tests/test_tutors.py` cover C1–C10
+- [x] Gate: quick passes
 
 **Tests**: integration
+**Status**: Done
 **Gate**: quick
 
 ---
