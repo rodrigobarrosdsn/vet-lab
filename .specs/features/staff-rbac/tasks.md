@@ -480,11 +480,12 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Valid token activates + sets password
-- [ ] Invalid/expired → 400
-- [ ] C18 passes
+- [x] Valid token activates + sets password
+- [x] Invalid/expired → 400
+- [x] C18 passes (and C4, deferred from T14)
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---

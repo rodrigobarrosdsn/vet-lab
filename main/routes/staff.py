@@ -1,13 +1,22 @@
 from datetime import timedelta
 
-from fastapi import APIRouter, Depends, HTTPException, Request, Response, status
+from fastapi import (
+    APIRouter,
+    BackgroundTasks,
+    Depends,
+    HTTPException,
+    Request,
+    Response,
+    status,
+)
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from main.auth import mail
 from main.auth.deps import CurrentStaff, Scopes, require_scopes
 from main.auth.guards import ensure_role_manager_remains
-from main.auth.tokens import ACTIVATION, issue_token
+from main.auth.tokens import ACTIVATION, PASSWORD_RESET, invalidate_tokens, issue_token
 from main.config import settings
 from main.db import get_session
 from main.models import Group, StaffUser
@@ -36,13 +45,16 @@ def grants_role_manage(group: Group) -> bool:
     return Scopes.ROLE_MANAGE in {p.name for p in group.permissions}
 
 
-async def issue_activation(session: AsyncSession, staff: StaffUser) -> str:
-    return await issue_token(
+async def issue_activation(
+    session: AsyncSession, staff: StaffUser, background: BackgroundTasks
+) -> None:
+    raw = await issue_token(
         session,
         staff.id,
         ACTIVATION,
         timedelta(hours=settings.ACTIVATION_TOKEN_EXPIRE_HOURS),
     )
+    background.add_task(mail.send_activation_email, staff.email, staff.name, raw)
 
 
 @router.get("/", response_model=StaffPageSchema)
@@ -69,6 +81,7 @@ async def list_staff(
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=StaffSchema)
 async def create_staff(
     body: StaffCreateSchema,
+    background: BackgroundTasks,
     caller: CurrentStaff = require_scopes(Scopes.STAFF_MANAGE),
     session: AsyncSession = Depends(get_session),
 ) -> StaffSchema:
@@ -89,7 +102,7 @@ async def create_staff(
         raise HTTPException(
             status.HTTP_409_CONFLICT, detail="Email already registered"
         ) from None
-    await issue_activation(session, staff)
+    await issue_activation(session, staff, background)
     await session.commit()
     await session.refresh(staff, ["created_at"])
     return StaffSchema.model_validate(staff)
@@ -142,11 +155,12 @@ async def activate_staff(
 @router.post("/{staff_id}/resend-activation", status_code=status.HTTP_204_NO_CONTENT)
 async def resend_activation(
     staff_id: int,
+    background: BackgroundTasks,
     caller: CurrentStaff = require_scopes(Scopes.STAFF_MANAGE),
     session: AsyncSession = Depends(get_session),
 ) -> Response:
     staff = await get_tenant_staff(session, caller.tenant_id, staff_id)
-    await issue_activation(session, staff)
+    await issue_activation(session, staff, background)
     await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
 
@@ -162,5 +176,6 @@ async def deactivate_staff(
         session, caller.tenant_id, exclude_staff_id=staff.id
     )
     staff.is_active = False
+    await invalidate_tokens(session, staff.id, (PASSWORD_RESET, ACTIVATION))
     await session.commit()
     return Response(status_code=status.HTTP_204_NO_CONTENT)
