@@ -24,6 +24,8 @@ curl localhost:8000/health        # {"status":"ok"}
 
 - Web: <http://localhost:3000> (calls the API through `/api/*`)
 - API docs: <http://localhost:8000/docs>
+- Mail (Mailpit): <http://localhost:8025> shows every activation and password-reset email the API sends
+- After a `requirements.txt` change: `docker compose up --build -d api`
 - Tests: `docker compose exec api pytest`
 - Concurrent bookings for one slot: `docker compose exec api python scripts/concurrent_bookings.py 50`
 - Reset the database (re-runs `db/init/*.sql`): `docker compose down -v`
