@@ -319,12 +319,13 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] Routes under `/v1/pets`; list requires tutor_id
-- [ ] Create pet on inactive tutor → 409; duplicate phone tutors still allowed (tutor side already)
-- [ ] Tests in `tests/test_pets.py` cover C11–C19, C36
-- [ ] Gate: full passes
+- [x] Routes under `/v1/pets`; list requires tutor_id
+- [x] Create pet on inactive tutor → 409; duplicate phone tutors still allowed (tutor side already)
+- [x] Tests in `tests/test_pets.py` cover C11–C19, C36
+- [x] Gate: full passes
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---
@@ -449,7 +450,7 @@ T8 → T9 → T10 → T11 → T12 → T13
 ## Handoff
 
 **Settled mid-build:** none
-**Dispatched:** Batch 1 (Phases 1–2, T1–T6) at 90e459c — in progress (2026-12-06). Batch 2 not started.
+**Dispatched:** Batch 1 (Phases 1–2, T1–T6) returned (T1 3537f53, T2 a00bb7a, T3 0bbdfe9, T4 15f7bba, T5 c1be829, T6 8bd50ff). Batch 2 (Phases 3–4, T7–T13) in progress (2026-12-06).
 **Walked:** none
 
 ---
