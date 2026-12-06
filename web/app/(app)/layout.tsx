@@ -11,6 +11,7 @@ import { AuthApi } from "@/app/service/endpoints/auth";
 const LINKS = [
   { href: "/staff", label: "Equipe" },
   { href: "/groups", label: "Grupos" },
+  { href: "/tutors", label: "Tutores" },
   { href: "/settings/mfa", label: "MFA" },
 ];
 

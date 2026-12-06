@@ -443,11 +443,12 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] Nav link to `/tutors` labeled Tutores
-- [ ] Unauthenticated still redirects via existing layout behaviour
-- [ ] `npm --prefix web run lint` passes
+- [x] Nav link to `/tutors` labeled Tutores
+- [x] Unauthenticated still redirects via existing layout behaviour
+- [x] `npm --prefix web run lint` passes
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
