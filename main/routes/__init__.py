@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from .appointments import router as router_appointments
 from .auth import router as router_auth
+from .auth_activate import router as router_auth_activate
 from .auth_password import router as router_auth_password
 from .groups import router as router_groups
 from .health import router as router_health
@@ -16,6 +17,7 @@ router.include_router(
 )
 router.include_router(router_auth, prefix="/v1", tags=["auth"])
 router.include_router(router_auth_password, prefix="/v1/auth", tags=["auth"])
+router.include_router(router_auth_activate, prefix="/v1/auth", tags=["auth"])
 router.include_router(
     router_permissions, prefix="/v1/permissions", tags=["permissions"]
 )

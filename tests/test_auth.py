@@ -1,3 +1,4 @@
+import uuid
 from datetime import UTC, datetime, timedelta
 
 import jwt
@@ -11,10 +12,13 @@ from main.auth.security import (
     create_access_token,
     create_mfa_token,
     hash_opaque_token,
+    verify_password,
 )
 from main.config import settings
-from main.models import Group, StaffToken
+from main.models import Group, StaffToken, StaffUser, Tenant
 from tests.conftest import bearer, login
+
+PLAIN_ACTIVATION_PASSWORD = "plain-text-pw"  # noqa: S105 - test credential
 
 
 @pytest.fixture
@@ -317,3 +321,142 @@ def test_reset_password_returns_400_when_password_short(
 
     assert response.status_code == 400
     assert login(client, user.email, password).status_code == 200
+
+
+def _invite(client, db, admin_headers, group_name="Reception"):
+    group_id = db.scalar(
+        select(Group.id).where(
+            Group.name == group_name,
+            Group.tenant_id
+            == db.scalar(select(Tenant.id).where(Tenant.slug == "megavet")),
+        )
+    )
+    email = f"invite-{uuid.uuid4().hex[:10]}@example.com"
+    response = client.post(
+        "/v1/staff/",
+        headers=admin_headers,
+        json={"email": email, "name": "Invitee", "group_id": group_id},
+    )
+    return response, email
+
+
+def test_activate_sets_password_and_active_when_token_valid(
+    client, db, admin_headers, outbox
+) -> None:
+    created, email = _invite(client, db, admin_headers)
+    [message] = [m for m in outbox if m["to"] == email]
+
+    activated = client.post(
+        "/v1/auth/activate",
+        json={"token": message["token"], "new_password": "my-own-pass"},
+    )
+    reuse = client.post(
+        "/v1/auth/activate",
+        json={"token": message["token"], "new_password": "other-pass-1"},
+    )
+
+    assert created.status_code == 201
+    assert message["kind"] == "activation"
+    assert activated.status_code == 204
+    assert activated.content == b""
+    assert reuse.status_code == 400
+    user = db.get(StaffUser, created.json()["id"])
+    db.refresh(user)
+    assert user.is_active is True
+    assert login(client, email, "my-own-pass").status_code == 200
+
+
+def test_staff_password_is_hashed_when_activated(
+    client, db, admin_headers, outbox
+) -> None:
+    created, email = _invite(client, db, admin_headers)
+    token = next(m["token"] for m in outbox if m["to"] == email)
+
+    client.post(
+        "/v1/auth/activate",
+        json={"token": token, "new_password": PLAIN_ACTIVATION_PASSWORD},
+    )
+
+    user = db.get(StaffUser, created.json()["id"])
+    db.refresh(user)
+    assert user.password_hash != PLAIN_ACTIVATION_PASSWORD
+    assert PLAIN_ACTIVATION_PASSWORD not in user.password_hash
+    assert user.password_hash.startswith("$argon2id$")
+    assert verify_password(PLAIN_ACTIVATION_PASSWORD, user.password_hash)
+
+
+def test_activate_returns_400_when_token_invalid_or_expired(
+    client, db, admin_headers, outbox
+) -> None:
+    created, email = _invite(client, db, admin_headers)
+    token = next(m["token"] for m in outbox if m["to"] == email)
+    stored = db.scalar(
+        select(StaffToken).where(StaffToken.staff_id == created.json()["id"])
+    )
+    stored.expires_at = datetime.now(UTC) - timedelta(minutes=1)
+    db.commit()
+
+    expired = client.post(
+        "/v1/auth/activate", json={"token": token, "new_password": "valid-pass-1"}
+    )
+    forged = client.post(
+        "/v1/auth/activate", json={"token": "nope", "new_password": "valid-pass-1"}
+    )
+
+    assert expired.status_code == 400
+    assert forged.status_code == 400
+    user = db.get(StaffUser, created.json()["id"])
+    db.refresh(user)
+    assert user.is_active is False
+    assert user.password_hash is None
+
+
+def test_activate_returns_400_when_token_from_password_reset(
+    client, make_staff, outbox
+) -> None:
+    user, _ = make_staff()
+    _forgot(client, user.email)
+
+    response = client.post(
+        "/v1/auth/activate",
+        json={"token": outbox[0]["token"], "new_password": "valid-pass-1"},
+    )
+
+    assert response.status_code == 400
+
+
+def test_resend_activation_emails_new_link_when_admin_asks(
+    client, db, admin_headers, outbox
+) -> None:
+    created, email = _invite(client, db, admin_headers)
+    first = next(m["token"] for m in outbox if m["to"] == email)
+
+    client.post(
+        f"/v1/staff/{created.json()['id']}/resend-activation", headers=admin_headers
+    )
+    second = [m["token"] for m in outbox if m["to"] == email][-1]
+
+    stale = client.post(
+        "/v1/auth/activate", json={"token": first, "new_password": "valid-pass-1"}
+    )
+    fresh = client.post(
+        "/v1/auth/activate", json={"token": second, "new_password": "valid-pass-1"}
+    )
+
+    assert second != first
+    assert stale.status_code == 400
+    assert fresh.status_code == 204
+
+
+def test_deactivate_voids_pending_activation_when_admin_deactivates(
+    client, db, admin_headers, outbox
+) -> None:
+    created, email = _invite(client, db, admin_headers)
+    token = next(m["token"] for m in outbox if m["to"] == email)
+
+    client.delete(f"/v1/staff/{created.json()['id']}", headers=admin_headers)
+    response = client.post(
+        "/v1/auth/activate", json={"token": token, "new_password": "valid-pass-1"}
+    )
+
+    assert response.status_code == 400
