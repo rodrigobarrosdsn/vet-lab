@@ -214,11 +214,12 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] `mailpit` service defined
-- [ ] API env points SMTP at mailpit
-- [ ] README short note on opening Mailpit UI
+- [x] `mailpit` service defined
+- [x] API env points SMTP at mailpit
+- [x] README short note on opening Mailpit UI
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
