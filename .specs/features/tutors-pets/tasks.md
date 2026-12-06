@@ -218,11 +218,12 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] `Tutor` and `Pet` map all design fields
-- [ ] Exported from `main/models/__init__.py`
-- [ ] Appointment still references `pets.id`
+- [x] `Tutor` and `Pet` map all design fields
+- [x] Exported from `main/models/__init__.py`
+- [x] Appointment still references `pets.id`
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
