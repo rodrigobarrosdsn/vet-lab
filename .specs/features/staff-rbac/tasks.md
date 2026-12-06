@@ -462,9 +462,10 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Generic forgot response; hashed single-use token; reset updates hash; no auto-login; MFA still enforced after reset
+- [x] Generic forgot response; hashed single-use token; reset updates hash; no auto-login; MFA still enforced after reset (reset never touches MFA; C17 proof lands with T20 as planned)
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---
