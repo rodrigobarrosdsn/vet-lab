@@ -609,9 +609,10 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Admin can create group from UI
+- [x] Admin can create group from UI (form's POST verified through the BFF; browser click-through pending, see Handoff)
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
