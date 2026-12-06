@@ -1,5 +1,6 @@
 import uuid
 
+import pyotp
 import pytest
 from fastapi.testclient import TestClient
 from sqlalchemy import create_engine, select
@@ -126,3 +127,16 @@ def outbox(monkeypatch):
     monkeypatch.setattr(mail, "send_password_reset_email", fake_reset)
     monkeypatch.setattr(mail, "send_activation_email", fake_activation)
     return sent
+
+
+def totp_now(secret):
+    return pyotp.TOTP(secret).now()
+
+
+def enroll_mfa(client, headers):
+    """Set up and confirm MFA; returns (secret, recovery_codes)."""
+    secret = client.post("/v1/me/mfa/setup", headers=headers).json()["secret"]
+    confirm = client.post(
+        "/v1/me/mfa/confirm", headers=headers, json={"code": totp_now(secret)}
+    )
+    return secret, confirm.json()["recovery_codes"]

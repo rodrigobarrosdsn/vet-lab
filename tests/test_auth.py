@@ -14,9 +14,10 @@ from main.auth.security import (
     hash_opaque_token,
     verify_password,
 )
+from main.auth.totp import decrypt_secret
 from main.config import settings
-from main.models import Group, StaffToken, StaffUser, Tenant
-from tests.conftest import bearer, login
+from main.models import Group, StaffMfaDevice, StaffToken, StaffUser, Tenant
+from tests.conftest import bearer, enroll_mfa, login, totp_now
 
 PLAIN_ACTIVATION_PASSWORD = "plain-text-pw"  # noqa: S105 - test credential
 
@@ -460,3 +461,89 @@ def test_deactivate_voids_pending_activation_when_admin_deactivates(
     )
 
     assert response.status_code == 400
+
+
+def _staff_headers(client, make_staff, group_name="Reception"):
+    user, password = make_staff(group_name)
+    token = login(client, user.email, password).json()["access_token"]
+    return user, password, bearer(token)
+
+
+def test_mfa_setup_returns_secret_once_when_authenticated(
+    client, db, make_staff
+) -> None:
+    user, _, headers = _staff_headers(client, make_staff)
+
+    response = client.post("/v1/me/mfa/setup", headers=headers)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["otpauth_uri"].startswith("otpauth://totp/")
+    assert "issuer=vet-lab" in body["otpauth_uri"]
+    assert f"secret={body['secret']}" in body["otpauth_uri"]
+    device = db.get(StaffMfaDevice, user.id)
+    assert body["secret"].encode() not in device.secret_encrypted
+    assert decrypt_secret(device.secret_encrypted) == body["secret"]
+    assert device.confirmed_at is None
+    db.refresh(user)
+    assert user.mfa_enabled is False
+
+
+def test_mfa_confirm_enables_and_returns_recovery_codes_when_code_valid(
+    client, db, make_staff
+) -> None:
+    user, _, headers = _staff_headers(client, make_staff)
+    secret = client.post("/v1/me/mfa/setup", headers=headers).json()["secret"]
+
+    response = client.post(
+        "/v1/me/mfa/confirm", headers=headers, json={"code": totp_now(secret)}
+    )
+    again = client.post("/v1/me/mfa/setup", headers=headers)
+
+    assert response.status_code == 200
+    codes = response.json()["recovery_codes"]
+    assert len(codes) == 10
+    assert len(set(codes)) == 10
+    db.refresh(user)
+    assert user.mfa_enabled is True
+    device = db.get(StaffMfaDevice, user.id)
+    db.refresh(device)
+    assert device.confirmed_at is not None
+    assert len(device.recovery_codes_hashes) == 10
+    assert not set(codes) & set(device.recovery_codes_hashes)
+    assert again.status_code == 409
+
+
+def test_mfa_confirm_returns_400_when_code_wrong(client, db, make_staff) -> None:
+    user, _, headers = _staff_headers(client, make_staff)
+    secret = client.post("/v1/me/mfa/setup", headers=headers).json()["secret"]
+    wrong = f"{(int(totp_now(secret)) + 1) % 1_000_000:06d}"
+
+    response = client.post("/v1/me/mfa/confirm", headers=headers, json={"code": wrong})
+
+    assert response.status_code == 400
+    db.refresh(user)
+    assert user.mfa_enabled is False
+
+
+def test_mfa_disable_requires_totp_when_enrolled(client, db, make_staff) -> None:
+    user, _, headers = _staff_headers(client, make_staff)
+    secret, _ = enroll_mfa(client, headers)
+    wrong = f"{(int(totp_now(secret)) + 1) % 1_000_000:06d}"
+
+    rejected = client.request(
+        "DELETE", "/v1/me/mfa", headers=headers, json={"code": wrong}
+    )
+    db.refresh(user)
+    still_enabled = user.mfa_enabled
+    accepted = client.request(
+        "DELETE", "/v1/me/mfa", headers=headers, json={"code": totp_now(secret)}
+    )
+
+    assert rejected.status_code == 400
+    assert still_enabled is True
+    assert accepted.status_code == 204
+    db.refresh(user)
+    assert user.mfa_enabled is False
+    db.expire_all()
+    assert db.get(StaffMfaDevice, user.id) is None

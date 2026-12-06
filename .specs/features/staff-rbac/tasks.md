@@ -500,9 +500,10 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Setup returns secret once; confirm enables MFA; disable requires TOTP
+- [x] Setup returns secret once; confirm enables MFA; disable requires TOTP
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---
