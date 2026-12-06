@@ -9,15 +9,18 @@ from main.models.staff_rbac import (
     Tenant,
     group_permissions,
 )
+from main.models.tutors_pets import Pet, Tutor
 
 __all__ = [
     "Appointment",
     "Base",
     "Group",
     "Permission",
+    "Pet",
     "StaffMfaDevice",
     "StaffToken",
     "StaffUser",
     "Tenant",
+    "Tutor",
     "group_permissions",
 ]
