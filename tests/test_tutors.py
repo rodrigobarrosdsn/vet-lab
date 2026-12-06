@@ -249,6 +249,50 @@ def test_list_tutors_returns_401_when_no_token(client) -> None:
     assert client.patch("/v1/tutors/1", json={"name": "Nope"}).status_code == 401
 
 
+def test_list_tutors_filters_by_q_on_name_or_phone(client, make_staff) -> None:
+    _, headers = _headers(client, make_staff, "Reception")
+    suffix = uuid.uuid4().hex[:8]
+    by_name = client.post(
+        "/v1/tutors/",
+        headers=headers,
+        json={"name": f"Zxq{suffix} Silva", "phone": f"1100{suffix}"},
+    )
+    by_phone = client.post(
+        "/v1/tutors/",
+        headers=headers,
+        json={"name": f"Other {suffix}", "phone": f"5577{suffix}"},
+    )
+    assert by_name.status_code == 201
+    assert by_phone.status_code == 201
+
+    named = client.get(f"/v1/tutors/?q=zxq{suffix}", headers=headers)
+    phoned = client.get(f"/v1/tutors/?q=5577{suffix}", headers=headers)
+
+    assert named.status_code == 200
+    assert phoned.status_code == 200
+    named_body = named.json()
+    phoned_body = phoned.json()
+    assert set(named_body) == {"count", "next", "previous", "results"}
+    assert named_body["count"] == 1
+    assert {row["id"] for row in named_body["results"]} == {by_name.json()["id"]}
+    assert phoned_body["count"] == 1
+    assert {row["id"] for row in phoned_body["results"]} == {by_phone.json()["id"]}
+
+
+def test_list_tutors_ignores_empty_q(client, make_staff) -> None:
+    _, headers = _headers(client, make_staff, "Reception")
+    omitted = client.get("/v1/tutors/?limit=100", headers=headers)
+    empty = client.get("/v1/tutors/?limit=100&q=", headers=headers)
+
+    assert omitted.status_code == 200
+    assert empty.status_code == 200
+    assert omitted.json()["count"] == empty.json()["count"]
+    assert omitted.json()["count"] >= 1
+    assert {row["id"] for row in omitted.json()["results"]} == {
+        row["id"] for row in empty.json()["results"]
+    }
+
+
 def test_tutor_response_excludes_crm_fields(client, db, make_staff) -> None:
     _, headers = _headers(client, make_staff, "Reception")
     phone = f"119{uuid.uuid4().hex[:8]}"
