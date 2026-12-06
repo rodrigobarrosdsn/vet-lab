@@ -2,6 +2,7 @@ from fastapi import APIRouter
 
 from .appointments import router as router_appointments
 from .auth import router as router_auth
+from .groups import router as router_groups
 from .health import router as router_health
 from .permissions import router as router_permissions
 
@@ -15,3 +16,4 @@ router.include_router(router_auth, prefix="/v1", tags=["auth"])
 router.include_router(
     router_permissions, prefix="/v1/permissions", tags=["permissions"]
 )
+router.include_router(router_groups, prefix="/v1/groups", tags=["groups"])

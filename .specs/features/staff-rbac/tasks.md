@@ -370,9 +370,10 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Create/update/list/delete behaviors + 400 unknown permission + 409 members + 403
+- [x] Create/update/list/delete behaviors + 400 unknown permission + 409 members + 403
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---
