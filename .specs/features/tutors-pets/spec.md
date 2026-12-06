@@ -181,7 +181,7 @@ Reception and clinicians need a multi-tenant cadastro of tutors (clients) and th
 | PET-02 | P1: Pet CRUD linked to tutor | Tasks | Implemented |
 | UI-01 | P1: Staff UI for tutors and pets | Tasks | In Tasks |
 | UI-02 | P1: Staff UI for tutors and pets | Tasks | In Tasks |
-| LIFE-01 | P2: Soft-deactivate tutor/pet | Tasks | In Tasks |
+| LIFE-01 | P2: Soft-deactivate tutor/pet | Tasks | Implemented |
 
 **ID format:** `TUTOR-NN` / `PET-NN` / `UI-NN` / `LIFE-NN`
 

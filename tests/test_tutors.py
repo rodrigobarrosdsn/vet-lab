@@ -28,7 +28,9 @@ def _tutor_payload(**overrides):
 
 def _tenant_count(db, tenant_id):
     return db.scalar(
-        select(func.count()).select_from(Tutor).where(Tutor.tenant_id == tenant_id)
+        select(func.count())
+        .select_from(Tutor)
+        .where(Tutor.tenant_id == tenant_id, Tutor.is_active.is_(True))
     )
 
 
@@ -319,3 +321,163 @@ def test_tutor_response_excludes_crm_fields(client, db, make_staff) -> None:
     assert set(body) == TUTOR_FIELDS
     fetched = client.get(f"/v1/tutors/{body['id']}", headers=headers)
     assert set(fetched.json()) == TUTOR_FIELDS
+
+
+def test_deactivate_tutor_sets_inactive_when_manage_scope(
+    client, db, make_staff, make_tenant
+) -> None:
+    _, headers = _headers(client, make_staff, "Reception")
+    _, reader = _headers(client, make_staff, "Clinician")
+    other = make_tenant()
+    _, other_headers = _headers(client, make_staff, "Admin", tenant=other)
+    created = client.post("/v1/tutors/", headers=headers, json=_tutor_payload())
+    assert created.status_code == 201
+    tutor_id = created.json()["id"]
+    foreign = client.post("/v1/tutors/", headers=other_headers, json=_tutor_payload())
+    assert foreign.status_code == 201
+    foreign_id = foreign.json()["id"]
+
+    denied = client.delete(f"/v1/tutors/{tutor_id}", headers=reader)
+    assert denied.status_code == 403
+    db.expire_all()
+    assert db.get(Tutor, tutor_id).is_active is True
+
+    response = client.delete(f"/v1/tutors/{tutor_id}", headers=headers)
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == TUTOR_FIELDS
+    assert body["id"] == tutor_id
+    assert body["is_active"] is False
+    db.expire_all()
+    stored = db.get(Tutor, tutor_id)
+    assert stored is not None
+    assert stored.is_active is False
+
+    fetched = client.get(f"/v1/tutors/{tutor_id}", headers=headers)
+    assert fetched.status_code == 200
+    assert fetched.json()["is_active"] is False
+
+    cross = client.delete(f"/v1/tutors/{foreign_id}", headers=headers)
+    assert cross.status_code == 404
+    db.expire_all()
+    assert db.get(Tutor, foreign_id).is_active is True
+
+
+def test_list_tutors_excludes_inactive_by_default(client, db, make_staff) -> None:
+    user, headers = _headers(client, make_staff, "Reception")
+    suffix = uuid.uuid4().hex[:8]
+    created = client.post(
+        "/v1/tutors/",
+        headers=headers,
+        json={"name": f"Inactive {suffix}", "phone": f"4411{suffix}"},
+    )
+    assert created.status_code == 201
+    tutor_id = created.json()["id"]
+    visible = client.get(f"/v1/tutors/?q={suffix}", headers=headers)
+    assert visible.status_code == 200
+    assert {row["id"] for row in visible.json()["results"]} == {tutor_id}
+
+    deleted = client.delete(f"/v1/tutors/{tutor_id}", headers=headers)
+    assert deleted.status_code == 200
+
+    hidden = client.get(f"/v1/tutors/?q={suffix}", headers=headers)
+    shown = client.get(f"/v1/tutors/?q={suffix}&include_inactive=true", headers=headers)
+    assert hidden.status_code == 200
+    assert hidden.json()["count"] == 0
+    assert hidden.json()["results"] == []
+    assert shown.status_code == 200
+    assert shown.json()["count"] == 1
+    assert shown.json()["results"][0]["id"] == tutor_id
+    assert shown.json()["results"][0]["is_active"] is False
+
+    db.expire_all()
+    active = db.scalar(
+        select(func.count())
+        .select_from(Tutor)
+        .where(Tutor.tenant_id == user.tenant_id, Tutor.is_active.is_(True))
+    )
+    listed = client.get("/v1/tutors/?limit=100", headers=headers)
+    assert listed.status_code == 200
+    assert listed.json()["count"] == active
+    assert tutor_id not in {row["id"] for row in listed.json()["results"]}
+
+
+def test_reactivate_tutor_sets_active_when_manage_scope(client, db, make_staff) -> None:
+    _, headers = _headers(client, make_staff, "Reception")
+    _, reader = _headers(client, make_staff, "Clinician")
+    suffix = uuid.uuid4().hex[:8]
+    created = client.post(
+        "/v1/tutors/",
+        headers=headers,
+        json={"name": f"Reactivate {suffix}", "phone": f"5522{suffix}"},
+    )
+    tutor_id = created.json()["id"]
+    assert client.delete(f"/v1/tutors/{tutor_id}", headers=headers).status_code == 200
+
+    denied = client.patch(f"/v1/tutors/{tutor_id}/activate", headers=reader)
+    assert denied.status_code == 403
+    db.expire_all()
+    assert db.get(Tutor, tutor_id).is_active is False
+
+    response = client.patch(f"/v1/tutors/{tutor_id}/activate", headers=headers)
+    assert response.status_code == 200
+    assert set(response.json()) == TUTOR_FIELDS
+    assert response.json()["id"] == tutor_id
+    assert response.json()["is_active"] is True
+    db.expire_all()
+    assert db.get(Tutor, tutor_id).is_active is True
+    listed = client.get(f"/v1/tutors/?q={suffix}", headers=headers)
+    assert listed.json()["count"] == 1
+    assert listed.json()["results"][0]["is_active"] is True
+
+
+def test_delete_tutor_soft_deactivates_not_hard_delete(client, db, make_staff) -> None:
+    _, headers = _headers(client, make_staff, "Reception")
+    created = client.post("/v1/tutors/", headers=headers, json=_tutor_payload())
+    tutor_id = created.json()["id"]
+    before = db.scalar(select(func.count()).select_from(Tutor))
+
+    response = client.delete(f"/v1/tutors/{tutor_id}", headers=headers)
+
+    assert response.status_code == 200
+    assert response.json()["is_active"] is False
+    db.expire_all()
+    assert db.scalar(select(func.count()).select_from(Tutor)) == before
+    stored = db.get(Tutor, tutor_id)
+    assert stored is not None
+    assert stored.is_active is False
+    fetched = client.get(f"/v1/tutors/{tutor_id}", headers=headers)
+    assert fetched.status_code == 200
+    assert fetched.json()["id"] == tutor_id
+
+
+def test_create_tutor_allows_duplicate_phone_in_tenant(client, db, make_staff) -> None:
+    user, headers = _headers(client, make_staff, "Reception")
+    phone = f"77{uuid.uuid4().hex[:10]}"
+    first = client.post(
+        "/v1/tutors/",
+        headers=headers,
+        json={"name": "Shared Phone A", "phone": phone},
+    )
+    second = client.post(
+        "/v1/tutors/",
+        headers=headers,
+        json={"name": "Shared Phone B", "phone": phone},
+    )
+
+    assert first.status_code == 201
+    assert second.status_code == 201
+    assert first.json()["id"] != second.json()["id"]
+    assert first.json()["phone"] == phone
+    assert second.json()["phone"] == phone
+    db.expire_all()
+    rows = list(db.scalars(select(Tutor).where(Tutor.phone == phone)))
+    assert len(rows) == 2
+    assert {row.tenant_id for row in rows} == {user.tenant_id}
+    found = client.get(f"/v1/tutors/?q={phone}", headers=headers)
+    assert found.status_code == 200
+    assert found.json()["count"] == 2
+    assert {row["id"] for row in found.json()["results"]} == {
+        first.json()["id"],
+        second.json()["id"],
+    }

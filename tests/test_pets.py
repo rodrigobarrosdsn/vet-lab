@@ -374,3 +374,98 @@ def test_create_pet_returns_409_when_tutor_inactive(client, db, make_staff) -> N
     db.expire_all()
     assert _pet_count(db) == before
     assert db.scalar(select(Pet).where(Pet.name == "Inactive Tutor Pet")) is None
+
+
+def test_deactivate_pet_sets_inactive_when_manage_scope(
+    client, db, make_staff, make_tenant
+) -> None:
+    _, headers = _headers(client, make_staff, "Reception")
+    _, reader = _headers(client, make_staff, "Clinician")
+    other = make_tenant()
+    _, other_headers = _headers(client, make_staff, "Admin", tenant=other)
+    tutor_id = _create_tutor(client, headers)
+    foreign_tutor_id = _create_tutor(client, other_headers)
+    created = client.post("/v1/pets/", headers=headers, json=_pet_payload(tutor_id))
+    assert created.status_code == 201
+    pet_id = created.json()["id"]
+    foreign = client.post(
+        "/v1/pets/", headers=other_headers, json=_pet_payload(foreign_tutor_id)
+    )
+    assert foreign.status_code == 201
+    foreign_id = foreign.json()["id"]
+    before = _pet_count(db)
+
+    denied = client.delete(f"/v1/pets/{pet_id}", headers=reader)
+    assert denied.status_code == 403
+    db.expire_all()
+    assert db.get(Pet, pet_id).is_active is True
+    still_listed = client.get(f"/v1/pets/?tutor_id={tutor_id}", headers=headers)
+    assert still_listed.json()["count"] == 1
+
+    response = client.delete(f"/v1/pets/{pet_id}", headers=headers)
+    assert response.status_code == 200
+    body = response.json()
+    assert set(body) == PET_FIELDS
+    assert body["id"] == pet_id
+    assert body["tutor_id"] == tutor_id
+    assert body["is_active"] is False
+    db.expire_all()
+    stored = db.get(Pet, pet_id)
+    assert stored is not None
+    assert stored.is_active is False
+    assert _pet_count(db) == before
+
+    hidden = client.get(f"/v1/pets/?tutor_id={tutor_id}", headers=headers)
+    shown = client.get(
+        f"/v1/pets/?tutor_id={tutor_id}&include_inactive=true", headers=headers
+    )
+    assert hidden.status_code == 200
+    assert hidden.json()["count"] == 0
+    assert hidden.json()["results"] == []
+    assert shown.status_code == 200
+    assert shown.json()["count"] == 1
+    assert shown.json()["results"][0]["id"] == pet_id
+    assert shown.json()["results"][0]["is_active"] is False
+
+    fetched = client.get(f"/v1/pets/{pet_id}", headers=headers)
+    assert fetched.status_code == 200
+    assert fetched.json()["is_active"] is False
+
+    cross = client.delete(f"/v1/pets/{foreign_id}", headers=headers)
+    assert cross.status_code == 404
+    db.expire_all()
+    assert db.get(Pet, foreign_id).is_active is True
+
+
+def test_reactivate_pet_sets_active_when_manage_scope(client, db, make_staff) -> None:
+    _, headers = _headers(client, make_staff, "Reception")
+    _, reader = _headers(client, make_staff, "Clinician")
+    tutor_id = _create_tutor(client, headers)
+    created = client.post(
+        "/v1/pets/", headers=headers, json=_pet_payload(tutor_id, name="Returns")
+    )
+    pet_id = created.json()["id"]
+    assert client.delete(f"/v1/pets/{pet_id}", headers=headers).status_code == 200
+
+    denied = client.patch(f"/v1/pets/{pet_id}/activate", headers=reader)
+    assert denied.status_code == 403
+    db.expire_all()
+    assert db.get(Pet, pet_id).is_active is False
+    still_hidden = client.get(f"/v1/pets/?tutor_id={tutor_id}", headers=headers)
+    assert still_hidden.json()["count"] == 0
+
+    response = client.patch(f"/v1/pets/{pet_id}/activate", headers=headers)
+    assert response.status_code == 200
+    assert set(response.json()) == PET_FIELDS
+    assert response.json()["id"] == pet_id
+    assert response.json()["tutor_id"] == tutor_id
+    assert response.json()["is_active"] is True
+    db.expire_all()
+    stored = db.get(Pet, pet_id)
+    assert stored is not None
+    assert stored.is_active is True
+    listed = client.get(f"/v1/pets/?tutor_id={tutor_id}", headers=headers)
+    assert listed.status_code == 200
+    assert listed.json()["count"] == 1
+    assert listed.json()["results"][0]["id"] == pet_id
+    assert listed.json()["results"][0]["is_active"] is True

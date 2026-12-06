@@ -340,13 +340,14 @@ T8 → T9 → T10 → T11 → T12 → T13
 
 **Done when**:
 
-- [ ] Tutor and pet deactivate/reactivate work with manage scopes
-- [ ] Default list omits inactive; get-by-id still returns inactive for read
-- [ ] Row remains in DB after DELETE
-- [ ] Tests cover C31–C35 and C37
-- [ ] Gate: full passes
+- [x] Tutor and pet deactivate/reactivate work with manage scopes
+- [x] Default list omits inactive; get-by-id still returns inactive for read
+- [x] Row remains in DB after DELETE
+- [x] Tests cover C31–C35 and C37
+- [x] Gate: full passes
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---

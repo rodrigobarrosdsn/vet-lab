@@ -29,11 +29,14 @@ async def get_tenant_tutor(
 async def list_tutors(
     request: Request,
     q: str | None = Query(default=None),
+    include_inactive: bool = Query(default=False),
     params: PageParams = Depends(page_params),
     caller: CurrentStaff = require_scopes(Scopes.TUTOR_READ),
     session: AsyncSession = Depends(get_session),
 ) -> TutorPageSchema:
     stmt = select(Tutor).where(Tutor.tenant_id == caller.tenant_id)
+    if not include_inactive:
+        stmt = stmt.where(Tutor.is_active.is_(True))
     if q:
         pattern = f"%{q}%"
         stmt = stmt.where(or_(Tutor.name.ilike(pattern), Tutor.phone.ilike(pattern)))
@@ -88,6 +91,32 @@ async def update_tutor(
     tutor = await get_tenant_tutor(session, caller.tenant_id, tutor_id)
     for field, value in body.model_dump(exclude_unset=True).items():
         setattr(tutor, field, value)
+    await session.commit()
+    await session.refresh(tutor)
+    return TutorSchema.model_validate(tutor)
+
+
+@router.delete("/{tutor_id}", response_model=TutorSchema)
+async def deactivate_tutor(
+    tutor_id: int,
+    caller: CurrentStaff = require_scopes(Scopes.TUTOR_MANAGE),
+    session: AsyncSession = Depends(get_session),
+) -> TutorSchema:
+    tutor = await get_tenant_tutor(session, caller.tenant_id, tutor_id)
+    tutor.is_active = False
+    await session.commit()
+    await session.refresh(tutor)
+    return TutorSchema.model_validate(tutor)
+
+
+@router.patch("/{tutor_id}/activate", response_model=TutorSchema)
+async def activate_tutor(
+    tutor_id: int,
+    caller: CurrentStaff = require_scopes(Scopes.TUTOR_MANAGE),
+    session: AsyncSession = Depends(get_session),
+) -> TutorSchema:
+    tutor = await get_tenant_tutor(session, caller.tenant_id, tutor_id)
+    tutor.is_active = True
     await session.commit()
     await session.refresh(tutor)
     return TutorSchema.model_validate(tutor)
