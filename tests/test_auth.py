@@ -4,11 +4,16 @@ import jwt
 import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
+from sqlalchemy import select
 
 from main.auth.deps import CurrentStaff, Scopes, require_any_scope, require_scopes
-from main.auth.security import create_access_token, create_mfa_token
+from main.auth.security import (
+    create_access_token,
+    create_mfa_token,
+    hash_opaque_token,
+)
 from main.config import settings
-from main.models import Group
+from main.models import Group, StaffToken
 from tests.conftest import bearer, login
 
 
@@ -173,3 +178,142 @@ def test_me_returns_401_when_token_expired(client, make_staff) -> None:
     )
 
     assert client.get("/v1/me", headers=bearer(expired)).status_code == 401
+
+
+def _forgot(client, email, tenant_slug="megavet"):
+    return client.post(
+        "/v1/auth/forgot-password", json={"tenant_slug": tenant_slug, "email": email}
+    )
+
+
+def test_forgot_password_same_response_when_email_unknown(
+    client, make_staff, outbox
+) -> None:
+    user, _ = make_staff()
+
+    known = _forgot(client, user.email)
+    unknown = _forgot(client, f"ghost-{user.email}")
+    other_tenant = _forgot(client, user.email, tenant_slug="no-such-clinic")
+
+    assert known.status_code == unknown.status_code == other_tenant.status_code == 200
+    assert known.json() == unknown.json() == other_tenant.json()
+    assert [(m["kind"], m["to"]) for m in outbox] == [("reset", user.email)]
+
+
+def test_forgot_password_stores_hashed_single_use_token_when_account_active(
+    client, db, make_staff, outbox
+) -> None:
+    user, _ = make_staff()
+
+    _forgot(client, user.email)
+
+    token = db.scalar(
+        select(StaffToken).where(
+            StaffToken.staff_id == user.id, StaffToken.purpose == "password_reset"
+        )
+    )
+    raw = outbox[0]["token"]
+    assert token.token_hash == hash_opaque_token(raw)
+    assert raw not in token.token_hash
+    assert token.used_at is None
+    lifetime = token.expires_at - token.created_at
+    assert abs(lifetime - timedelta(minutes=30)) < timedelta(minutes=1)
+
+
+def test_forgot_password_returns_429_when_spammed(client, make_staff, outbox) -> None:
+    user, _ = make_staff()
+
+    statuses = [_forgot(client, user.email).status_code for _ in range(4)]
+    unknown = [_forgot(client, "spam@example.com").status_code for _ in range(4)]
+
+    assert statuses == [200, 200, 200, 429]
+    assert unknown == [200, 200, 200, 429]
+    assert len(outbox) == 3
+
+
+def test_reset_password_updates_hash_when_token_valid(
+    client, db, make_staff, outbox
+) -> None:
+    user, old_password = make_staff()
+    _forgot(client, user.email)
+    raw = outbox[0]["token"]
+
+    response = client.post(
+        "/v1/auth/reset-password",
+        json={"token": raw, "new_password": "brand-new-pass"},
+    )
+    reuse = client.post(
+        "/v1/auth/reset-password",
+        json={"token": raw, "new_password": "another-pass-1"},
+    )
+
+    assert response.status_code == 204
+    assert response.content == b""
+    assert reuse.status_code == 400
+    assert login(client, user.email, old_password).status_code == 401
+    assert login(client, user.email, "brand-new-pass").status_code == 200
+    db.refresh(user)
+    assert user.password_hash.startswith("$argon2id$")
+    open_tokens = db.scalars(
+        select(StaffToken).where(
+            StaffToken.staff_id == user.id, StaffToken.used_at.is_(None)
+        )
+    ).all()
+    assert open_tokens == []
+
+
+def test_reset_password_invalidates_older_reset_tokens_when_used(
+    client, make_staff, outbox
+) -> None:
+    user, _ = make_staff()
+    _forgot(client, user.email)
+    _forgot(client, user.email)
+    older, newer = outbox[0]["token"], outbox[1]["token"]
+
+    older_use = client.post(
+        "/v1/auth/reset-password", json={"token": older, "new_password": "pass-older"}
+    )
+    newer_use = client.post(
+        "/v1/auth/reset-password", json={"token": newer, "new_password": "pass-newer"}
+    )
+
+    assert older_use.status_code == 400
+    assert newer_use.status_code == 204
+
+
+def test_reset_password_returns_400_when_token_invalid_or_expired(
+    client, db, make_staff, outbox
+) -> None:
+    user, _ = make_staff()
+    _forgot(client, user.email)
+    raw = outbox[0]["token"]
+    stored = db.scalar(select(StaffToken).where(StaffToken.staff_id == user.id))
+    stored.expires_at = datetime.now(UTC) - timedelta(minutes=1)
+    db.commit()
+
+    expired = client.post(
+        "/v1/auth/reset-password", json={"token": raw, "new_password": "valid-pass-1"}
+    )
+    forged = client.post(
+        "/v1/auth/reset-password",
+        json={"token": "forged-token", "new_password": "valid-pass-1"},
+    )
+
+    assert expired.status_code == 400
+    assert forged.status_code == 400
+    assert expired.json() == forged.json()
+
+
+def test_reset_password_returns_400_when_password_short(
+    client, make_staff, outbox
+) -> None:
+    user, password = make_staff()
+    _forgot(client, user.email)
+
+    response = client.post(
+        "/v1/auth/reset-password",
+        json={"token": outbox[0]["token"], "new_password": "short7!"},
+    )
+
+    assert response.status_code == 400
+    assert login(client, user.email, password).status_code == 200
