@@ -351,10 +351,11 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Lists seeded catalog
-- [ ] No POST create permission route
+- [x] Lists seeded catalog
+- [x] No POST create permission route
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---
