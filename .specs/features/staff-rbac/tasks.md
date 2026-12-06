@@ -645,10 +645,11 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] User can enroll MFA from UI
-- [ ] README documents Mailpit URL and staff-rbac seed reset (`down -v`)
+- [x] User can enroll MFA from UI
+- [x] README documents Mailpit URL and staff-rbac seed reset (`down -v`)
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
@@ -657,4 +658,4 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 - **Settled mid-build:** none
 - **Dispatched:** none
-- **Walked:** none
+- **Walked:** HTTP walk through the Next.js server (pages return 200; BFF cookie session; `/bff/v1` proxy): admin login, group create, staff invite, activation email in Mailpit, activation via the emailed token, login, MFA setup + confirm (10 recovery codes), re-login answered `mfa_required`. Browser click-through not done here (no browser tab available to the agent): left for the user.
