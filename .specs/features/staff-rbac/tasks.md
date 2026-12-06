@@ -195,10 +195,11 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Settings fields load from env
-- [ ] `.env.example` documents Mailpit defaults (host mailpit, port 1025)
+- [x] Settings fields load from env
+- [x] `.env.example` documents Mailpit defaults (host mailpit, port 1025)
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
