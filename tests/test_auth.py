@@ -17,7 +17,7 @@ from main.auth.security import (
 from main.auth.totp import decrypt_secret
 from main.config import settings
 from main.models import Group, StaffMfaDevice, StaffToken, StaffUser, Tenant
-from tests.conftest import bearer, enroll_mfa, login, totp_now
+from tests.conftest import STAFF_PASSWORD, bearer, enroll_mfa, login, totp_now
 
 PLAIN_ACTIVATION_PASSWORD = "plain-text-pw"  # noqa: S105 - test credential
 
@@ -640,3 +640,50 @@ def test_mfa_challenge_returns_429_when_failures_exceed_limit(
     assert failures == [401] * 5
     assert blocked.status_code == 429
     assert "access_token" not in blocked.json()
+
+
+def test_login_requires_mfa_after_reset_when_enrolled(
+    client, make_staff, outbox
+) -> None:
+    user, _, _, _ = _mfa_user(client, make_staff)
+    _forgot(client, user.email)
+
+    reset = client.post(
+        "/v1/auth/reset-password",
+        json={"token": outbox[0]["token"], "new_password": "after-reset-pw"},
+    )
+    response = login(client, user.email, "after-reset-pw")
+
+    assert reset.status_code == 204
+    assert response.status_code == 200
+    assert response.json()["mfa_required"] is True
+    assert "access_token" not in response.json()
+
+
+def test_admin_clear_mfa_allows_password_login(
+    client, db, admin_headers, make_staff
+) -> None:
+    user, password, _, _ = _mfa_user(client, make_staff)
+
+    cleared = client.delete(f"/v1/staff/{user.id}/mfa", headers=admin_headers)
+    response = login(client, user.email, password)
+    token = response.json()["access_token"]
+    re_enroll = client.post("/v1/me/mfa/setup", headers=bearer(token))
+
+    assert cleared.status_code == 204
+    assert response.status_code == 200
+    assert "mfa_token" not in response.json()
+    db.expire_all()
+    assert db.get(StaffMfaDevice, user.id) is not None  # pending re-enrollment
+    assert db.get(StaffUser, user.id).mfa_enabled is False
+    assert re_enroll.status_code == 200
+
+
+def test_admin_clear_mfa_returns_403_when_missing_scope(client, make_staff) -> None:
+    target, _, _, _ = _mfa_user(client, make_staff)
+    _, _, headers = _staff_headers(client, make_staff, "Reception")
+
+    response = client.delete(f"/v1/staff/{target.id}/mfa", headers=headers)
+
+    assert response.status_code == 403
+    assert login(client, target.email, STAFF_PASSWORD).json()["mfa_required"] is True
