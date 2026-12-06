@@ -291,11 +291,12 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Hash never equals plaintext
-- [ ] Access vs mfa token types distinguished
-- [ ] Unit tests in `tests/test_auth_crypto.py`
+- [x] Hash never equals plaintext
+- [x] Access vs mfa token types distinguished
+- [x] Unit tests in `tests/test_auth_crypto.py`
 
 **Tests**: unit
+**Status**: Done
 **Gate**: quick
 
 ---
