@@ -4,6 +4,13 @@
 [tool.ruff]
 target-version = "py312"
 line-length = 88
+# Third-party agent skills copied into the repo; not this project's Python.
+extend-exclude = [
+    ".agents",
+    ".claude/skills",
+    ".cursor/skills",
+    ".windsurf/skills",
+]
 
 [tool.ruff.lint]
 select = [

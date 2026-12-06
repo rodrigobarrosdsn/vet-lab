@@ -51,15 +51,27 @@ def emit(payload: dict[str, str]) -> None:
     sys.stdout.write("\n")
 
 
+# Vendor skill trees installed by agent-skills; not this repo's application code.
+_VENDOR_SKILL_PREFIXES = (
+    (".agents",),
+    (".claude", "skills"),
+    (".cursor", "skills"),
+    (".windsurf", "skills"),
+)
+
+
 def is_project_python(path: Path) -> bool:
     resolved = path.resolve()
     if resolved.suffix != ".py" or not resolved.is_file():
         return False
     try:
-        resolved.relative_to(ROOT)
+        relative = resolved.relative_to(ROOT)
     except ValueError:
         return False
-    return ".venv" not in resolved.parts and "site-packages" not in resolved.parts
+    if ".venv" in relative.parts or "site-packages" in relative.parts:
+        return False
+    parts = relative.parts
+    return not any(parts[: len(prefix)] == prefix for prefix in _VENDOR_SKILL_PREFIXES)
 
 
 def run(command: list[str]) -> subprocess.CompletedProcess[str]:
