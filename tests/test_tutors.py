@@ -264,21 +264,38 @@ def test_list_tutors_filters_by_q_on_name_or_phone(client, make_staff) -> None:
         headers=headers,
         json={"name": f"Other {suffix}", "phone": f"5577{suffix}"},
     )
+    by_percent = client.post(
+        "/v1/tutors/",
+        headers=headers,
+        json={"name": f"Pct{suffix}%Mark", "phone": f"9900{suffix}"},
+    )
     assert by_name.status_code == 201
     assert by_phone.status_code == 201
+    assert by_percent.status_code == 201
 
     named = client.get(f"/v1/tutors/?q=zxq{suffix}", headers=headers)
     phoned = client.get(f"/v1/tutors/?q=5577{suffix}", headers=headers)
+    middle = client.get("/v1/tutors/", headers=headers, params={"q": f"q{suffix} sil"})
+    literal_percent = client.get("/v1/tutors/", headers=headers, params={"q": "%"})
 
     assert named.status_code == 200
     assert phoned.status_code == 200
+    assert middle.status_code == 200
+    assert literal_percent.status_code == 200
     named_body = named.json()
     phoned_body = phoned.json()
+    middle_body = middle.json()
     assert set(named_body) == {"count", "next", "previous", "results"}
     assert named_body["count"] == 1
     assert {row["id"] for row in named_body["results"]} == {by_name.json()["id"]}
     assert phoned_body["count"] == 1
     assert {row["id"] for row in phoned_body["results"]} == {by_phone.json()["id"]}
+    assert middle_body["count"] == 1
+    assert {row["id"] for row in middle_body["results"]} == {by_name.json()["id"]}
+    percent_ids = {row["id"] for row in literal_percent.json()["results"]}
+    assert by_name.json()["id"] not in percent_ids
+    assert by_phone.json()["id"] not in percent_ids
+    assert by_percent.json()["id"] in percent_ids
 
 
 def test_list_tutors_ignores_empty_q(client, make_staff) -> None:

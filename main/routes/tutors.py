@@ -15,6 +15,17 @@ from main.schemas.tutors import (
 
 router = APIRouter()
 
+_LIKE_ESCAPE = "\\"
+
+
+def _literal_contains(value: str) -> str:
+    escaped = (
+        value.replace(_LIKE_ESCAPE, _LIKE_ESCAPE * 2)
+        .replace("%", _LIKE_ESCAPE + "%")
+        .replace("_", _LIKE_ESCAPE + "_")
+    )
+    return f"%{escaped}%"
+
 
 async def get_tenant_tutor(
     session: AsyncSession, tenant_id: int, tutor_id: int
@@ -38,8 +49,13 @@ async def list_tutors(
     if not include_inactive:
         stmt = stmt.where(Tutor.is_active.is_(True))
     if q:
-        pattern = f"%{q}%"
-        stmt = stmt.where(or_(Tutor.name.ilike(pattern), Tutor.phone.ilike(pattern)))
+        pattern = _literal_contains(q)
+        stmt = stmt.where(
+            or_(
+                Tutor.name.ilike(pattern, escape=_LIKE_ESCAPE),
+                Tutor.phone.ilike(pattern, escape=_LIKE_ESCAPE),
+            )
+        )
     stmt = stmt.order_by(Tutor.id.desc())
     count, next_url, previous_url, rows = await paginate(session, stmt, request, params)
     return TutorPageSchema(
