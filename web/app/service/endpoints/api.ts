@@ -32,10 +32,18 @@ export function errorMessage(error: AxiosError<FastApiError>): string {
   return error.message;
 }
 
-api.interceptors.response.use(
-  (response) => response,
-  (error: AxiosError<FastApiError>) => {
-    toast.error(`Erro: ${errorMessage(error)}`);
-    return Promise.reject(error);
-  },
-);
+// Authenticated staff calls: the Next.js /bff routes add the Bearer token from an
+// httpOnly cookie (app/bff/), so the token never reaches page scripts.
+export const bff = axios.create({
+  baseURL: "/bff",
+});
+
+for (const client of [api, bff]) {
+  client.interceptors.response.use(
+    (response) => response,
+    (error: AxiosError<FastApiError>) => {
+      toast.error(`Erro: ${errorMessage(error)}`);
+      return Promise.reject(error);
+    },
+  );
+}
