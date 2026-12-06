@@ -1,0 +1,72 @@
+# Postgres is external. DATABASE_URL, JWT_SECRET, and FERNET_KEY come from
+# secret/vet-lab-api. This repo does not ship a database manifest or a password.
+# Mailpit is local-only and is not part of this workload.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vet-lab-api
+spec:
+  replicas: 1
+  revisionHistoryLimit: 2
+  selector:
+    matchLabels:
+      app: vet-lab-api
+  template:
+    metadata:
+      labels:
+        app: vet-lab-api
+    spec:
+      terminationGracePeriodSeconds: 90
+      containers:
+        - name: vet-lab-api
+          resources:
+            requests:
+              cpu: 256m
+              memory: 512Mi
+            limits:
+              cpu: 256m
+              memory: 512Mi
+          image: vet-lab-api:yyyyyy
+          imagePullPolicy: Always
+          command:
+            - uvicorn
+            - main.app:app
+            - --host
+            - 0.0.0.0
+            - --port
+            - "8000"
+          ports:
+            - containerPort: 8000
+          envFrom:
+            - configMapRef:
+                name: vet-lab-api
+            - secretRef:
+                name: vet-lab-api
+          startupProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 60
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 15
+            periodSeconds: 5
+            timeoutSeconds: 3
+            failureThreshold: 3
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 30
+            periodSeconds: 15
+            timeoutSeconds: 10
+            failureThreshold: 5
+          lifecycle:
+            preStop:
+              exec:
+                command: ["/bin/sh", "-c", "sleep 15"]

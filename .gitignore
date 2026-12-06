@@ -15,6 +15,10 @@ __pycache__/
 *.csv
 data/
 
+# Always Free capacity-retry log (noisy; may contain instance OCIDs)
+scripts/oci-launch.log
+scripts/oci-launch.pid
+
 # OS / editor. Formatter settings stay in the repo; personal editor files do not.
 .DS_Store
 .vscode/*

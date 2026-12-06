@@ -24,6 +24,15 @@ curl localhost:8000/health        # {"status":"ok"}
 
 - Web: <http://localhost:3000> (calls the API through `/api/*`)
 - API docs: <http://localhost:8000/docs>
+- Mail (Mailpit): <http://localhost:8025> shows every activation and password-reset email the API sends
+- After a `requirements.txt` change: `docker compose up --build -d api`
+
+### Staff login
+
+- Sign in at <http://localhost:3000/login> with clinic `megavet` and the bootstrap admin from `.env` (`BOOTSTRAP_ADMIN_EMAIL` / `BOOTSTRAP_ADMIN_PASSWORD`). The API creates that admin on startup when it is missing.
+- Inviting staff sends an activation link; open it from Mailpit. Forgot-password links land there too.
+- MFA (optional, TOTP): enroll at <http://localhost:3000/settings/mfa>.
+- The staff RBAC schema and seed (tenant `megavet`, permission catalog, Admin / Reception / Clinician groups) live in `db/init/003_staff_rbac.sql` and `004_staff_rbac_seed.sql`. They run only on an empty volume: after changing them, `docker compose down -v && docker compose up -d`.
 - Tests: `docker compose exec api pytest`
 - Concurrent bookings for one slot: `docker compose exec api python scripts/concurrent_bookings.py 50`
 - Reset the database (re-runs `db/init/*.sql`): `docker compose down -v`

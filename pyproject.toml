@@ -46,6 +46,8 @@ extend-immutable-calls = [
     "fastapi.Path",
     "fastapi.Query",
     "fastapi.Security",
+    "main.auth.deps.require_any_scope",
+    "main.auth.deps.require_scopes",
 ]
 
 [tool.ruff.lint.flake8-tidy-imports]
