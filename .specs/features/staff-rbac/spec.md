@@ -4,13 +4,15 @@
 
 ## Problem Statement
 
-Clinic staff need to sign in to `vet-lab` and only reach what their job allows. Hard-coded roles (admin / reception / clinician) are too rigid: Mega Vet (and later tenants) must compose named groups from a fixed permission catalog, the same shape used in SAQ backoffice (Role ↔ Policy ↔ User), without MFA, permission bitmaps, or encrypted JWT claims on day-1.
+Clinic staff need to sign in to `vet-lab` and only reach what their job allows. Hard-coded roles (admin / reception / clinician) are too rigid: Mega Vet (and later tenants) must compose named groups from a fixed permission catalog, the same shape used in SAQ backoffice (Role ↔ Policy ↔ User). Day-1 includes password reset, staff activation, and TOTP MFA, following OWASP auth guidance (no permission bitmaps / encrypted JWT claims).
 
 ## Goals
 
-- [ ] A staff member can authenticate with email+password and receive a JWT scoped to one tenant
+- [ ] A staff member can authenticate with email+password (+ MFA when enrolled) and receive a JWT scoped to one tenant
 - [ ] An authorized admin can create/edit groups by attaching catalog permissions and assign exactly one group per user
 - [ ] Every authenticated API call enforces tenant isolation and required scopes (401 / 403)
+- [ ] Staff can reset a forgotten password and complete activation without bypassing MFA (OWASP)
+- [ ] Staff can enroll and use TOTP MFA; admins can clear MFA for recovery
 
 ## Out of Scope
 
@@ -18,13 +20,13 @@ Clinic staff need to sign in to `vet-lab` and only reach what their job allows. 
 | --- | --- |
 | Institutional site auth | Public marketing only (AD-006) |
 | SSO / OAuth / social login | Day-1 is email+password (AD-008) |
-| MFA / temporary MFA JWT | SAQ complexity deferred |
-| Permission bitmap / encrypted `eux` claims | Slim JWT for day-1 (AD-009) |
+| Permission bitmap / encrypted `eux` claims | Slim JWT (AD-009); scopes stay explicit strings |
 | Inventing new permission strings in the UI | Catalog is code/migration seeded, like SAQ |
 | Multiple groups per user | One group per user (AD-009) |
 | Tutor/pet/agenda/CRM UI and business rules | Separate features; only their permission names live in the catalog here |
-| Password reset email flow polish | May be minimal; full branded reset can follow |
-| Refresh-token rotation / session list | Access JWT only on day-1 (assumption) |
+| SMS / email OTP as MFA factor | TOTP app only on day-1 |
+| Hardware WebAuthn/passkeys | Later |
+| Refresh-token rotation / session list UI | Access JWT; outstanding reset tokens invalidated on password change |
 
 ---
 
@@ -41,8 +43,15 @@ Clinic staff need to sign in to `vet-lab` and only reach what their job allows. 
 | Password storage | Argon2id (or bcrypt if Argon2 unavailable in image) | Industry default for password hashing | y — user 2026-12-06 |
 | Email uniqueness | Email unique per tenant (same person could exist in another tenant later) | Multi-tenant SaaS | y — user 2026-12-06 |
 | Who bootstraps first admin | Seed SQL / env bootstrap creates one Admin user for Mega Vet | No self-signup on day-1 | y — user 2026-12-06 |
+| Persistence style | SQLAlchemy 2 async **ORM** only for app queries; no `text()` in routes; `db/init` DDL stays | User: market ORM standard; remove project `text()` (2026-12-06) | y — user 2026-12-06 |
+| Auth security baseline | OWASP Forgot Password + MFA / ASVS V6 | User confirmed "3 owasp" | y — user 2026-12-06 |
+| MFA type | TOTP + recovery codes; admin can clear MFA | Market + SAQ shape | y |
+| MFA policy | **Optional** per staff user | User: "2 - a" | y — user 2026-12-06 |
+| Password reset | Forgot + token email + set password; no auto-login; does not bypass MFA | OWASP | y |
+| Activation | Invite/activation token; admin does not set long-term password | OWASP + SAQ first-access slimmed | y |
+| Mail provider day-1 | **Mailpit** in Compose (free SMTP catcher + UI); swappable SMTP later | User needs free alternative | y — user 2026-12-06 |
 
-**Open questions:** none - all resolved or logged above.
+**Open questions:** none — design can be approved.
 
 ---
 
@@ -136,6 +145,60 @@ Clinic staff need to sign in to `vet-lab` and only reach what their job allows. 
 
 ---
 
+### P1: Password forgot / reset (OWASP) ⭐ MVP
+
+**User Story**: As a staff member, I want to reset my password when I forget it so that I can regain access without an admin setting my password.
+
+**Why P1**: User required; OWASP ASVS 6.4.3 / Forgot Password cheat sheet.
+
+**Acceptance Criteria**:
+
+1. WHEN a caller submits forgot-password with `tenant_slug` + email THEN the system SHALL return the same generic success response whether or not the account exists (no enumeration)
+2. WHEN the account exists and is active THEN the system SHALL create a single-use, time-limited reset token (stored hashed) and send a reset link via the configured mail provider
+3. WHEN a valid unused reset token is presented with a new password meeting policy THEN the system SHALL update the password hash, invalidate the token and outstanding reset tokens for that user, and SHALL NOT auto-login
+4. IF the user has MFA enrolled THEN after password reset the system SHALL still require MFA on the next login (reset must not bypass MFA)
+5. IF the token is missing, expired, reused, or forged THEN the system SHALL return HTTP 400 without revealing account state beyond invalid token
+
+**Independent Test**: Request reset for known user → token path sets password → login with old password fails; with MFA enrolled, login still challenges MFA.
+
+---
+
+### P1: Staff activation / first access ⭐ MVP
+
+**User Story**: As a new staff member, I want to activate my account and set my own password so that the admin never knows my long-term password.
+
+**Why P1**: User required; OWASP 6.4.1 / 6.4.6; SAQ first-access slimmed.
+
+**Acceptance Criteria**:
+
+1. WHEN an admin creates staff THEN the system SHALL create the user inactive or with `must_set_password=true` and SHALL issue an activation token (hashed, short-lived) delivered by email — admin does not choose the long-term password (optional one-time invite only)
+2. WHEN the invitee completes activation with a valid token and new password THEN the system SHALL activate the user, clear the token, and require a normal login afterward
+3. IF activation token is invalid/expired THEN the system SHALL return HTTP 400
+4. WHEN an admin with `staff:manage` calls activate on a deactivated user THEN the system SHALL set `is_active=true` without setting a password known to the admin (re-invite / reset if needed)
+
+**Independent Test**: Create staff → activation link sets password → user active → login works; admin never sent the final password in cleartext in API responses.
+
+---
+
+### P1: MFA enroll and login challenge (TOTP) ⭐ MVP
+
+**User Story**: As a staff member, I want to enable authenticator-app MFA so that a stolen password alone cannot open the clinic system.
+
+**Why P1**: User required; OWASP MFA cheat sheet; SAQ MFA shape without full SAQ stack.
+
+**Acceptance Criteria**:
+
+1. WHEN an authenticated staff member starts MFA enrollment THEN the system SHALL return a TOTP secret once (or otpauth URI) and persist the secret encrypted-at-rest pending confirmation
+2. WHEN the user confirms with a valid TOTP code THEN the system SHALL mark MFA enrolled and return single-use recovery codes (shown once)
+3. WHEN a user with MFA enrolled submits valid password on login THEN the system SHALL return a short-lived MFA challenge token (not the full access JWT) until a valid TOTP (or recovery code) is presented
+4. WHEN MFA challenge succeeds THEN the system SHALL return the normal access JWT with scopes
+5. IF TOTP/recovery fails beyond rate limits THEN the system SHALL reject with 401/429 without issuing an access JWT
+6. WHEN an admin with `staff:manage` clears MFA for a user THEN the system SHALL remove enrollment so the user can re-enroll (recovery path)
+
+**Independent Test**: Enroll MFA → login password-only does not yield access JWT → TOTP completes login; admin clear MFA allows password-only until re-enroll.
+
+---
+
 ## Edge Cases
 
 - IF login email belongs to another tenant's user THEN the system SHALL treat it as invalid credentials for the login context in use (no cross-tenant login)
@@ -143,6 +206,9 @@ Clinic staff need to sign in to `vet-lab` and only reach what their job allows. 
 - IF JWT is expired THEN the system SHALL return HTTP 401
 - IF group delete is requested while users still reference the group THEN the system SHALL return HTTP 409 (reassign first) OR require force flag — default: 409 without force
 - WHEN password does not meet minimum length 8 THEN the system SHALL return HTTP 400
+- IF forgot-password is spammed for one email THEN the system SHALL rate-limit (OWASP)
+- IF password is reset THEN existing access JWTs remain short-lived (8h) but outstanding reset/activation tokens for that user SHALL be invalidated; MFA enrollment unchanged
+- IF MFA challenge token is used as a normal Bearer on protected routes THEN the system SHALL return HTTP 401
 
 ---
 
@@ -171,19 +237,22 @@ Seeded names (stable strings). Later features enforce these; staff-rbac owns cat
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| AUTH-01 | P1: Staff login with JWT | Design | Pending |
-| AUTH-02 | P1: Staff login with JWT | Design | Pending |
-| RBAC-01 | P1: Permission catalog and custom groups | Design | Pending |
-| RBAC-02 | P1: Permission catalog and custom groups | Design | Pending |
-| RBAC-03 | P1: Assign group to staff user | Design | Pending |
-| RBAC-04 | P1: Enforce scopes and tenant on routes | Design | Pending |
-| RBAC-05 | P2: Seed groups | Design | Pending |
+| AUTH-01 | P1: Staff login with JWT | Design | In Design |
+| AUTH-02 | P1: Staff login with JWT | Design | In Design |
+| AUTH-03 | P1: Password forgot / reset | Design | In Design |
+| AUTH-04 | P1: Staff activation / first access | Design | In Design |
+| AUTH-05 | P1: MFA enroll and login challenge | Design | In Design |
+| RBAC-01 | P1: Permission catalog and custom groups | Design | In Design |
+| RBAC-02 | P1: Permission catalog and custom groups | Design | In Design |
+| RBAC-03 | P1: Assign group to staff user | Design | In Design |
+| RBAC-04 | P1: Enforce scopes and tenant on routes | Design | In Design |
+| RBAC-05 | P2: Seed groups | Design | In Design |
 
 **ID format:** `AUTH-NN` / `RBAC-NN`
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 7 total, 0 mapped to tasks, 7 unmapped
+**Coverage:** 10 total, 0 mapped to tasks, 10 unmapped
 
 ---
 
@@ -200,4 +269,6 @@ Seeded names (stable strings). Later features enforce these; staff-rbac owns cat
 - [ ] Admin can compose a custom group and a user in that group only receives those scopes in the JWT
 - [ ] Protected routes return 401/403 correctly for missing token / missing scope
 - [ ] Tenant A cannot read Tenant B staff or groups
+- [ ] Forgot-password and activation work without account enumeration; reset does not bypass MFA
+- [ ] TOTP MFA enroll + challenge gate access JWT
 - [ ] Institutional site remains unreachable for these APIs (separate deploy; no shared login)

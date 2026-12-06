@@ -67,12 +67,12 @@
 - **Status**: active
 
 ### AD-009
-- **Decision**: Staff authorization follows the SAQ backoffice shape, slimmed: fixed permission catalog (`resource:action`); admins create/edit named groups and attach catalog permissions; each user has exactly one group; login issues a JWT (HS256) with `user_id`, `tenant_id`, and scopes. No runtime invention of new permission strings; no MFA/bitmap/encrypted claims on day-1. Seed groups Admin / Reception / Clinician (editable). Model reference: saq-backoffice Role↔Policy↔UserRole.
+- **Decision**: Staff authorization follows the SAQ backoffice shape, slimmed: fixed permission catalog (`resource:action`); admins create/edit named groups and attach catalog permissions; each user has exactly one group; login issues a JWT (HS256) with `user_id`, `tenant_id`, and scopes. No runtime invention of new permission strings; no bitmap/encrypted claims on day-1. Seed groups Admin / Reception / Clinician (editable). Model reference: saq-backoffice Role↔Policy↔UserRole. (MFA day-1 deferral superseded by AD-015.)
 - **Reason**: User wants composable groups like apps-v3, not three hard-coded roles; JWT confirmed.
 - **Trade-off**: richer than fixed roles; catalog changes still require a deploy/migration, same as SAQ.
 - **Scope**: `staff-rbac` and every authenticated SaaS route
 - **Date**: 2026-12-06
-- **Status**: active
+- **Status**: superseded in part by AD-015 (MFA/reset/activation/ORM)
 
 ### AD-010
 - **Decision**: Institutional domain is `megavetpet.com.br` (paid). Titular CNPJ Mega Vet; Carol as responsável; Rodrigo as account admin (AD-012). DNS will point at the independent static host for `institutional-site`, not the SaaS Compose unit.
@@ -106,13 +106,29 @@
 - **Date**: 2026-12-06
 - **Status**: active
 
+### AD-014
+- **Decision**: SaaS HTTP API uses versioned REST under `/v1/...`, modeled on SAQ backoffice conventions (plural resources, Bearer JWT, per-route scopes, Role/Policy/User shape as groups/permissions/staff) without importing SAQ packages. Institutional site stays a separate deploy with no shared login.
+- **Reason**: User chose approach 3A with explicit REST + SAQ pattern + market norms (2026-12-06).
+- **Trade-off**: Parallel vocabulary (groups vs SAQ roles) documented in design; `/v1` not `/v3`.
+- **Scope**: `staff-rbac` and all authenticated SaaS routes
+- **Date**: 2026-12-06
+- **Status**: active
+
+### AD-015
+- **Decision**: Day-1 staff auth includes OWASP-aligned forgot-password/reset, staff activation (admin does not set long-term password), and **optional** TOTP MFA (challenge token before access JWT). App data access uses SQLAlchemy 2 async ORM (no `text()` in routes). Day-1 mail is **Mailpit** in Compose (free); SMTP settings swap to a real provider later. Supersedes the “no MFA on day-1” part of AD-009.
+- **Reason**: User 2026-12-06: free mail alternative, MFA optional (2A), OWASP confirmed, ORM as market standard and remove `text()`.
+- **Trade-off**: Larger staff-rbac surface; Mailpit is local/staging catcher, not production inbox delivery.
+- **Scope**: `staff-rbac`, auth stack, persistence style, AD-009 MFA clause
+- **Date**: 2026-12-06
+- **Status**: active
+
 ## Handoff
 
-- **Feature**: `.specs/features/institutional-site/`
-- **Phase / Task**: Tasks draft — awaiting approval
-- **Completed**: spec + design approved (Vercel); AD-013
-- **In-progress**: `tasks.md` Draft
-- **Next step**: User approves tasks; then Execute T1→T13
-- **Blockers**: tasks approval
-- **Uncommitted files**: `.specs/`, Ruff exclude for vendor skills, installed skill trees
+- **Feature**: `.specs/features/staff-rbac/`
+- **Phase / Task**: Execute — T1
+- **Completed**: spec, design and tasks Approved (“aprovado as tasks”, 2026-12-06)
+- **In-progress**: T1 (auth Python dependencies)
+- **Next step**: T1 → T26 in order, one commit each
+- **Blockers**: none
+- **Uncommitted files**: `.specs/`, `main/models/`, appointments/health ORM refactor
 - **Branch**: main
