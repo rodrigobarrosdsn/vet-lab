@@ -547,3 +547,96 @@ def test_mfa_disable_requires_totp_when_enrolled(client, db, make_staff) -> None
     assert user.mfa_enabled is False
     db.expire_all()
     assert db.get(StaffMfaDevice, user.id) is None
+
+
+def _mfa_user(client, make_staff, group_name="Reception"):
+    user, password, headers = _staff_headers(client, make_staff, group_name)
+    secret, codes = enroll_mfa(client, headers)
+    return user, password, secret, codes
+
+
+def _challenge(client, mfa_token, code):
+    return client.post("/v1/auth/mfa", json={"mfa_token": mfa_token, "code": code})
+
+
+def test_login_returns_mfa_token_when_mfa_enabled(client, make_staff) -> None:
+    user, password, _, _ = _mfa_user(client, make_staff)
+
+    response = login(client, user.email, password)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["mfa_required"] is True
+    assert body["mfa_token"]
+    assert "access_token" not in body
+    assert client.get("/v1/me", headers=bearer(body["mfa_token"])).status_code == 401
+    assert (
+        client.get("/v1/groups/", headers=bearer(body["mfa_token"])).status_code == 401
+    )
+
+
+def test_mfa_challenge_returns_access_token_when_code_valid(
+    client, db, make_staff
+) -> None:
+    user, password, secret, _ = _mfa_user(client, make_staff, "Clinician")
+    mfa_token = login(client, user.email, password).json()["mfa_token"]
+
+    response = _challenge(client, mfa_token, totp_now(secret))
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["token_type"] == "bearer"  # noqa: S105 - token type
+    claims = jwt.decode(body["access_token"], settings.JWT_SECRET, algorithms=["HS256"])
+    assert claims["sub"] == str(user.id)
+    assert claims["tenant_id"] == user.tenant_id
+    assert set(claims["scopes"]) == {
+        p.name for p in db.get(Group, user.group_id).permissions
+    }
+    me = client.get("/v1/me", headers=bearer(body["access_token"]))
+    assert me.status_code == 200
+    assert me.json()["mfa_enabled"] is True
+
+
+def test_mfa_challenge_accepts_recovery_code_once_when_enrolled(
+    client, make_staff
+) -> None:
+    user, password, _, codes = _mfa_user(client, make_staff)
+    first = login(client, user.email, password).json()["mfa_token"]
+    second = login(client, user.email, password).json()["mfa_token"]
+
+    used = _challenge(client, first, codes[0])
+    reused = _challenge(client, second, codes[0])
+
+    assert used.status_code == 200
+    assert "access_token" in used.json()
+    assert reused.status_code == 401
+
+
+def test_mfa_challenge_returns_401_when_code_wrong(client, make_staff) -> None:
+    user, password, secret, _ = _mfa_user(client, make_staff)
+    mfa_token = login(client, user.email, password).json()["mfa_token"]
+    wrong = f"{(int(totp_now(secret)) + 1) % 1_000_000:06d}"
+
+    response = _challenge(client, mfa_token, wrong)
+    with_access = _challenge(
+        client, create_access_token(user.id, user.tenant_id, [])[0], totp_now(secret)
+    )
+
+    assert response.status_code == 401
+    assert "access_token" not in response.json()
+    assert with_access.status_code == 401
+
+
+def test_mfa_challenge_returns_429_when_failures_exceed_limit(
+    client, make_staff
+) -> None:
+    user, password, secret, _ = _mfa_user(client, make_staff)
+    mfa_token = login(client, user.email, password).json()["mfa_token"]
+    wrong = f"{(int(totp_now(secret)) + 1) % 1_000_000:06d}"
+
+    failures = [_challenge(client, mfa_token, wrong).status_code for _ in range(5)]
+    blocked = _challenge(client, mfa_token, totp_now(secret))
+
+    assert failures == [401] * 5
+    assert blocked.status_code == 429
+    assert "access_token" not in blocked.json()

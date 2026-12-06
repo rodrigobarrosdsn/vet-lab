@@ -17,6 +17,11 @@ class LoginResponseSchema(BaseModel):
     mfa_token: str | None = None
 
 
+class MfaChallengeRequestSchema(BaseModel):
+    mfa_token: str
+    code: str
+
+
 class GroupRefSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 

@@ -518,9 +518,10 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] C19–C20 pass; MFA token cannot call `/v1/me`
+- [x] C19–C20 pass; MFA token cannot call `/v1/me`
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---
