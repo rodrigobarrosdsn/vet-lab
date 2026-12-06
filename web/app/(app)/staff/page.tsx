@@ -5,14 +5,20 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import InputField from "@/app/components/form/input-field";
+import {
+  DataTable,
+  fieldLabelClass,
+  pageTitleClass,
+  panelClass,
+  selectClass,
+  StatusBadge,
+} from "@/app/components/shell/chrome";
 import { Button } from "@/app/components/ui/button";
 import { Form } from "@/app/components/ui/form";
 import { staffSchema, StaffValues } from "@/app/schemas/staff/staff-schema";
 import { AuthApi } from "@/app/service/endpoints/auth";
 import { Group, GroupsApi } from "@/app/service/endpoints/groups";
 import { Staff, StaffApi } from "@/app/service/endpoints/staff";
-
-const selectClass = "h-9 rounded-md border bg-transparent px-2 text-sm";
 
 function GroupSelect({
   groups,
@@ -122,13 +128,13 @@ export default function StaffPage() {
 
   return (
     <main className="flex flex-col gap-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Equipe</h1>
+      <h1 className={pageTitleClass}>Equipe</h1>
 
       {canManage && (
         <Form {...form}>
           <form
             aria-label="Convidar pessoa"
-            className="flex flex-col gap-4 rounded-md border p-4"
+            className={panelClass}
             onSubmit={form.handleSubmit((values) => create.mutate(values))}
           >
             <h2 className="font-semibold">Convidar pessoa</h2>
@@ -142,7 +148,7 @@ export default function StaffPage() {
               name="group_id"
               render={({ field, fieldState }) => (
                 <div className="flex flex-col gap-1">
-                  <span className="font-bold">Grupo</span>
+                  <span className={fieldLabelClass}>Grupo</span>
                   <GroupSelect
                     label="Grupo"
                     groups={groups.data ?? []}
@@ -162,10 +168,10 @@ export default function StaffPage() {
         </Form>
       )}
 
-      <table className="w-full text-left text-sm">
+      <DataTable label="Equipe">
         <thead>
-          <tr className="border-b">
-            <th className="py-2">Nome</th>
+          <tr>
+            <th>Nome</th>
             <th>Email</th>
             <th>Situação</th>
             <th>MFA</th>
@@ -174,16 +180,24 @@ export default function StaffPage() {
         </thead>
         <tbody>
           {staff.data?.map((member) => (
-            <tr key={member.id} className="border-b align-top">
-              <td className="py-2 font-medium">{member.name}</td>
-              <td className="py-2">{member.email}</td>
-              <td className="py-2">{member.is_active ? "Ativo" : "Inativo"}</td>
-              <td className="py-2">{member.mfa_enabled ? "Sim" : "Não"}</td>
-              <td className="py-2">{canManage ? rowActions(member) : member.group.name}</td>
+            <tr key={member.id} className="align-top">
+              <td className="font-medium">{member.name}</td>
+              <td>{member.email}</td>
+              <td>
+                <StatusBadge active={member.is_active} />
+              </td>
+              <td>
+                <StatusBadge
+                  active={member.mfa_enabled}
+                  activeLabel="Sim"
+                  inactiveLabel="Não"
+                />
+              </td>
+              <td>{canManage ? rowActions(member) : member.group.name}</td>
             </tr>
           ))}
         </tbody>
-      </table>
+      </DataTable>
     </main>
   );
 }

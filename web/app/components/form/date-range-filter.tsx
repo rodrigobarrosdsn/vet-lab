@@ -83,7 +83,7 @@ export function DateRangeFilter({
 
   return (
     <div className={cn("flex flex-col gap-1", className)}>
-      {label && <label className="text-sm font-bold">{label}</label>}
+      {label && <label className="text-sm font-normal text-muted-foreground">{label}</label>}
       <Popover open={isPopoverOpen} onOpenChange={handlePopoverChange}>
         <PopoverTrigger asChild>
           <Button

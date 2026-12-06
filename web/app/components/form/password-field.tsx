@@ -32,7 +32,7 @@ const PasswordField: React.FC<PasswordFieldProps> = ({
       render={({ field }) => (
         <FormItem className="flex flex-col gap-4">
           {label && (
-            <FormLabel htmlFor={field.name} className="font-bold">
+            <FormLabel htmlFor={field.name} className="font-normal text-muted-foreground">
               {label}
             </FormLabel>
           )}

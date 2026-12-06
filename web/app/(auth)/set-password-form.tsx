@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 import PasswordField from "@/app/components/form/password-field";
+import { textLinkClass } from "@/app/components/shell/chrome";
 import { Button } from "@/app/components/ui/button";
 import { Form } from "@/app/components/ui/form";
 import {
@@ -38,7 +39,7 @@ export default function SetPasswordForm({ mode, submitLabel, doneMessage }: Prop
     return (
       <p role="status">
         {doneMessage}{" "}
-        <Link href="/login" className="underline">
+        <Link href="/login" className={textLinkClass}>
           Entrar
         </Link>
       </p>
@@ -54,7 +55,7 @@ export default function SetPasswordForm({ mode, submitLabel, doneMessage }: Prop
       >
         <PasswordField name="new_password" label="Nova senha" />
         <PasswordField name="confirm_password" label="Confirme a senha" />
-        <Button type="submit" disabled={mutation.isPending}>
+        <Button type="submit" className="h-10 w-full rounded-full text-base" disabled={mutation.isPending}>
           {submitLabel}
         </Button>
       </form>

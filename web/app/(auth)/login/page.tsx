@@ -8,6 +8,8 @@ import { useState } from "react";
 import { useForm } from "react-hook-form";
 import InputField from "@/app/components/form/input-field";
 import PasswordField from "@/app/components/form/password-field";
+import { AuthFrame } from "@/app/components/shell/auth-frame";
+import { textLinkClass } from "@/app/components/shell/chrome";
 import { Button } from "@/app/components/ui/button";
 import { Form } from "@/app/components/ui/form";
 import {
@@ -48,12 +50,11 @@ export default function LoginPage() {
   const mfa = useMutation({ mutationFn: AuthApi.mfa, onSuccess: onSession });
 
   return (
-    <main className="mx-auto flex min-h-screen max-w-sm flex-col justify-center gap-6 px-6">
-      <h1 className="text-2xl font-semibold tracking-tight">Entrar no vet-lab</h1>
-
+    <AuthFrame title="Entrar no vet-lab">
       {mfaToken === null ? (
         <Form {...loginForm}>
           <form
+            method="post"
             className="flex flex-col gap-4"
             onSubmit={loginForm.handleSubmit((values) => login.mutate(values))}
           >
@@ -71,10 +72,10 @@ export default function LoginPage() {
               autoComplete="username"
             />
             <PasswordField name="password" label="Senha" />
-            <Button type="submit" disabled={login.isPending}>
+            <Button type="submit" className="h-10 w-full rounded-full text-base" disabled={login.isPending}>
               Entrar
             </Button>
-            <Link href="/forgot-password" className="text-sm underline">
+            <Link href="/forgot-password" className={`${textLinkClass} block text-center`}>
               Esqueci minha senha
             </Link>
           </form>
@@ -82,6 +83,7 @@ export default function LoginPage() {
       ) : (
         <Form {...mfaForm}>
           <form
+            method="post"
             className="flex flex-col gap-4"
             onSubmit={mfaForm.handleSubmit(({ code }) =>
               mfa.mutate({ mfa_token: mfaToken, code }),
@@ -96,12 +98,12 @@ export default function LoginPage() {
               label="Código MFA"
               autoComplete="one-time-code"
             />
-            <Button type="submit" disabled={mfa.isPending}>
+            <Button type="submit" className="h-10 w-full rounded-full text-base" disabled={mfa.isPending}>
               Confirmar
             </Button>
           </form>
         </Form>
       )}
-    </main>
+    </AuthFrame>
   );
 }
