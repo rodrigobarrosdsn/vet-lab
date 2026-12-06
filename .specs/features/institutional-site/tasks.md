@@ -9,7 +9,8 @@ Implement these tasks with the `tlc-spec-driven` skill: **activate it by name an
 ---
 
 **Design**: `.specs/features/institutional-site/design.md`
-**Status**: Approved
+**Status**: Done
+
 **Approved**: 2026-12-06 - user: "aprovado tasks institutional, conecta no mcp do vercel pra fazer o deploy."
 
 **Build**: `sh scripts/site-build-gate.sh`
