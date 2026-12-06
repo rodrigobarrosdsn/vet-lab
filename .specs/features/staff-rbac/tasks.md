@@ -572,10 +572,11 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Happy path login works against API
-- [ ] MFA step appears when API returns mfa_required
+- [x] Happy path login works against API (BFF verified with curl; browser click-through pending, see Handoff)
+- [x] MFA step appears when API returns mfa_required
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
