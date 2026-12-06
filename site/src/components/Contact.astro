@@ -1,66 +1,146 @@
 ---
-import { contactCtas, siteConfig } from "../content/site";
+import { contactCtas, siteConfig, whatsappLink } from "../content/site";
 
 const ctas = contactCtas();
-const place = [siteConfig.address, siteConfig.city].filter(Boolean).join(" — ");
+const waitlist = whatsappLink(
+  "Olá! Quero entrar na lista de interessados da Mega Vet e Pet.",
+);
+const place = [siteConfig.neighborhood, siteConfig.city, siteConfig.state]
+  .filter(Boolean)
+  .join(" · ");
 ---
 
 <section class="section contact" id="contato" aria-labelledby="contato-title">
-  <h2 id="contato-title">Contato</h2>
-  <p class="lead">Fale com a gente pelo Instagram ou WhatsApp.</p>
-  {
-    place && (
-      <p class="contact__place">{place}</p>
-    )
-  }
-  <div class="contact__actions">
-    {
-      ctas.map((cta) => (
-        <a class="btn" href={cta.href} rel="noopener noreferrer" target="_blank">
-          {cta.label}
-        </a>
-      ))
-    }
+  <p class="section__eyebrow">Contato</p>
+  <h2 id="contato-title">Fale com a Mega Vet agora</h2>
+  <p class="lead">
+    Sem formulário: no segmento pet, WhatsApp e Instagram vencem. Endereço completo sai quando a unidade abrir.
+  </p>
+
+  <div class="contact__grid">
+    <div>
+      <p class="contact__label">Onde</p>
+      <p class="contact__value">{place}</p>
+      {
+        siteConfig.address && (
+          <p class="contact__value">{siteConfig.address}</p>
+        )
+      }
+      <p class="contact__label">WhatsApp</p>
+      <p class="contact__value">{siteConfig.whatsappDisplay}</p>
+      <p class="contact__label">Instagram</p>
+      <p class="contact__value">{siteConfig.instagramHandle}</p>
+    </div>
+    <div class="contact__actions">
+      {
+        waitlist && (
+          <a class="btn" href={waitlist} rel="noopener noreferrer" target="_blank">
+            Entrar na lista de abertura
+          </a>
+        )
+      }
+      {
+        ctas.map((cta) => (
+          <a
+            class="btn btn-ghost"
+            href={cta.href}
+            rel="noopener noreferrer"
+            target="_blank"
+          >
+            {cta.label}
+          </a>
+        ))
+      }
+    </div>
   </div>
 </section>
 
 <footer class="footer">
   <div class="footer__inner">
-    <p>{siteConfig.brand}</p>
-    <p>CNPJ {siteConfig.cnpj}</p>
+    <div>
+      <p class="footer__brand">{siteConfig.brand}</p>
+      <p>{siteConfig.legalName}</p>
+      <p>CNPJ {siteConfig.cnpj}</p>
+    </div>
+    <p class="footer__note">
+      Site institucional público — sem login. Sistema da clínica é outra superfície.
+    </p>
   </div>
 </footer>
 
 <style>
-  .contact__place {
-    margin: 0 0 1.25rem;
-    color: var(--color-slate);
+  .contact__grid {
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (min-width: 800px) {
+    .contact__grid {
+      grid-template-columns: 1.1fr 0.9fr;
+      align-items: start;
+    }
+  }
+
+  .contact__label {
+    margin: 1rem 0 0.2rem;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-green);
+  }
+
+  .contact__label:first-child {
+    margin-top: 0;
+  }
+
+  .contact__value {
+    margin: 0;
+    font-size: 1.15rem;
     font-weight: 600;
+    color: var(--color-slate);
   }
 
   .contact__actions {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: 0.75rem;
+    align-items: stretch;
   }
 
   .footer {
-    border-top: 1px solid color-mix(in srgb, var(--color-slate) 15%, transparent);
-    padding: 1.5rem var(--space) 2.5rem;
+    border-top: 1px solid color-mix(in srgb, var(--color-slate) 12%, transparent);
+    padding: 2rem var(--space) 5.5rem;
+    background: color-mix(in srgb, #fff 55%, transparent);
   }
 
   .footer__inner {
     width: min(100%, var(--max));
     margin-inline: auto;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 1.5rem;
-    justify-content: space-between;
+    display: grid;
+    gap: 1rem;
+  }
+
+  @media (min-width: 800px) {
+    .footer__inner {
+      grid-template-columns: 1fr 1fr;
+      justify-content: space-between;
+    }
+  }
+
+  .footer p {
+    margin: 0.15rem 0;
     color: var(--color-muted);
     font-size: 0.95rem;
   }
 
-  .footer p {
-    margin: 0;
+  .footer__brand {
+    font-family: var(--font-display);
+    font-size: 1.2rem;
+    color: var(--color-slate) !important;
+  }
+
+  .footer__note {
+    max-width: 28rem;
   }
 </style>

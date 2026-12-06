@@ -1,0 +1,45 @@
+---
+import { siteConfig } from "../content/site";
+---
+
+<section class="section faq" id="faq" aria-labelledby="faq-title">
+  <p class="section__eyebrow">FAQ</p>
+  <h2 id="faq-title">Antes de chamar no Zap</h2>
+  <p class="lead">Respostas rápidas para quem chegou pelo Instagram ou pela busca local.</p>
+  <div class="faq__list">
+    {
+      siteConfig.faqs.map((item) => (
+        <details>
+          <summary>{item.question}</summary>
+          <p>{item.answer}</p>
+        </details>
+      ))
+    }
+  </div>
+</section>
+
+<style>
+  .faq__list {
+    display: grid;
+    gap: 0.65rem;
+    max-width: 46rem;
+  }
+
+  details {
+    border: 1px solid color-mix(in srgb, var(--color-slate) 12%, transparent);
+    border-radius: var(--radius);
+    background: color-mix(in srgb, #fff 70%, transparent);
+    padding: 0.85rem 1rem;
+  }
+
+  summary {
+    cursor: pointer;
+    font-weight: 700;
+    color: var(--color-slate);
+  }
+
+  details p {
+    margin: 0.75rem 0 0.2rem;
+    color: var(--color-muted);
+  }
+</style>

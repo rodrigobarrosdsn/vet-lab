@@ -1,0 +1,89 @@
+---
+import { siteConfig, whatsappLink } from "../content/site";
+
+const waitlist = whatsappLink(
+  "Olá! Quero ser avisado(a) quando a Mega Vet e Pet abrir.",
+);
+---
+
+<div class="topbar">
+  <div class="topbar__inner">
+    <a class="topbar__brand" href="#topo">{siteConfig.brand}</a>
+    <nav class="topbar__nav" aria-label="Seções">
+      <a href="#diferenciais">Por que nós</a>
+      <a href="#servicos">Serviços</a>
+      <a href="#equipe">Equipe</a>
+      <a href="#faq">FAQ</a>
+      <a href="#contato">Contato</a>
+    </nav>
+    {
+      waitlist && (
+        <a class="btn topbar__cta" href={waitlist} rel="noopener noreferrer" target="_blank">
+          WhatsApp
+        </a>
+      )
+    }
+  </div>
+</div>
+
+<style>
+  .topbar {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    backdrop-filter: blur(10px);
+    background: color-mix(in srgb, #f5f8f6 86%, transparent);
+    border-bottom: 1px solid color-mix(in srgb, var(--color-slate) 10%, transparent);
+  }
+
+  .topbar__inner {
+    width: min(100% - 2 * var(--space), var(--max));
+    margin-inline: auto;
+    min-height: 3.6rem;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+
+  .topbar__brand {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 1.15rem;
+    text-decoration: none;
+    color: var(--color-slate);
+    white-space: nowrap;
+  }
+
+  .topbar__nav {
+    display: none;
+    gap: 1rem;
+    margin-left: auto;
+  }
+
+  .topbar__nav a {
+    text-decoration: none;
+    color: var(--color-muted);
+    font-size: 0.95rem;
+    font-weight: 600;
+  }
+
+  .topbar__nav a:hover {
+    color: var(--color-green-deep);
+  }
+
+  .topbar__cta {
+    margin-left: auto;
+    padding: 0.55rem 0.95rem;
+    font-size: 0.92rem;
+  }
+
+  @media (min-width: 880px) {
+    .topbar__nav {
+      display: flex;
+    }
+
+    .topbar__cta {
+      margin-left: 0;
+    }
+  }
+</style>

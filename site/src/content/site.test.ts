@@ -4,6 +4,7 @@ import {
   assertAbsoluteHttpUrl,
   contactCtas,
   siteConfig,
+  whatsappLink,
 } from "./site";
 
 describe("siteConfig", () => {
@@ -36,6 +37,10 @@ describe("siteConfig", () => {
       expect(service.blurb.trim().length).toBeGreaterThan(0);
     }
   });
+
+  it("faqs has at least 4 entries", () => {
+    expect(siteConfig.faqs.length).toBeGreaterThanOrEqual(4);
+  });
 });
 
 describe("contactCtas", () => {
@@ -62,9 +67,15 @@ describe("contactCtas", () => {
 
 describe("assertAbsoluteHttpUrl", () => {
   it("rejects non-http values", () => {
-    expect(() => assertAbsoluteHttpUrl("javascript:alert(1)")).toThrow(
-      /http/,
-    );
+    expect(() => assertAbsoluteHttpUrl("javascript:alert(1)")).toThrow(/http/);
     expect(() => assertAbsoluteHttpUrl("not-a-url")).toThrow(/Invalid URL/);
+  });
+});
+
+describe("whatsappLink", () => {
+  it("adds prefilled text when base url exists", () => {
+    const href = whatsappLink("Olá Mega Vet");
+    expect(href).toContain("wa.me/5521985115209");
+    expect(href).toContain("text=");
   });
 });

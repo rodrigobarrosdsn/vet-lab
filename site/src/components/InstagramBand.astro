@@ -1,0 +1,57 @@
+---
+import { siteConfig } from "../content/site";
+---
+
+<section class="band" aria-labelledby="ig-title">
+  <div class="band__inner">
+    <div>
+      <p class="section__eyebrow">Instagram</p>
+      <h2 id="ig-title">Bastidores da abertura em {siteConfig.instagramHandle}</h2>
+      <p>
+        No Brasil o Instagram é a vitrine; o site fecha a conversão. Acompanhe obras, equipe e avisos de abertura por lá.
+      </p>
+    </div>
+    <a class="btn btn-light" href={siteConfig.instagramUrl} rel="noopener noreferrer" target="_blank">
+      Abrir Instagram
+    </a>
+  </div>
+</section>
+
+<style>
+  .band {
+    background:
+      linear-gradient(120deg, #0b3f30 0%, #165c45 55%, #1a7a58 100%);
+    color: #f4faf7;
+  }
+
+  .band__inner {
+    width: min(100% - 2 * var(--space), var(--max));
+    margin-inline: auto;
+    padding-block: clamp(2.5rem, 7vw, 4rem);
+    display: grid;
+    gap: 1.5rem;
+    align-items: center;
+  }
+
+  @media (min-width: 800px) {
+    .band__inner {
+      grid-template-columns: 1fr auto;
+    }
+  }
+
+  .band .section__eyebrow {
+    color: var(--color-gold);
+  }
+
+  .band h2 {
+    margin: 0 0 0.65rem;
+    color: #fff;
+    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+  }
+
+  .band p {
+    margin: 0;
+    max-width: 38rem;
+    color: color-mix(in srgb, #fff 80%, transparent);
+  }
+</style>

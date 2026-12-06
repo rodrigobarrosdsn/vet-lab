@@ -1,16 +1,43 @@
 ---
 import BaseLayout from "../layouts/BaseLayout.astro";
+import SiteHeader from "../components/SiteHeader.astro";
 import Hero from "../components/Hero.astro";
+import Differentials from "../components/Differentials.astro";
 import Services from "../components/Services.astro";
 import About from "../components/About.astro";
+import Faq from "../components/Faq.astro";
+import InstagramBand from "../components/InstagramBand.astro";
 import Contact from "../components/Contact.astro";
+import { siteConfig, whatsappLink } from "../content/site";
+
+const floatHref = whatsappLink(
+  "Olá! Vim pelo site da Mega Vet e Pet.",
+);
 ---
 
 <BaseLayout>
+  <SiteHeader />
   <Hero />
   <main>
+    <Differentials />
     <Services />
     <About />
+    <Faq />
+    <InstagramBand />
     <Contact />
   </main>
+  {
+    floatHref && (
+      <a
+        class="wa-float"
+        href={floatHref}
+        rel="noopener noreferrer"
+        target="_blank"
+        aria-label={`WhatsApp ${siteConfig.whatsappDisplay}`}
+      >
+        WhatsApp
+        <span>{siteConfig.whatsappDisplay}</span>
+      </a>
+    )
+  }
 </BaseLayout>

@@ -1,18 +1,41 @@
-export type ServiceItem = { title: string; blurb: string };
-export type TeamMember = { name: string; role: string };
+export type ServiceItem = {
+  title: string;
+  blurb: string;
+  whatsappText: string;
+};
+
+export type TeamMember = {
+  name: string;
+  role: string;
+  focus: string;
+};
+
+export type FaqItem = { question: string; answer: string };
+
+export type DiffItem = { title: string; blurb: string };
 
 export type SiteConfig = {
   brand: string;
   tagline: string;
+  headline: string;
   openingSoon: boolean;
   openingSoonLabel: string;
-  instagramUrl: string;
-  whatsappUrl: string | null;
-  address: string | null;
+  speciesLine: string;
+  locationLine: string;
+  neighborhood: string;
   city: string;
+  state: string;
+  address: string | null;
+  instagramUrl: string;
+  instagramHandle: string;
+  whatsappUrl: string | null;
+  whatsappDisplay: string;
   cnpj: string;
+  legalName: string;
+  differentials: DiffItem[];
   services: ServiceItem[];
   team: TeamMember[];
+  faqs: FaqItem[];
 };
 
 export function assertAbsoluteHttpUrl(value: string): string {
@@ -28,34 +51,131 @@ export function assertAbsoluteHttpUrl(value: string): string {
   return value;
 }
 
+export function whatsappLink(message: string, base = siteConfig.whatsappUrl): string | null {
+  if (!base) return null;
+  const url = new URL(assertAbsoluteHttpUrl(base));
+  url.searchParams.set("text", message);
+  return url.toString();
+}
+
 export const siteConfig: SiteConfig = {
   brand: "Mega Vet e Pet",
-  tagline: "Cuidado veterinário com excelência em Guapimirim.",
+  legalName: "Mega Vet e Pet BCJ LTDA",
+  headline: "Clínica veterinária para cães e gatos em Guapimirim",
+  tagline:
+    "Atendimento clínico e cirúrgico com equipe especializada — em breve em Parada Modelo.",
   openingSoon: true,
   openingSoonLabel: "Em breve",
-  instagramUrl: assertAbsoluteHttpUrl("https://www.instagram.com/megavetpet/"),
-  whatsappUrl: assertAbsoluteHttpUrl("https://wa.me/5521985115209"),
-  address: null,
+  speciesLine: "Cães e gatos",
+  locationLine: "Parada Modelo · Guapimirim / RJ",
+  neighborhood: "Parada Modelo",
   city: "Guapimirim",
+  state: "RJ",
+  address: null,
+  instagramUrl: assertAbsoluteHttpUrl("https://www.instagram.com/megavetpet/"),
+  instagramHandle: "@megavetpet",
+  whatsappUrl: assertAbsoluteHttpUrl("https://wa.me/5521985115209"),
+  whatsappDisplay: "(21) 98511-5209",
   cnpj: "69.810.240/0001-58",
+  differentials: [
+    {
+      title: "Equipe com especialidades",
+      blurb:
+        "Cirurgia, anestesia e gestão sob o mesmo teto — três sócias alinhadas no cuidado do pet e do tutor.",
+    },
+    {
+      title: "Foco em cães e gatos",
+      blurb:
+        "Protocolos pensados para a rotina da família pet: prevenção, clínica e procedimentos com clareza.",
+    },
+    {
+      title: "Comunicação direta",
+      blurb:
+        "WhatsApp e Instagram para tirar dúvidas e acompanhar a abertura — sem burocracia de formulário.",
+    },
+  ],
   services: [
     {
       title: "Consultas clínicas",
-      blurb: "Atendimento clínico para cães e gatos com foco em prevenção e diagnóstico.",
+      blurb:
+        "Avaliação, orientação e acompanhamento para sintomas, check-up e rotina preventiva.",
+      whatsappText:
+        "Olá! Quero saber mais sobre consultas clínicas na Mega Vet e Pet.",
     },
     {
-      title: "Cirurgia e anestesia",
-      blurb: "Equipe com experiência em procedimentos cirúrgicos e suporte anestésico.",
+      title: "Vacinação",
+      blurb:
+        "Atualização da carteira vacinal com orientação sobre o protocolo ideal para a idade do pet.",
+      whatsappText: "Olá! Quero informações sobre vacinação na Mega Vet e Pet.",
     },
     {
-      title: "Acompanhamento e orientação",
-      blurb: "Orientação aos tutores antes e depois do atendimento — placeholders até Carol validar o texto final.",
+      title: "Cirurgia",
+      blurb:
+        "Procedimentos cirúrgicos com planejamento, orientação pré e pós-operatória ao tutor.",
+      whatsappText: "Olá! Quero saber sobre cirurgia veterinária na Mega Vet e Pet.",
+    },
+    {
+      title: "Anestesia",
+      blurb:
+        "Suporte anestésico alinhado ao procedimento, com atenção à segurança do paciente.",
+      whatsappText: "Olá! Quero informações sobre anestesia na Mega Vet e Pet.",
+    },
+    {
+      title: "Check-up e prevenção",
+      blurb:
+        "Rotina de acompanhamento para pets filhotes, adultos e idosos.",
+      whatsappText: "Olá! Quero agendar orientação de check-up na Mega Vet e Pet.",
+    },
+    {
+      title: "Orientações ao tutor",
+      blurb:
+        "Explicação clara do que fazer em casa — alimentação, sinais de alerta e retorno.",
+      whatsappText: "Olá! Preciso de orientação sobre o meu pet com a Mega Vet e Pet.",
     },
   ],
   team: [
-    { name: "Carol", role: "Cirurgia e clínica" },
-    { name: "Blenda", role: "Anestesia e clínica" },
-    { name: "Julia", role: "Gestão, marketing e recepção" },
+    {
+      name: "Carol",
+      role: "Cirurgia e clínica",
+      focus: "Condução clínica e procedimentos cirúrgicos com olhar atento ao pós-operatório.",
+    },
+    {
+      name: "Blenda",
+      role: "Anestesia e clínica",
+      focus: "Segurança anestésica e suporte clínico em procedimentos e internações futuras.",
+    },
+    {
+      name: "Julia",
+      role: "Gestão, marketing e recepção",
+      focus: "Experiência do tutor, comunicação da clínica e organização do atendimento.",
+    },
+  ],
+  faqs: [
+    {
+      question: "A clínica já está aberta?",
+      answer:
+        "Ainda não. Estamos em fase de implantação em Parada Modelo, Guapimirim. Acompanhe a abertura pelo Instagram e WhatsApp.",
+    },
+    {
+      question: "Quais animais vocês atendem?",
+      answer:
+        "O foco inicial é atendimento a cães e gatos. Se tiver dúvida sobre outro pet, fale conosco no WhatsApp.",
+    },
+    {
+      question: "Como faço para entrar na lista de interessados?",
+      answer:
+        "Chame no WhatsApp dizendo que quer ser avisado(a) da abertura. Respondemos por lá.",
+    },
+    {
+      question: "Onde fica a Mega Vet e Pet?",
+      answer:
+        "Em Parada Modelo, Guapimirim / RJ. O endereço completo será publicado assim que a unidade estiver pronta para receber visitas.",
+    },
+    {
+      question: "Posso falar com a equipe antes da abertura?",
+      answer:
+        "Sim. Use o WhatsApp ou o Instagram @megavetpet para dúvidas sobre serviços e abertura.",
+    },
   ],
 };
 

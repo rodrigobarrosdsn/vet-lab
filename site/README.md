@@ -17,6 +17,9 @@ npm --prefix site run build
 2. **Root Directory:** `site`
 3. Framework: Astro (ou Other). Build: `npm run build`. Output: `dist`.
 4. Domínio customizado: `megavetpet.com.br` (apex canônico). Redirecionar `www` → apex.
-5. DNS no Registro.br: registros A/CNAME conforme o painel da Vercel.
+5. DNS no **Registro.br** (nameservers `a.auto.dns.br` / `b.auto.dns.br` — zona externa):
+   - Apex `@` → registros **A**: `216.198.79.1` e `64.29.17.1` (recomendação Vercel)
+   - `www` → **CNAME**: `82307c443c11debe.vercel-dns-017.com.` (ou `cname.vercel-dns.com.`)
+   Sem isso o painel mostra **Invalid Configuration** / `misconfigured: true`.
 
 Paths desconhecidos (ex. `/login`) retornam 404 do host estático — **não** há rewrite para o app SaaS.

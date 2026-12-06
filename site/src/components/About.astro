@@ -3,14 +3,18 @@ import { siteConfig } from "../content/site";
 ---
 
 <section class="section about" id="equipe" aria-labelledby="equipe-title">
-  <h2 id="equipe-title">Equipe</h2>
-  <p class="lead">Sócias à frente da Mega Vet e Pet.</p>
+  <p class="section__eyebrow">Equipe</p>
+  <h2 id="equipe-title">Três sócias, um padrão de cuidado</h2>
+  <p class="lead">
+    Prova social de clínica boa começa com nomes e papéis claros — não com texto genérico de “amamos animais”.
+  </p>
   <ul class="about__list">
     {
       siteConfig.team.map((member) => (
         <li>
           <h3>{member.name}</h3>
-          <p>{member.role}</p>
+          <p class="about__role">{member.role}</p>
+          <p>{member.focus}</p>
         </li>
       ))
     }
@@ -23,21 +27,33 @@ import { siteConfig } from "../content/site";
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1.25rem;
+    gap: 1.5rem;
   }
 
-  @media (min-width: 720px) {
+  @media (min-width: 800px) {
     .about__list {
       grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
     }
   }
 
-  .about__list h3 {
-    margin: 0 0 0.35rem;
-    font-size: 1.35rem;
+  .about__list li {
+    padding-top: 1rem;
+    border-top: 2px solid color-mix(in srgb, var(--color-slate) 14%, transparent);
   }
 
-  .about__list p {
+  .about__list h3 {
+    margin: 0 0 0.3rem;
+    font-size: 1.55rem;
+  }
+
+  .about__role {
+    margin: 0 0 0.65rem;
+    font-weight: 700;
+    color: var(--color-green);
+  }
+
+  .about__list p:last-child {
     margin: 0;
     color: var(--color-muted);
   }

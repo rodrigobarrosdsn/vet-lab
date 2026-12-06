@@ -1,0 +1,67 @@
+---
+import { siteConfig } from "../content/site";
+---
+
+<section class="section diffs" id="diferenciais" aria-labelledby="diffs-title">
+  <p class="section__eyebrow">Por que a Mega Vet</p>
+  <h2 id="diffs-title">Cuidado clínico com cara de bairro — e padrão de equipe especializada</h2>
+  <p class="lead">
+    O mercado de clínicas pet no Brasil vende confiança rápida: quem atende, o que faz e como falar agora.
+    Montamos a presença digital em cima disso, antes mesmo da porta abrir.
+  </p>
+  <ol class="diffs__list">
+    {
+      siteConfig.differentials.map((item, index) => (
+        <li>
+          <span class="diffs__num" aria-hidden="true">
+            {String(index + 1).padStart(2, "0")}
+          </span>
+          <div>
+            <h3>{item.title}</h3>
+            <p>{item.blurb}</p>
+          </div>
+        </li>
+      ))
+    }
+  </ol>
+</section>
+
+<style>
+  .diffs__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 800px) {
+    .diffs__list {
+      grid-template-columns: repeat(3, 1fr);
+      gap: 2rem;
+    }
+  }
+
+  .diffs__list li {
+    display: grid;
+    gap: 0.75rem;
+    padding-top: 1rem;
+    border-top: 2px solid color-mix(in srgb, var(--color-green) 40%, transparent);
+  }
+
+  .diffs__num {
+    font-family: var(--font-display);
+    font-size: 1.4rem;
+    color: var(--color-leaf);
+  }
+
+  .diffs__list h3 {
+    margin: 0 0 0.45rem;
+    font-size: 1.25rem;
+  }
+
+  .diffs__list p {
+    margin: 0;
+    color: var(--color-muted);
+  }
+</style>
