@@ -17,6 +17,26 @@ class Settings(BaseSettings):
 
     ENABLE_TRACE_SQL: bool = False
 
+    JWT_SECRET: str
+    JWT_EXPIRE_HOURS: int = 8
+    MFA_TOKEN_EXPIRE_MINUTES: int = 5
+    RESET_TOKEN_EXPIRE_MINUTES: int = 30
+    ACTIVATION_TOKEN_EXPIRE_HOURS: int = 72
+    FERNET_KEY: str
+
+    SMTP_HOST: str = "mailpit"
+    SMTP_PORT: int = 1025
+    SMTP_FROM: str = "vet-lab <no-reply@vet-lab.local>"
+    SMTP_USER: str = ""
+    SMTP_PASSWORD: str = ""
+    SMTP_STARTTLS: bool = False
+    APP_PUBLIC_URL: str = "http://localhost:3000"
+
+    BOOTSTRAP_TENANT_SLUG: str = "megavet"
+    BOOTSTRAP_ADMIN_EMAIL: str = ""
+    BOOTSTRAP_ADMIN_NAME: str = "Admin"
+    BOOTSTRAP_ADMIN_PASSWORD: str = ""
+
 
 settings = Settings()
 
