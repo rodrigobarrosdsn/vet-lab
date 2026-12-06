@@ -1,7 +1,7 @@
 "use client";
 
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -22,6 +22,7 @@ const HOME = "/staff";
 
 export default function LoginPage() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const [mfaToken, setMfaToken] = useState<string | null>(null);
 
   const loginForm = useForm<LoginValues>({
@@ -38,6 +39,8 @@ export default function LoginPage() {
       setMfaToken(result.mfa_token);
       return;
     }
+    // Queries do not refetch on mount, so a new sign-in must drop the previous user's scopes.
+    queryClient.clear();
     router.push(HOME);
   };
 
