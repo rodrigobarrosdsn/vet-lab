@@ -426,9 +426,10 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] C1–C5 proof test names pass
+- [x] C1–C5 proof test names pass (C1, C2, C3, C5 here; C4 needs `/v1/auth/activate` and lands with T17)
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---
