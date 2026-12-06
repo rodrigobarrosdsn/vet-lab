@@ -331,11 +331,12 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Login ACs for valid/invalid/inactive
-- [ ] Me returns profile + scopes
-- [ ] Router mounted under `/v1`
+- [x] Login ACs for valid/invalid/inactive
+- [x] Me returns profile + scopes
+- [x] Router mounted under `/v1`
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---
