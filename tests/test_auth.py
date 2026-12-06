@@ -1,3 +1,5 @@
+from datetime import UTC, datetime, timedelta
+
 import jwt
 import pytest
 from fastapi import FastAPI
@@ -152,3 +154,22 @@ def test_me_returns_profile_when_bearer_valid(client, make_staff) -> None:
 
 def test_me_returns_401_when_no_token(client) -> None:
     assert client.get("/v1/me").status_code == 401
+
+
+def test_me_returns_401_when_token_expired(client, make_staff) -> None:
+    user, _ = make_staff()
+    past = datetime.now(UTC) - timedelta(hours=9)
+    expired = jwt.encode(
+        {
+            "sub": str(user.id),
+            "tenant_id": user.tenant_id,
+            "scopes": [],
+            "typ": "access",
+            "iat": past,
+            "exp": past + timedelta(hours=8),
+        },
+        settings.JWT_SECRET,
+        algorithm="HS256",
+    )
+
+    assert client.get("/v1/me", headers=bearer(expired)).status_code == 401
