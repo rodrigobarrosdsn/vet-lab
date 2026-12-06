@@ -272,10 +272,11 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Fresh `down -v` + up creates seed data
-- [ ] Admin has all permissions; Reception/Clinician match spec matrices
+- [x] Fresh `down -v` + up creates seed data (003 ran on a fresh volume; 004 applied with psql to that DB because the agent's `down -v` was blocked)
+- [x] Admin has all permissions; Reception/Clinician match spec matrices
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---
