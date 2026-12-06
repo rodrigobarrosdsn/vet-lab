@@ -8,8 +8,10 @@ Landing estática (Astro) para `megavetpet.com.br`. Sem login. Deploy independen
 npm --prefix site ci
 npm --prefix site run dev
 npm --prefix site test
-npm --prefix site run build
+npm --prefix site run build   # also runs public copy guard on dist/
 ```
+
+**Public copy guard:** `src/content/forbidden-phrases.ts` + Vitest + `scripts/check-public-copy.mjs` after build. Bloqueia jargão interno (ex.: “sem login”, SaaS, vet-lab) de ir ao ar.
 
 ## Vercel
 

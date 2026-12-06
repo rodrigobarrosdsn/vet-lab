@@ -1,0 +1,110 @@
+---
+const frames = [
+  "/gallery/gallery-clinic.jpg",
+  "/gallery/gallery-dog.jpg",
+  "/gallery/gallery-cat.jpg",
+  "/gallery/gallery-care.jpg",
+];
+---
+
+<div class="hero-media" aria-hidden="true">
+  <video
+    class="hero-media__video"
+    autoplay
+    muted
+    loop
+    playsinline
+    preload="metadata"
+    poster="/gallery/gallery-clinic.jpg"
+  >
+    <source src="/gallery/hero-ambient.mp4" type="video/mp4" />
+  </video>
+  {
+    frames.map((src, index) => (
+      <img
+        class:list={["hero-media__frame", index === 0 && "is-active"]}
+        src={src}
+        alt=""
+        data-hero-frame
+        loading={index === 0 ? "eager" : "lazy"}
+      />
+    ))
+  }
+  <div class="hero-media__veil"></div>
+</div>
+
+<script>
+  const video = document.querySelector(".hero-media__video");
+  const frames = Array.from(document.querySelectorAll("[data-hero-frame]"));
+  const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  if (video instanceof HTMLVideoElement && !reduceMotion) {
+    video
+      .play()
+      .then(() => {
+        for (const frame of frames) frame.classList.remove("is-active");
+        video.classList.add("is-active");
+      })
+      .catch(() => {
+        // Fall back to image slideshow if autoplay is blocked.
+      });
+  }
+
+  if (frames.length > 1 && !(video?.classList.contains("is-active"))) {
+    let i = 0;
+    window.setInterval(() => {
+      if (video?.classList.contains("is-active")) return;
+      frames[i]?.classList.remove("is-active");
+      i = (i + 1) % frames.length;
+      frames[i]?.classList.add("is-active");
+    }, 5200);
+  }
+</script>
+
+<style>
+  .hero-media {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    background: #0b3f30;
+  }
+
+  .hero-media__video,
+  .hero-media__frame {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    opacity: 0;
+    transition: opacity 1.1s ease;
+  }
+
+  .hero-media__video.is-active,
+  .hero-media__frame.is-active {
+    opacity: 1;
+  }
+
+  .hero-media__frame {
+    transform: scale(1.06);
+    transition: opacity 1.2s ease, transform 6s ease;
+  }
+
+  .hero-media__frame.is-active {
+    transform: scale(1);
+  }
+
+  .hero-media__veil {
+    position: absolute;
+    inset: 0;
+    background:
+      linear-gradient(105deg, rgba(8, 36, 28, 0.88) 0%, rgba(8, 36, 28, 0.55) 50%, rgba(8, 36, 28, 0.35) 100%),
+      radial-gradient(70% 80% at 78% 30%, rgba(47, 154, 109, 0.35) 0%, transparent 55%);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .hero-media__video {
+      display: none;
+    }
+  }
+</style>

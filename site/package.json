@@ -4,9 +4,10 @@
   "type": "module",
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/check-public-copy.mjs",
     "preview": "astro preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:copy": "node scripts/check-public-copy.mjs"
   },
   "dependencies": {
     "astro": "^5.16.0"

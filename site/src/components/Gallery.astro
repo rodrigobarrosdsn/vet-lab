@@ -1,0 +1,135 @@
+---
+const slides = [
+  {
+    src: "/gallery/gallery-clinic.jpg",
+    alt: "Ambiente acolhedor inspirado em clínica veterinária",
+    caption: "Um espaço pensado para acolher tutores e pets",
+  },
+  {
+    src: "/gallery/gallery-dog.jpg",
+    alt: "Cão saudável e tranquilo",
+    caption: "Cuidado clínico para cães",
+  },
+  {
+    src: "/gallery/gallery-cat.jpg",
+    alt: "Gato descansando em luz suave",
+    caption: "Atenção especial também aos gatos",
+  },
+  {
+    src: "/gallery/gallery-care.jpg",
+    alt: "Detalhe de atendimento veterinário",
+    caption: "Procedimentos com cuidado e clareza",
+  },
+];
+---
+
+<section class="section gallery" id="galeria" aria-labelledby="galeria-title">
+  <p class="section__eyebrow">Galeria</p>
+  <h2 id="galeria-title">A vida que queremos receber na Mega Vet</h2>
+  <p class="lead">
+    Enquanto a unidade em Parada Modelo fica pronta, deixamos o clima da clínica por aqui —
+    carrossel com imagens de referência (fotos reais da equipe entram quando a Carol liberar).
+  </p>
+
+  <div class="gallery__frame">
+    <div class="gallery__track" data-gallery-track tabindex="0" aria-label="Carrossel de imagens">
+      {
+        slides.map((slide) => (
+          <figure class="gallery__slide">
+            <img src={slide.src} alt={slide.alt} loading="lazy" width="1280" height="720" />
+            <figcaption>{slide.caption}</figcaption>
+          </figure>
+        ))
+      }
+    </div>
+    <div class="gallery__controls">
+      <button type="button" data-gallery-prev aria-label="Imagem anterior">
+        Anterior
+      </button>
+      <button type="button" data-gallery-next aria-label="Próxima imagem">
+        Próxima
+      </button>
+    </div>
+  </div>
+</section>
+
+<script>
+  const track = document.querySelector("[data-gallery-track]");
+  const prev = document.querySelector("[data-gallery-prev]");
+  const next = document.querySelector("[data-gallery-next]");
+  if (track instanceof HTMLElement) {
+    const step = () => Math.min(track.clientWidth * 0.9, 640);
+    prev?.addEventListener("click", () => {
+      track.scrollBy({ left: -step(), behavior: "smooth" });
+    });
+    next?.addEventListener("click", () => {
+      track.scrollBy({ left: step(), behavior: "smooth" });
+    });
+    let auto = window.setInterval(() => {
+      const max = track.scrollWidth - track.clientWidth - 8;
+      if (track.scrollLeft >= max) track.scrollTo({ left: 0, behavior: "smooth" });
+      else track.scrollBy({ left: step(), behavior: "smooth" });
+    }, 4500);
+    track.addEventListener("pointerdown", () => window.clearInterval(auto), { once: true });
+  }
+</script>
+
+<style>
+  .gallery__frame {
+    display: grid;
+    gap: 1rem;
+  }
+
+  .gallery__track {
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: min(100%, 36rem);
+    gap: 1rem;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    padding-bottom: 0.35rem;
+    scrollbar-width: thin;
+  }
+
+  .gallery__slide {
+    margin: 0;
+    scroll-snap-align: start;
+    border-radius: 0.6rem;
+    overflow: hidden;
+    background: #0b3f30;
+  }
+
+  .gallery__slide img {
+    width: 100%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+  }
+
+  .gallery__slide figcaption {
+    margin: 0;
+    padding: 0.85rem 1rem 1rem;
+    color: #e8f0ec;
+    font-weight: 600;
+    font-size: 0.95rem;
+  }
+
+  .gallery__controls {
+    display: flex;
+    gap: 0.65rem;
+  }
+
+  .gallery__controls button {
+    font: inherit;
+    font-weight: 700;
+    padding: 0.55rem 0.95rem;
+    border-radius: var(--radius);
+    border: 1px solid color-mix(in srgb, var(--color-green) 40%, transparent);
+    background: #fff;
+    color: var(--color-green-deep);
+    cursor: pointer;
+  }
+
+  .gallery__controls button:hover {
+    background: var(--color-fog);
+  }
+</style>

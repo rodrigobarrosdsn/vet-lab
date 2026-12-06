@@ -1,4 +1,5 @@
 ---
+import HeroMedia from "./HeroMedia.astro";
 import { siteConfig, whatsappLink } from "../content/site";
 
 const waitlist = whatsappLink(
@@ -7,8 +8,7 @@ const waitlist = whatsappLink(
 ---
 
 <header class="hero" id="topo">
-  <div class="hero__plane" aria-hidden="true"></div>
-  <div class="hero__grain" aria-hidden="true"></div>
+  <HeroMedia />
   <div class="hero__content fade-up">
     {
       siteConfig.openingSoon && (
@@ -45,24 +45,6 @@ const waitlist = whatsappLink(
     align-items: end;
     overflow: hidden;
     color: #f4faf7;
-  }
-
-  .hero__plane {
-    position: absolute;
-    inset: 0;
-    background:
-      linear-gradient(105deg, rgba(8, 36, 28, 0.92) 0%, rgba(8, 36, 28, 0.55) 48%, rgba(8, 36, 28, 0.25) 100%),
-      radial-gradient(70% 80% at 78% 30%, #2f9a6d 0%, transparent 55%),
-      linear-gradient(160deg, #0b3f30 0%, #12352d 40%, #0a1c17 100%);
-  }
-
-  .hero__grain {
-    position: absolute;
-    inset: 0;
-    opacity: 0.18;
-    background-image: radial-gradient(rgba(255, 255, 255, 0.35) 0.5px, transparent 0.5px);
-    background-size: 3px 3px;
-    mix-blend-mode: soft-light;
   }
 
   .hero__content {

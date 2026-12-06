@@ -14,7 +14,7 @@ const place = [siteConfig.neighborhood, siteConfig.city, siteConfig.state]
   <p class="section__eyebrow">Contato</p>
   <h2 id="contato-title">Fale com a Mega Vet agora</h2>
   <p class="lead">
-    Sem formulário: no segmento pet, WhatsApp e Instagram vencem. Endereço completo sai quando a unidade abrir.
+    Fale direto pelo WhatsApp ou Instagram. O endereço completo sai quando a unidade em Parada Modelo abrir.
   </p>
 
   <div class="contact__grid">
@@ -62,9 +62,14 @@ const place = [siteConfig.neighborhood, siteConfig.city, siteConfig.state]
       <p>{siteConfig.legalName}</p>
       <p>CNPJ {siteConfig.cnpj}</p>
     </div>
-    <p class="footer__note">
-      Site institucional público — sem login. Sistema da clínica é outra superfície.
-    </p>
+    <div class="footer__links">
+      <a href={siteConfig.instagramUrl} rel="noopener noreferrer" target="_blank">
+        {siteConfig.instagramHandle}
+      </a>
+      <a href={`https://wa.me/5521985115209`} rel="noopener noreferrer" target="_blank">
+        WhatsApp {siteConfig.whatsappDisplay}
+      </a>
+    </div>
   </div>
 </footer>
 
@@ -140,7 +145,19 @@ const place = [siteConfig.neighborhood, siteConfig.city, siteConfig.state]
     color: var(--color-slate) !important;
   }
 
-  .footer__note {
-    max-width: 28rem;
+  .footer__links {
+    display: flex;
+    flex-direction: column;
+    gap: 0.45rem;
+    align-items: flex-start;
+  }
+
+  .footer__links a {
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .footer__links a:hover {
+    text-decoration: underline;
   }
 </style>
