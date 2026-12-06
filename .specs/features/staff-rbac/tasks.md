@@ -311,11 +311,12 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Missing/invalid JWT → 401
-- [ ] Missing scope → 403
-- [ ] MFA challenge token rejected for `/v1/me`
+- [x] Missing/invalid JWT → 401
+- [x] Missing scope → 403
+- [x] MFA challenge token rejected for `/v1/me` (same dependency; proven on the probe route here, on `/v1/me` in T19)
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 
 ---
