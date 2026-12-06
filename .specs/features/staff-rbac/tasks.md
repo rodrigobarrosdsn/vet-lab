@@ -234,10 +234,11 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Tables and uniques/FKs match design
-- [ ] File ordered after 002_seed.sql
+- [x] Tables and uniques/FKs match design
+- [x] File ordered after 002_seed.sql
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
