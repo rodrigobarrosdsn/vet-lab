@@ -5,6 +5,12 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import InputField from "@/app/components/form/input-field";
+import {
+  DataTable,
+  fieldLabelClass,
+  pageTitleClass,
+  panelClass,
+} from "@/app/components/shell/chrome";
 import { Button } from "@/app/components/ui/button";
 import { Form } from "@/app/components/ui/form";
 import { groupSchema, GroupValues } from "@/app/schemas/groups/group-schema";
@@ -52,13 +58,13 @@ export default function GroupsPage() {
 
   return (
     <main className="flex flex-col gap-8">
-      <h1 className="text-2xl font-semibold tracking-tight">Grupos</h1>
+      <h1 className={pageTitleClass}>Grupos</h1>
 
       {canManage && (
         <Form {...form}>
           <form
             aria-label={editing ? "Editar grupo" : "Novo grupo"}
-            className="flex flex-col gap-4 rounded-md border p-4"
+            className={`${panelClass} max-w-3xl`}
             onSubmit={form.handleSubmit((values) => save.mutate(values))}
           >
             <h2 className="font-semibold">
@@ -70,12 +76,13 @@ export default function GroupsPage() {
               name="permission_ids"
               render={({ field, fieldState }) => (
                 <fieldset className="flex flex-col gap-2">
-                  <legend className="font-bold">Permissões</legend>
+                  <legend className={fieldLabelClass}>Permissões</legend>
                   <div className="grid grid-cols-2 gap-1 sm:grid-cols-3">
                     {permissions.data?.map((permission) => (
                       <label key={permission.id} className="flex items-center gap-2 text-sm">
                         <input
                           type="checkbox"
+                          className="accent-primary"
                           checked={field.value.includes(permission.id)}
                           onChange={(e) =>
                             field.onChange(
@@ -109,37 +116,39 @@ export default function GroupsPage() {
         </Form>
       )}
 
-      <table className="w-full text-left text-sm">
+      <DataTable label="Grupos">
         <thead>
-          <tr className="border-b">
-            <th className="py-2">Nome</th>
+          <tr>
+            <th>Nome</th>
             <th>Permissões</th>
             {canManage && <th />}
           </tr>
         </thead>
         <tbody>
           {groups.data?.map((group) => (
-            <tr key={group.id} className="border-b align-top">
-              <td className="py-2 font-medium">{group.name}</td>
-              <td className="py-2">{group.permissions.map((p) => p.name).join(", ")}</td>
+            <tr key={group.id} className="align-top">
+              <td className="font-medium">{group.name}</td>
+              <td>{group.permissions.map((p) => p.name).join(", ")}</td>
               {canManage && (
-                <td className="flex gap-2 py-2">
-                  <Button size="sm" variant="outline" onClick={() => startEdit(group)}>
-                    Editar
-                  </Button>
-                  <Button
-                    size="sm"
-                    variant="destructive"
-                    onClick={() => remove.mutate(group.id)}
-                  >
-                    Excluir
-                  </Button>
+                <td>
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="outline" onClick={() => startEdit(group)}>
+                      Editar
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="destructive"
+                      onClick={() => remove.mutate(group.id)}
+                    >
+                      Excluir
+                    </Button>
+                  </div>
                 </td>
               )}
             </tr>
           ))}
         </tbody>
-      </table>
+      </DataTable>
     </main>
   );
 }
