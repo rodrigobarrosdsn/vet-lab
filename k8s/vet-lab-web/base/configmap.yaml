@@ -1,0 +1,7 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: vet-lab-web
+data:
+  API_URL: "http://vet-lab-api:8000"
+  NEXT_TELEMETRY_DISABLED: "1"
