@@ -253,10 +253,11 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Models map columns from T4
-- [ ] Exported from `main/models/__init__.py`
+- [x] Models map columns from T4
+- [x] Exported from `main/models/__init__.py`
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
