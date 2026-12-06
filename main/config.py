@@ -1,6 +1,7 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
-from main.db import close_engine, init_engine
+from main.auth.bootstrap import bootstrap_admin
+from main.db import close_engine, get_session, init_engine
 
 
 class Settings(BaseSettings):
@@ -42,12 +43,20 @@ settings = Settings()
 
 
 async def initialize() -> None:
-    """Create the database engine. Connections open lazily, on first use."""
+    """Create the database engine, then the bootstrap admin when it is missing."""
     init_engine(
         settings.DATABASE_URL,
         pool_size=settings.DB_POOL_SIZE,
         max_overflow=settings.DB_MAX_OVERFLOW,
     )
+    async for session in get_session():
+        await bootstrap_admin(
+            session,
+            tenant_slug=settings.BOOTSTRAP_TENANT_SLUG,
+            email=settings.BOOTSTRAP_ADMIN_EMAIL,
+            name=settings.BOOTSTRAP_ADMIN_NAME,
+            password=settings.BOOTSTRAP_ADMIN_PASSWORD,
+        )
 
 
 async def shutdown() -> None:
