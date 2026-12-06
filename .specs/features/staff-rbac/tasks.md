@@ -627,9 +627,10 @@ T20 → T21 → T22 → T23 → T24 → T25 → T26
 
 **Done when**:
 
-- [ ] Create staff triggers activation flow (visible in Mailpit)
+- [x] Create staff triggers activation flow (visible in Mailpit)
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 
 ---
