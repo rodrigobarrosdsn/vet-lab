@@ -1,6 +1,6 @@
 # tutors-pets proofs
 
-**HEAD**: 6f81e70
+**HEAD**: bee9cbc
 **Tree**: dirty - .gitignore, .cursor/mcp.json, k8s/, scripts/oci_launch_retry.py, uv.lock
 **Shell**: /bin/sh
 **Result**: 40 pass, 0 fail
