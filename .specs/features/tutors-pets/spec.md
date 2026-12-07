@@ -174,20 +174,20 @@ Reception and clinicians need a multi-tenant cadastro of tutors (clients) and th
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| TUTOR-01 | P1: Tutor CRUD | Tasks | Implemented |
-| TUTOR-02 | P1: Tutor CRUD | Tasks | Implemented |
-| TUTOR-03 | P1: Search tutors | Tasks | Implemented |
-| PET-01 | P1: Pet CRUD linked to tutor | Tasks | Implemented |
-| PET-02 | P1: Pet CRUD linked to tutor | Tasks | Implemented |
-| UI-01 | P1: Staff UI for tutors and pets | Tasks | Implemented |
-| UI-02 | P1: Staff UI for tutors and pets | Tasks | Implemented |
-| LIFE-01 | P2: Soft-deactivate tutor/pet | Tasks | Implemented |
+| TUTOR-01 | P1: Tutor CRUD | Execute | Implemented |
+| TUTOR-02 | P1: Tutor CRUD | Execute | Implemented |
+| TUTOR-03 | P1: Search tutors | Execute | Implemented |
+| PET-01 | P1: Pet CRUD linked to tutor | Execute | Implemented |
+| PET-02 | P1: Pet CRUD linked to tutor | Execute | Implemented |
+| UI-01 | P1: Staff UI for tutors and pets | Execute | Implemented |
+| UI-02 | P1: Staff UI for tutors and pets | Execute | Implemented |
+| LIFE-01 | P2: Soft-deactivate tutor/pet | Execute | Implemented |
 
 **ID format:** `TUTOR-NN` / `PET-NN` / `UI-NN` / `LIFE-NN`
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 8 total, 0 mapped to tasks, 8 unmapped (pre-tasks)
+**Coverage:** 8 total, 8 mapped in `tasks.md` (T1–T13 on main). Status stays Implemented: proofs 40 pass / 0 fail and the ILIKE wildcard finding is closed (`cf0bc9b`, `6f81e70`). `validate_verification.py` has not exited 0, so these rows are not Verified.
 
 ---
 

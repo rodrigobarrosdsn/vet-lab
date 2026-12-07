@@ -127,14 +127,24 @@ Mega Vet e Pet needs a public marketing presence on its own domain before and at
 
 | Requirement ID | Story | Phase | Status |
 | --- | --- | --- | --- |
-| SITE-01 | P1: Public landing with brand and sections | Design | Pending |
-| SITE-02 | P1: Contact CTAs without accounts | Design | Pending |
-| SITE-03 | P1: Independent static deploy | Design | Pending |
-| SITE-04 | P2: Team and services content slots | Design | Pending |
+| SITE-01 | P1: Public landing with brand and sections | Execute | Implemented |
+| SITE-02 | P1: Contact CTAs without accounts | Execute | Implemented |
+| SITE-03 | P1: Independent static deploy | Execute | Implemented |
+| SITE-04 | P2: Team and services content slots | Execute | Implemented |
 
 **ID format:** `SITE-NN`
 
-**Coverage:** 4 total, 0 mapped to tasks, 4 unmapped
+**Coverage:** 4 total, mapped in `tasks.md` and shipped on main (`15b80d3`). No `verification.md`, so these rows are not Verified.
+
+## Shipped
+
+2026-12-07 — user: "usa a foto da thumb di favicon". On main in `dbb615b` (PR 3, `88d5cb5`).
+
+The landing at https://megavetpet.com.br uses `site/public/icon.png` (1024×1024) as `og:image`. `https://megavetpet.com.br/icon.png` returns 200. Open Graph title is "Mega Vet e Pet". Open Graph description is "Clínica veterinária. Em breve."
+
+The staff app in `web/app/layout.tsx` uses the same relative `/icon.png` (1024×1024). Its description is "Acesso da equipe à clínica." There is no public app URL yet, so those tags stay relative.
+
+Preview tags carry no tutor or pet data. The API is not required for the WhatsApp preview.
 
 ---
 
