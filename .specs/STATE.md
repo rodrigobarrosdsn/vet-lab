@@ -124,11 +124,12 @@
 
 ## Handoff
 
-- **Feature**: `.specs/features/tutors-pets/`
-- **Phase / Task**: Execute — start with 2 batch workers (user chose parallel)
-- **Completed**: Spec/design/tasks approved (`aprovado` / `aprovado o design` / `aprovado as tasks`); `validate_tasks --execute` 0 errors
-- **In-progress**: none yet — new chat resumes Execute
-- **Next step**: Activate `tlc-spec-driven`; dispatch Batch 1 (Phases 1–2, T1–T6) then Batch 2 (Phases 3–4, T7–T13) sequentially; after last task: check_proofs → Verifier → validate_verification
-- **Blockers**: none
-- **Uncommitted files**: tutors-pets spec/context/design/tasks may still be uncommitted until T1
-- **Branch**: `feat/staff-rbac`
+- **Feature**: `.specs/features/tutors-pets/` and the institutional-site Open Graph preview are on main. SimplesVet feature inventory is not started.
+- **Phase / Task**: not started — SimplesVet feature inventory, new chat
+- **Completed**: staff-rbac (PR 1 `6250e05`); tutors-pets T1–T13, walk C23–C30, proofs 40 pass / 0 fail, wildcard finding closed by `cf0bc9b` and `6f81e70`; clinic visual shell `8d08c3b` via PR 2 `b4b18cb`; WhatsApp/Open Graph `dbb615b` via PR 3 `88d5cb5`
+- **In-progress**: none
+- **Next step**: New chat for the SimplesVet feature inventory. That inventory is not started.
+- **Blockers**: SaaS has no production host (k8s images `vet-lab-api:yyyyyy` and `vet-lab-web:yyyyyy`; API secret still placeholders; OCI launch script was not run). tutors-pets `validate_verification.py` has not exited 0 — proofs were green, and the clean-tree check stays blocked by local untracked `.cursor/mcp.json` and an empty `uv.lock`. Lessons for tutors-pets were not distilled.
+- **Uncommitted files**: `.cursor/mcp.json`, empty `uv.lock`
+- **Branch**: `main`
+- **Open Graph**: https://megavetpet.com.br uses `site/public/icon.png` (1024×1024) as `og:image` (`https://megavetpet.com.br/icon.png` returns 200). Landing title "Mega Vet e Pet", description "Clínica veterinária. Em breve." App metadata in `web/app/layout.tsx` uses relative `/icon.png`; description "Acesso da equipe à clínica." No tutor or pet data in the preview tags. No public app URL yet. The API is not required for this preview. User request 2026-12-07: "usa a foto da thumb di favicon".
