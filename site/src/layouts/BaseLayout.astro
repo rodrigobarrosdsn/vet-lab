@@ -24,6 +24,11 @@ const {
 
 const canonical = new URL(canonicalPath, siteConfig.siteUrl).toString();
 const imageUrl = new URL(ogImage, siteConfig.siteUrl).toString();
+const isLanding = canonicalPath === "/";
+const ogTitle = isLanding ? "Mega Vet e Pet" : title;
+const ogDescription = isLanding ? "Clínica veterinária. Em breve." : description;
+const ogImagePath = isLanding ? "/icon.png" : ogImage;
+const ogImageUrl = new URL(ogImagePath, siteConfig.siteUrl).toString();
 
 const localBusiness = {
   "@context": "https://schema.org",
@@ -100,14 +105,16 @@ const schemas = jsonLd
     <meta property="og:locale" content="pt_BR" />
     <meta property="og:type" content={ogType} />
     <meta property="og:site_name" content={siteConfig.brand} />
-    <meta property="og:title" content={title} />
-    <meta property="og:description" content={description} />
+    <meta property="og:title" content={ogTitle} />
+    <meta property="og:description" content={ogDescription} />
     <meta property="og:url" content={canonical} />
-    <meta property="og:image" content={imageUrl} />
+    <meta property="og:image" content={ogImageUrl} />
+    {isLanding && <meta property="og:image:width" content="1024" />}
+    {isLanding && <meta property="og:image:height" content="1024" />}
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
-    <meta name="twitter:image" content={imageUrl} />
+    <meta name="twitter:image" content={ogImageUrl} />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
