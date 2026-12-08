@@ -1,5 +1,5 @@
 import uuid
-from datetime import date, time
+from datetime import date, time, timedelta
 
 from sqlalchemy import select
 
@@ -298,10 +298,33 @@ def test_list_clients_returns_visit_when_lifecycle_is_one_to_three_months(
     client, db, make_staff, monkeypatch
 ) -> None:
     _freeze(monkeypatch)
-    on = shift_calendar(TODAY, months=-2)
-    _user, headers, tutor = _band_client(client, db, make_staff, on)
-    assert tutor["id"] in _client_ids(client, headers, "no return 1 to 3 months")
-    assert tutor["id"] not in _client_ids(client, headers, "returned less than 1 month")
+    user, headers = _headers(client, make_staff)
+    visit_type_id, status_id = _status(client, db, headers)
+    one_month = shift_calendar(TODAY, months=-1)
+    three_months = shift_calendar(TODAY, months=-3)
+
+    def client_on(on: date) -> dict:
+        tutor = _tutor(client, headers)
+        pet = _pet(client, headers, tutor["id"])
+        _visit(db, user, tutor["id"], pet["id"], visit_type_id, status_id, on)
+        return tutor
+
+    middle = client_on(shift_calendar(TODAY, months=-2))
+    newer_edge = client_on(one_month)
+    older_edge = client_on(three_months)
+    still_inside = client_on(three_months + timedelta(days=1))
+    band = _client_ids(client, headers, "no return 1 to 3 months")
+    recent = _client_ids(client, headers, "returned less than 1 month")
+    older_band = _client_ids(client, headers, "3 to 6 months")
+
+    assert middle["id"] in band
+    assert middle["id"] not in recent
+    assert newer_edge["id"] in band
+    assert newer_edge["id"] not in recent
+    assert still_inside["id"] in band
+    assert still_inside["id"] not in older_band
+    assert older_edge["id"] not in band
+    assert older_edge["id"] in older_band
 
 
 def test_list_clients_returns_visit_when_lifecycle_is_three_to_six_months(
@@ -311,6 +334,7 @@ def test_list_clients_returns_visit_when_lifecycle_is_three_to_six_months(
     on = shift_calendar(TODAY, months=-3)
     _user, headers, tutor = _band_client(client, db, make_staff, on)
     assert tutor["id"] in _client_ids(client, headers, "3 to 6 months")
+    assert tutor["id"] not in _client_ids(client, headers, "no return 1 to 3 months")
 
 
 def test_list_clients_returns_visit_when_lifecycle_is_six_months_to_one_year(
@@ -410,9 +434,20 @@ def test_list_clients_omits_client_when_no_completed_visit(
         date(2026, 6, 1),
         schedule_set="upcoming",
     )
-    ids = _client_ids(client, headers, "returned less than 1 month")
-    assert bare["id"] not in ids
-    assert upcoming["id"] not in ids
+    ranged = (
+        "returned less than 1 month",
+        "no return 1 to 3 months",
+        "3 to 6 months",
+        "6 months to 1 year",
+        "1 to 2 years",
+        "2 to 3 years",
+        "3 to 5 years",
+        "more than 5 years",
+    )
+    for label in ranged:
+        ids = _client_ids(client, headers, label)
+        assert bare["id"] not in ids
+        assert upcoming["id"] not in ids
 
 
 def test_list_clients_returns_401_when_no_token(client) -> None:
@@ -455,14 +490,15 @@ def test_list_clients_returns_empty_when_formula_less_label_selected(
 ) -> None:
     _freeze(monkeypatch)
     _user, headers, _tutor_row = _band_client(client, db, make_staff, date(2026, 6, 1))
-    response = client.get(
-        "/v1/crm/clients/",
-        headers=headers,
-        params={"lifecycle": "active clients", "limit": 100},
-    )
-    assert response.status_code == 200
-    assert response.json()["count"] == 0
-    assert response.json()["results"] == []
+    for label in ("active clients", "needs attention", "abandoned"):
+        response = client.get(
+            "/v1/crm/clients/",
+            headers=headers,
+            params={"lifecycle": label, "limit": 100},
+        )
+        assert response.status_code == 200
+        assert response.json()["count"] == 0
+        assert response.json()["results"] == []
 
 
 def test_list_clients_returns_intersection_when_origin_and_lifecycle_set(
@@ -477,19 +513,28 @@ def test_list_clients_returns_intersection_when_origin_and_lifecycle_set(
     ).json()
     chosen = _tutor(client, headers)
     other = _tutor(client, headers)
-    client.put(
-        f"/v1/crm/clients/{chosen['id']}/origin",
-        headers=headers,
-        json={"origin_id": origin["id"]},
-    )
-    visit_type_id, status_id = _status(client, db, headers)
-    for tutor in (chosen, other):
-        pet = _pet(client, headers, tutor["id"])
-        _visit(
-            db, user, tutor["id"], pet["id"], visit_type_id, status_id, date(2026, 6, 1)
+    outside = _tutor(client, headers)
+    for tutor in (chosen, outside):
+        assigned = client.put(
+            f"/v1/crm/clients/{tutor['id']}/origin",
+            headers=headers,
+            json={"origin_id": origin["id"]},
         )
+        assert assigned.status_code == 200
+    visit_type_id, status_id = _status(client, db, headers)
+    for tutor, on in (
+        (chosen, date(2026, 6, 1)),
+        (other, date(2026, 6, 1)),
+        (outside, shift_calendar(TODAY, years=-5)),
+    ):
+        pet = _pet(client, headers, tutor["id"])
+        _visit(db, user, tutor["id"], pet["id"], visit_type_id, status_id, on)
     ids = _client_ids(
         client, headers, "returned less than 1 month", origin_id=origin["id"]
     )
     assert chosen["id"] in ids
     assert other["id"] not in ids
+    assert outside["id"] not in ids
+    aged = _client_ids(client, headers, "more than 5 years", origin_id=origin["id"])
+    assert outside["id"] in aged
+    assert chosen["id"] not in aged
