@@ -371,11 +371,12 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] A link to `/crm` is visible after login
-- [ ] The agenda link from the agenda feature remains
-- [ ] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
+- [x] A link to `/crm` is visible after login
+- [x] The agenda link from the agenda feature remains
+- [x] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(crm): link CRM from the staff shell`
 
