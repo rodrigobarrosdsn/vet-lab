@@ -320,13 +320,14 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] One commit on success. A 422 path does not insert
-- [ ] Recurrence stores one row. Overlap is allowed
-- [ ] Tests cover the create outcomes, the API-only duration rejection, and the empty package list
-- [ ] Gate passes: `docker compose exec -T api pytest tests/test_agenda.py tests/test_appointments.py -v`
-- [ ] Test count: 15 new tests pass, and the lab appointment test still passes
+- [x] One commit on success. A 422 path does not insert
+- [x] Recurrence stores one row. Overlap is allowed
+- [x] Tests cover the create outcomes, the API-only duration rejection, and the empty package list
+- [x] Gate passes: `docker compose exec -T api pytest tests/test_agenda.py tests/test_appointments.py -v`
+- [x] Test count: 15 new tests pass, and the lab appointment test still passes
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 **Commit**: `feat(agenda): validate and store a clinic appointment`
 
