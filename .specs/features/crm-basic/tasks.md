@@ -327,12 +327,13 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] Options are the strings from `GET /v1/crm/lifecycle-labels`, untranslated
-- [ ] The page has no control that posts lead, active, or inactive
-- [ ] Empty copy is `Nenhum cliente neste filtro.`
-- [ ] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
+- [x] Options are the strings from `GET /v1/crm/lifecycle-labels`, untranslated
+- [x] The page has no control that posts lead, active, or inactive
+- [x] Empty copy is `Nenhum cliente neste filtro.`
+- [x] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(crm): add the lifecycle filter screen`
 
