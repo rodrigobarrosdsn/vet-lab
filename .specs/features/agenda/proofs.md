@@ -1,7 +1,7 @@
 # agenda proofs
 
-**HEAD**: 868d638
-**Tree**: dirty - .cursor/mcp.json, uv.lock
+**HEAD**: ac3a54d
+**Tree**: clean
 **Shell**: /bin/sh
 **Result**: 43 pass, 0 fail
 
@@ -70,5 +70,5 @@ tests/test_appointments.py::test_create_appointment_when_range_inverted PASSED [
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 38 passed, 1 warning in 7.96s =========================
+======================== 38 passed, 1 warning in 8.83s =========================
 ```

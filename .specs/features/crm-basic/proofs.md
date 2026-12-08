@@ -1,7 +1,7 @@
 # crm-basic proofs
 
-**HEAD**: 868d638
-**Tree**: dirty - .cursor/mcp.json, uv.lock
+**HEAD**: ac3a54d
+**Tree**: clean
 **Shell**: /bin/sh
 **Result**: 32 pass, 0 fail
 
@@ -59,5 +59,5 @@ tests/test_crm.py::test_list_clients_returns_intersection_when_origin_and_lifecy
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 33 passed, 1 warning in 6.77s =========================
+======================== 33 passed, 1 warning in 6.16s =========================
 ```
