@@ -455,13 +455,14 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Controls call `GET /v1/appointments` with `span`, `on`, `set`, and `view`
-- [ ] Empty copy is `Nenhum agendamento neste período.`
-- [ ] Loading copy is `Carregando...`
-- [ ] Error copy is `Não foi possível carregar a agenda.` and `Tentar de novo` refetches
-- [ ] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
+- [x] Controls call `GET /v1/appointments` with `span`, `on`, `set`, and `view`
+- [x] Empty copy is `Nenhum agendamento neste período.`
+- [x] Loading copy is `Carregando...`
+- [x] Error copy is `Não foi possível carregar a agenda.` and `Tentar de novo` refetches
+- [x] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(agenda): add the agenda board with empty, loading, and error states`
 
