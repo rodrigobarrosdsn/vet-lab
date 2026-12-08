@@ -1,0 +1,83 @@
+---
+interface Props {
+  measurementId: string;
+}
+
+const { measurementId } = Astro.props;
+---
+
+<div
+  class="consent"
+  data-consent-banner
+  data-measurement-id={measurementId}
+  role="region"
+  aria-label="Aviso de cookies"
+  hidden
+>
+  <p class="consent__text">
+    Usamos cookies do Google Analytics para saber como as pessoas chegam ao site e quais
+    contatos elas usam. Só ativamos se você aceitar.
+  </p>
+  <div class="consent__actions">
+    <button type="button" class="btn btn-ghost consent__btn" data-consent-decline>
+      Recusar
+    </button>
+    <button type="button" class="btn consent__btn" data-consent-accept>Aceitar</button>
+  </div>
+</div>
+
+<script>
+  import { initAnalytics } from "../scripts/analytics-client";
+
+  initAnalytics();
+</script>
+
+<style>
+  .consent {
+    position: fixed;
+    left: 0.75rem;
+    right: 0.75rem;
+    bottom: 0.75rem;
+    z-index: 50;
+    display: grid;
+    gap: 0.85rem;
+    padding: 1rem 1.1rem;
+    border-radius: var(--radius);
+    border: 1px solid color-mix(in srgb, var(--color-slate) 14%, transparent);
+    background: #fff;
+    box-shadow: 0 14px 40px rgba(12, 25, 22, 0.2);
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  .consent[hidden] {
+    display: none;
+  }
+
+  .consent__text {
+    margin: 0;
+    color: var(--color-slate);
+  }
+
+  .consent__actions {
+    display: flex;
+    gap: 0.6rem;
+    justify-content: flex-end;
+  }
+
+  .consent__btn {
+    padding: 0.6rem 1.1rem;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+  }
+
+  @media (min-width: 760px) {
+    .consent {
+      right: auto;
+      bottom: 1rem;
+      left: 1rem;
+      max-width: 26rem;
+    }
+  }
+</style>

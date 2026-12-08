@@ -1,6 +1,8 @@
 ---
 import "../styles/global.css";
+import ConsentBanner from "../components/ConsentBanner.astro";
 import { siteConfig } from "../content/site";
+import { normalizeMeasurementId } from "../lib/analytics";
 
 interface Props {
   title?: string;
@@ -22,6 +24,7 @@ const {
   jsonLd,
 } = Astro.props;
 
+const gaMeasurementId = normalizeMeasurementId(import.meta.env.PUBLIC_GA_MEASUREMENT_ID);
 const canonical = new URL(canonicalPath, siteConfig.siteUrl).toString();
 const imageUrl = new URL(ogImage, siteConfig.siteUrl).toString();
 const isLanding = canonicalPath === "/";
@@ -129,5 +132,6 @@ const schemas = jsonLd
   </head>
   <body>
     <slot />
+    {gaMeasurementId && <ConsentBanner measurementId={gaMeasurementId} />}
   </body>
 </html>
