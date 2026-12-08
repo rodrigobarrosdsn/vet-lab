@@ -162,6 +162,9 @@ Proof: run api | test_list_appointments_returns_422_when_limit_above_100 PASSED
 **C40** - A client with no active package still saves, and `active_packages` is empty (edge)
 Proof: run api | test_create_appointment_returns_201_when_active_packages_empty PASSED
 
+**C41** - A saved professional missing from the first staff page stays selected
+Proof: `node --experimental-strip-types --test "web/app/(app)/agenda/professional-options.test.ts"`
+
 ---
 
 ## Execution Plan
