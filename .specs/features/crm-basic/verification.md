@@ -42,37 +42,9 @@
 
 | Finding | Evidence | Fix | Closed |
 | --- | --- | --- | --- |
-| 1 to 3 months test does not sit on either edge | `tests/test_crm.py` `test_list_clients_returns_visit_when_lifecycle_is_one_to_three_months` uses a visit two months before the frozen today | place one visit on each edge of that band | check_commit: OK
-
-After the last commit of `access-profiles` the feature is not done: run check_proofs.py access-profiles, then dispatch the Verifier, and the screens sub-agent when a criterion cites a capture. `access-profiles` is done when validate_verification.py access-profiles exits 0.
-
-After the last commit of `institutional-site` the feature is not done: run check_proofs.py institutional-site, then dispatch the Verifier, and the screens sub-agent when a criterion cites a capture. `institutional-site` is done when validate_verification.py institutional-site exits 0.
-[docs/spec-shipped ab8e374] test(crm): lock lifecycle edges the loose filters skipped
- 1 file changed, 70 insertions(+), 25 deletions(-)
-ab8e3745c1fb8d2a34d796e737d2db091436cafd C3 |
-| No completed visit is checked in one band | `tests/test_crm.py` `test_list_clients_omits_client_when_no_completed_visit` queries only returned less than 1 month | query every ranged band | check_commit: OK
-
-After the last commit of `access-profiles` the feature is not done: run check_proofs.py access-profiles, then dispatch the Verifier, and the screens sub-agent when a criterion cites a capture. `access-profiles` is done when validate_verification.py access-profiles exits 0.
-
-After the last commit of `institutional-site` the feature is not done: run check_proofs.py institutional-site, then dispatch the Verifier, and the screens sub-agent when a criterion cites a capture. `institutional-site` is done when validate_verification.py institutional-site exits 0.
-[docs/spec-shipped ab8e374] test(crm): lock lifecycle edges the loose filters skipped
- 1 file changed, 70 insertions(+), 25 deletions(-)
-ab8e3745c1fb8d2a34d796e737d2db091436cafd C12 |
-| Formula-less labels are checked for one of three | `tests/test_crm.py` `test_list_clients_returns_empty_when_formula_less_label_selected` queries only active clients | query needs attention and abandoned as well | check_commit: OK
-
-After the last commit of `access-profiles` the feature is not done: run check_proofs.py access-profiles, then dispatch the Verifier, and the screens sub-agent when a criterion cites a capture. `access-profiles` is done when validate_verification.py access-profiles exits 0.
-
-After the last commit of `institutional-site` the feature is not done: run check_proofs.py institutional-site, then dispatch the Verifier, and the screens sub-agent when a criterion cites a capture. `institutional-site` is done when validate_verification.py institutional-site exits 0.
-[docs/spec-shipped ab8e374] test(crm): lock lifecycle edges the loose filters skipped
- 1 file changed, 70 insertions(+), 25 deletions(-)
-ab8e3745c1fb8d2a34d796e737d2db091436cafd C18 |
-| Origin plus lifecycle does not vary the lifecycle | `tests/test_crm.py` `test_list_clients_returns_intersection_when_origin_and_lifecycle_set` gives both clients a visit on 2026-06-01 | add a client who has the origin and a visit outside the band | check_commit: OK
-
-After the last commit of `access-profiles` the feature is not done: run check_proofs.py access-profiles, then dispatch the Verifier, and the screens sub-agent when a criterion cites a capture. `access-profiles` is done when validate_verification.py access-profiles exits 0.
-
-After the last commit of `institutional-site` the feature is not done: run check_proofs.py institutional-site, then dispatch the Verifier, and the screens sub-agent when a criterion cites a capture. `institutional-site` is done when validate_verification.py institutional-site exits 0.
-[docs/spec-shipped ab8e374] test(crm): lock lifecycle edges the loose filters skipped
- 1 file changed, 70 insertions(+), 25 deletions(-)
-ab8e3745c1fb8d2a34d796e737d2db091436cafd C29 |
+| 1 to 3 months test does not sit on either edge | `tests/test_crm.py` `test_list_clients_returns_visit_when_lifecycle_is_one_to_three_months` uses a visit two months before the frozen today | place one visit on each edge of that band | ab8e3745c1fb8d2a34d796e737d2db091436cafd C3 |
+| No completed visit is checked in one band | `tests/test_crm.py` `test_list_clients_omits_client_when_no_completed_visit` queries only returned less than 1 month | query every ranged band | ab8e3745c1fb8d2a34d796e737d2db091436cafd C12 |
+| Formula-less labels are checked for one of three | `tests/test_crm.py` `test_list_clients_returns_empty_when_formula_less_label_selected` queries only active clients | query needs attention and abandoned as well | ab8e3745c1fb8d2a34d796e737d2db091436cafd C18 |
+| Origin plus lifecycle does not vary the lifecycle | `tests/test_crm.py` `test_list_clients_returns_intersection_when_origin_and_lifecycle_set` gives both clients a visit on 2026-06-01 | add a client who has the origin and a visit outside the band | ab8e3745c1fb8d2a34d796e737d2db091436cafd C29 |
 
 A visit exactly three calendar months before 2026-06-15 is asserted outside no return 1 to 3 months and inside 3 to 6 months. active clients, needs attention, and abandoned each return an empty page.
