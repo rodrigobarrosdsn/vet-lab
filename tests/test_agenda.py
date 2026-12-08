@@ -2,7 +2,13 @@ import uuid
 
 from sqlalchemy import func, select
 
-from main.models import AgendaAppointment, Pet, VisitType, VisitTypeStatus
+from main.models import (
+    AgendaAppointment,
+    AgendaSetting,
+    Pet,
+    VisitType,
+    VisitTypeStatus,
+)
 from tests.conftest import bearer, login
 
 OBSERVED_NAMES = {
@@ -695,3 +701,87 @@ def test_update_appointment_keeps_second_write_when_two_saves(
     db.expire_all()
     stored = db.get(AgendaAppointment, appointment_id)
     assert stored.start_time.isoformat() == "16:45:00"
+
+
+def test_create_agenda_settings_returns_201_when_description_present(
+    client, db, make_staff
+) -> None:
+    user, headers = _headers(client, make_staff)
+    response = client.post(
+        "/v1/agenda-settings/",
+        headers=headers,
+        json={
+            "description": "  Morning block  ",
+            "recurring_block": "weekly",
+            "interval": "30",
+            "days": [
+                {
+                    "day_label": "Terça",
+                    "start_time": "08:00:00",
+                    "end_time": "12:00:00",
+                }
+            ],
+            "user_ids": [user.id],
+        },
+    )
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["description"] == "Morning block"
+    assert body["recurring_block"] == "weekly"
+    assert body["interval"] == "30"
+    assert body["days"] == [
+        {"day_label": "Terça", "start_time": "08:00:00", "end_time": "12:00:00"}
+    ]
+    assert body["user_ids"] == [user.id]
+    db.expire_all()
+    stored = db.get(AgendaSetting, body["id"])
+    assert stored is not None
+    assert stored.tenant_id == user.tenant_id
+
+
+def test_create_agenda_settings_returns_422_when_description_blank(
+    client, db, make_staff
+) -> None:
+    user, headers = _headers(client, make_staff)
+    before = db.scalar(
+        select(func.count())
+        .select_from(AgendaSetting)
+        .where(AgendaSetting.tenant_id == user.tenant_id)
+    )
+
+    response = client.post(
+        "/v1/agenda-settings/",
+        headers=headers,
+        json={"description": "  "},
+    )
+
+    assert response.status_code == 422
+    db.expire_all()
+    after = db.scalar(
+        select(func.count())
+        .select_from(AgendaSetting)
+        .where(AgendaSetting.tenant_id == user.tenant_id)
+    )
+    assert after == before
+
+
+def test_create_agenda_settings_returns_422_when_day_end_before_start(
+    client, make_staff
+) -> None:
+    _user, headers = _headers(client, make_staff)
+    response = client.post(
+        "/v1/agenda-settings/",
+        headers=headers,
+        json={
+            "description": "Block",
+            "days": [
+                {
+                    "day_label": "Segunda",
+                    "start_time": "12:00:00",
+                    "end_time": "08:00:00",
+                }
+            ],
+        },
+    )
+    assert response.status_code == 422

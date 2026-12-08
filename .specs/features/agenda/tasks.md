@@ -388,13 +388,14 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] `interval` and `recurring_block` are stored as text
-- [ ] `day_label` is not coerced to a weekday enum
-- [ ] Tests cover save, blank description, and end before start
-- [ ] Gate passes: `docker compose exec -T api pytest tests/test_agenda.py tests/test_appointments.py -v`
-- [ ] Test count: 3 new tests pass
+- [x] `interval` and `recurring_block` are stored as text
+- [x] `day_label` is not coerced to a weekday enum
+- [x] Tests cover save, blank description, and end before start
+- [x] Gate passes: `docker compose exec -T api pytest tests/test_agenda.py tests/test_appointments.py -v`
+- [x] Test count: 3 new tests pass
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 **Commit**: `feat(agenda): store agenda settings blocks`
 

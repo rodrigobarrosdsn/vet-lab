@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from .agenda_appointments import router as router_agenda_appointments
+from .agenda_settings import router as router_agenda_settings
 from .appointments import router as router_appointments
 from .auth import router as router_auth
 from .auth_activate import router as router_auth_activate
@@ -22,6 +23,9 @@ router.include_router(
 )
 router.include_router(
     router_agenda_appointments, prefix="/v1/appointments", tags=["agenda"]
+)
+router.include_router(
+    router_agenda_settings, prefix="/v1/agenda-settings", tags=["agenda-settings"]
 )
 router.include_router(router_auth, prefix="/v1", tags=["auth"])
 router.include_router(router_auth_password, prefix="/v1/auth", tags=["auth"])
