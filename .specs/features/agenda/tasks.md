@@ -276,12 +276,13 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Create requires the spec fields and exactly one of `client_name` or `chart_number`
-- [ ] `schedule_set` accepts only `upcoming` and `done`, default `upcoming`
-- [ ] Shift-scale response fields are only `year`, `month`, `confirmed`, and `confirmed_at`
-- [ ] Settings and scale models are in this same module. `interval` and `recurring_block` stay text
+- [x] Create requires the spec fields and exactly one of `client_name` or `chart_number`
+- [x] `schedule_set` accepts only `upcoming` and `done`, default `upcoming`
+- [x] Shift-scale response fields are only `year`, `month`, `confirmed`, and `confirmed_at`
+- [x] Settings and scale models are in this same module. `interval` and `recurring_block` stay text
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(agenda): add appointment, settings, and scale schemas`
 
