@@ -434,11 +434,12 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Functions call `/v1/appointments`, `/v1/visit-types`, `/v1/agenda-settings`, and `/v1/shift-scale`
-- [ ] No fallback status list is hard-coded
-- [ ] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
+- [x] Functions call `/v1/appointments`, `/v1/visit-types`, `/v1/agenda-settings`, and `/v1/shift-scale`
+- [x] No fallback status list is hard-coded
+- [x] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(agenda): add the web client for scheduling endpoints`
 
