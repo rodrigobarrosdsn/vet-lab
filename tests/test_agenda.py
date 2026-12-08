@@ -600,3 +600,98 @@ def test_list_appointments_returns_422_when_limit_above_100(client, make_staff) 
     _user, headers = _headers(client, make_staff)
     response = _list(client, headers, limit=101)
     assert response.status_code == 422
+
+
+def test_update_appointment_returns_422_when_required_field_missing(
+    client, db, make_staff
+) -> None:
+    _user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    created = client.post("/v1/appointments/", headers=headers, json=payload)
+    assert created.status_code == 201
+    appointment_id = created.json()["id"]
+    payload.pop("professional_id")
+
+    response = client.put(
+        f"/v1/appointments/{appointment_id}", headers=headers, json=payload
+    )
+
+    assert response.status_code == 422
+    db.expire_all()
+    stored = db.get(AgendaAppointment, appointment_id)
+    assert stored.start_time.isoformat() == "09:00:00"
+
+
+def test_delete_appointment_hides_row_from_views_when_manage_scope(
+    client, db, make_staff
+) -> None:
+    _user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    created = client.post("/v1/appointments/", headers=headers, json=payload)
+    appointment_id = created.json()["id"]
+
+    deleted = client.delete(f"/v1/appointments/{appointment_id}", headers=headers)
+
+    assert deleted.status_code == 204
+    for span, on in (
+        ("day", "2026-12-08"),
+        ("week", "2026-12-08"),
+        ("month", "2026-12-08"),
+    ):
+        ids = {
+            row["id"]
+            for row in _list(client, headers, span=span, on=on).json()["results"]
+        }
+        assert appointment_id not in ids
+    hidden = client.get(f"/v1/appointments/{appointment_id}", headers=headers)
+    assert hidden.status_code == 404
+    db.expire_all()
+    stored = db.get(AgendaAppointment, appointment_id)
+    assert stored is not None
+    assert stored.deleted_at is not None
+
+
+def test_get_appointment_returns_404_when_other_tenant_or_missing(
+    client, db, make_staff, make_tenant
+) -> None:
+    _user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    created = client.post("/v1/appointments/", headers=headers, json=payload)
+    appointment_id = created.json()["id"]
+    _outsider, other_headers = _headers(
+        client, make_staff, "Admin", tenant=make_tenant()
+    )
+
+    foreign = client.get(f"/v1/appointments/{appointment_id}", headers=other_headers)
+    missing = client.get("/v1/appointments/999999999", headers=headers)
+
+    assert foreign.status_code == 404
+    assert missing.status_code == 404
+
+
+def test_update_appointment_keeps_second_write_when_two_saves(
+    client, db, make_staff
+) -> None:
+    _user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    created = client.post("/v1/appointments/", headers=headers, json=payload)
+    appointment_id = created.json()["id"]
+    payload["start_time"] = "15:30:00"
+    first = client.put(
+        f"/v1/appointments/{appointment_id}", headers=headers, json=payload
+    )
+    payload["start_time"] = "16:45:00"
+    second = client.put(
+        f"/v1/appointments/{appointment_id}", headers=headers, json=payload
+    )
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert second.json()["start_time"].startswith("16:45:00")
+    db.expire_all()
+    stored = db.get(AgendaAppointment, appointment_id)
+    assert stored.start_time.isoformat() == "16:45:00"

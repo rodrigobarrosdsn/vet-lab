@@ -365,13 +365,14 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Missing id or other tenant returns 404
-- [ ] The deleted row remains readable through the `db` fixture and is absent from list views
-- [ ] Tests cover update validation, delete, 404, and last write wins
-- [ ] Gate passes: `docker compose exec -T api pytest tests/test_agenda.py tests/test_appointments.py -v`
-- [ ] Test count: 4 new tests pass
+- [x] Missing id or other tenant returns 404
+- [x] The deleted row remains readable through the `db` fixture and is absent from list views
+- [x] Tests cover update validation, delete, 404, and last write wins
+- [x] Gate passes: `docker compose exec -T api pytest tests/test_agenda.py tests/test_appointments.py -v`
+- [x] Test count: 4 new tests pass
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 **Commit**: `feat(agenda): update and soft-delete appointments`
 

@@ -1,4 +1,4 @@
-from datetime import date, timedelta
+from datetime import UTC, date, datetime, timedelta
 from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
@@ -197,3 +197,57 @@ async def list_appointments(
         previous=previous_url,
         results=[await appointment_schema(session, row) for row in rows],
     )
+
+
+async def visible_appointment(
+    session: AsyncSession, tenant_id: int, appointment_id: int
+) -> AgendaAppointment:
+    row = await session.get(AgendaAppointment, appointment_id)
+    if row is None or row.tenant_id != tenant_id or row.deleted_at is not None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, detail="Appointment not found")
+    return row
+
+
+@router.get("/{appointment_id}", response_model=AppointmentSchema)
+async def get_appointment(
+    appointment_id: int,
+    caller: CurrentStaff = require_scopes(Scopes.APPOINTMENT_READ),
+    session: AsyncSession = Depends(get_session),
+) -> AppointmentSchema:
+    row = await visible_appointment(session, caller.tenant_id, appointment_id)
+    return await appointment_schema(session, row)
+
+
+@router.put("/{appointment_id}", response_model=AppointmentSchema)
+async def update_appointment(
+    appointment_id: int,
+    body: AppointmentWrite,
+    caller: CurrentStaff = require_scopes(Scopes.APPOINTMENT_MANAGE),
+    session: AsyncSession = Depends(get_session),
+) -> AppointmentSchema:
+    row = await visible_appointment(session, caller.tenant_id, appointment_id)
+    tutor, animal, _status_row = await checked_booking(session, caller.tenant_id, body)
+    row.visit_type_id = body.visit_type_id
+    row.visit_type_status_id = body.visit_type_status_id
+    row.professional_id = body.professional_id
+    row.tutor_id = tutor.id
+    row.pet_id = animal.id
+    row.appointment_date = body.appointment_date
+    row.start_time = body.start_time
+    row.duration_minutes = body.duration_minutes
+    row.recurring = body.recurring
+    row.schedule_set = body.schedule_set
+    await session.commit()
+    await session.refresh(row)
+    return await appointment_schema(session, row)
+
+
+@router.delete("/{appointment_id}", status_code=status.HTTP_204_NO_CONTENT)
+async def delete_appointment(
+    appointment_id: int,
+    caller: CurrentStaff = require_scopes(Scopes.APPOINTMENT_MANAGE),
+    session: AsyncSession = Depends(get_session),
+) -> None:
+    row = await visible_appointment(session, caller.tenant_id, appointment_id)
+    row.deleted_at = datetime.now(UTC)
+    await session.commit()
