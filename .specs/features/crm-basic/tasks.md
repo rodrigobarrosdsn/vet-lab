@@ -306,11 +306,12 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] Calls go to `/v1/crm/lifecycle-labels`, `/v1/crm/clients`, and `/v1/crm/origins`
-- [ ] The module does not translate the lifecycle strings
-- [ ] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
+- [x] Calls go to `/v1/crm/lifecycle-labels`, `/v1/crm/clients`, and `/v1/crm/origins`
+- [x] The module does not translate the lifecycle strings
+- [x] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(crm): add the web client for lifecycle and origins`
 
