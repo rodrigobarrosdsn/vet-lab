@@ -587,10 +587,11 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] A link to `/agenda` is visible after login
-- [ ] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
+- [x] A link to `/agenda` is visible after login
+- [x] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(agenda): link the agenda from the staff shell`
 
