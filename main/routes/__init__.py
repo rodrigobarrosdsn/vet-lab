@@ -6,6 +6,7 @@ from .appointments import router as router_appointments
 from .auth import router as router_auth
 from .auth_activate import router as router_auth_activate
 from .auth_password import router as router_auth_password
+from .crm_origins import router as router_crm_origins
 from .groups import router as router_groups
 from .health import router as router_health
 from .mfa import router as router_mfa
@@ -31,6 +32,7 @@ router.include_router(
 router.include_router(
     router_shift_scale, prefix="/v1/shift-scale", tags=["shift-scale"]
 )
+router.include_router(router_crm_origins, prefix="/v1/crm", tags=["crm"])
 router.include_router(router_auth, prefix="/v1", tags=["auth"])
 router.include_router(router_auth_password, prefix="/v1/auth", tags=["auth"])
 router.include_router(router_auth_activate, prefix="/v1/auth", tags=["auth"])
