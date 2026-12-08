@@ -233,11 +233,13 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Models cover visit types, statuses, areas, appointments, settings, days, users, and shift confirmations
-- [ ] Models are exported from `main/models/__init__.py`
-- [ ] Lab `Appointment` still maps to `appointments`
+- [x] Models cover visit types, statuses, areas, appointments, settings, days, users, and shift confirmations
+- [x] Models are exported from `main/models/__init__.py`
+- [x] Lab `Appointment` still maps to `appointments`
+- [x] `Pet.chart_number` is mapped so agenda can resolve a client by chart number
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(agenda): map scheduling tables with the async ORM`
 
