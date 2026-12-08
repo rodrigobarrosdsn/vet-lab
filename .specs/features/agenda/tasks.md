@@ -544,11 +544,12 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Description is required in the form and the API error is shown on 422
-- [ ] The page does not add fields the settings spec does not name
-- [ ] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
+- [x] Description is required in the form and the API error is shown on 422
+- [x] The page does not add fields the settings spec does not name
+- [x] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(agenda): add the agenda settings screen`
 
