@@ -2,7 +2,7 @@ import uuid
 
 from sqlalchemy import func, select
 
-from main.models import VisitType
+from main.models import AgendaAppointment, Pet, VisitType, VisitTypeStatus
 from tests.conftest import bearer, login
 
 OBSERVED_NAMES = {
@@ -146,3 +146,353 @@ def test_create_visit_type_stores_flow_when_value_is_free_text(
     assert response.status_code == 201
     assert response.json()["agenda_flow"] == "not-a-fixed-list"
     assert response.json()["attendance_model"] == "also-free"
+
+
+def _appointment_count(db, tenant_id):
+    return db.scalar(
+        select(func.count())
+        .select_from(AgendaAppointment)
+        .where(AgendaAppointment.tenant_id == tenant_id)
+    )
+
+
+def _create_tutor(client, headers, name=None):
+    response = client.post(
+        "/v1/tutors/",
+        headers=headers,
+        json={
+            "name": name or f"Tutor {uuid.uuid4().hex[:8]}",
+            "phone": f"119{uuid.uuid4().hex[:8]}",
+        },
+    )
+    assert response.status_code == 201
+    return response.json()
+
+
+def _create_pet(client, headers, tutor_id, breed="SRD"):
+    response = client.post(
+        "/v1/pets/",
+        headers=headers,
+        json={
+            "tutor_id": tutor_id,
+            "name": f"Pet {uuid.uuid4().hex[:6]}",
+            "species": "dog",
+            "breed": breed,
+        },
+    )
+    assert response.status_code == 201
+    return response.json()
+
+
+def _booking(client, db, make_staff, **overrides):
+    user, headers = _headers(client, make_staff)
+    statuses = overrides.pop("statuses", ["booked"])
+    visit = client.post(
+        "/v1/visit-types/",
+        headers=headers,
+        json={"name": f"type {uuid.uuid4().hex[:6]}", "statuses": statuses},
+    )
+    assert visit.status_code == 201
+    visit_body = visit.json()
+    db.expire_all()
+    status_rows = db.scalars(
+        select(VisitTypeStatus).where(VisitTypeStatus.visit_type_id == visit_body["id"])
+    ).all()
+    tutor = _create_tutor(client, headers, name=overrides.pop("tutor_name", None))
+    pet = _create_pet(client, headers, tutor["id"], breed=overrides.pop("breed", "SRD"))
+    payload = {
+        "visit_type_id": visit_body["id"],
+        "duration_minutes": 30,
+        "appointment_date": "2026-12-08",
+        "professional_id": user.id,
+        "start_time": "09:00:00",
+        "visit_type_status_id": status_rows[0].id if status_rows else 0,
+        "client_name": tutor["name"],
+        "animal_id": pet["id"],
+    }
+    payload.update(overrides)
+    return user, headers, tutor, pet, visit_body, status_rows, payload
+
+
+def test_create_appointment_returns_201_when_required_fields_present(
+    client, db, make_staff
+) -> None:
+    user, headers, tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+
+    response = client.post("/v1/appointments/", headers=headers, json=payload)
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["client_id"] == tutor["id"]
+    assert body["schedule_set"] == "upcoming"
+    assert body["duration_minutes"] == 30
+    db.expire_all()
+    stored = db.get(AgendaAppointment, body["id"])
+    assert stored is not None
+    assert stored.tenant_id == user.tenant_id
+
+
+def test_create_appointment_returns_422_when_required_field_missing(
+    client, db, make_staff
+) -> None:
+    user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    before = _appointment_count(db, user.tenant_id)
+    payload.pop("professional_id")
+
+    response = client.post("/v1/appointments/", headers=headers, json=payload)
+
+    assert response.status_code == 422
+    db.expire_all()
+    assert _appointment_count(db, user.tenant_id) == before
+
+
+def test_create_appointment_returns_422_when_duration_out_of_bounds(
+    client, db, make_staff
+) -> None:
+    user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    before = _appointment_count(db, user.tenant_id)
+
+    for minutes in (4, 7, 721):
+        payload["duration_minutes"] = minutes
+        response = client.post("/v1/appointments/", headers=headers, json=payload)
+        assert response.status_code == 422
+
+    db.expire_all()
+    assert _appointment_count(db, user.tenant_id) == before
+
+
+def test_create_appointment_returns_422_when_status_not_on_visit_type(
+    client, db, make_staff
+) -> None:
+    user, headers, _tutor, _pet, visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    other = client.post(
+        "/v1/visit-types/",
+        headers=headers,
+        json={"name": f"other {uuid.uuid4().hex[:6]}", "statuses": ["other"]},
+    )
+    assert other.status_code == 201
+    db.expire_all()
+    other_status = db.scalar(
+        select(VisitTypeStatus).where(
+            VisitTypeStatus.visit_type_id == other.json()["id"]
+        )
+    )
+    before = _appointment_count(db, user.tenant_id)
+    payload["visit_type_status_id"] = other_status.id
+
+    response = client.post("/v1/appointments/", headers=headers, json=payload)
+
+    assert response.status_code == 422
+    assert visit["statuses"] == ["booked"]
+    db.expire_all()
+    assert _appointment_count(db, user.tenant_id) == before
+
+
+def test_create_appointment_returns_422_when_visit_type_has_no_status(
+    client, db, make_staff
+) -> None:
+    user, headers, _tutor, _pet, visit, statuses, payload = _booking(
+        client, db, make_staff, statuses=[]
+    )
+    assert statuses == []
+    before = _appointment_count(db, user.tenant_id)
+    payload["visit_type_status_id"] = 1
+
+    response = client.post("/v1/appointments/", headers=headers, json=payload)
+
+    assert response.status_code == 422
+    db.expire_all()
+    still_empty = db.scalars(
+        select(VisitTypeStatus).where(VisitTypeStatus.visit_type_id == visit["id"])
+    ).all()
+    assert still_empty == []
+    assert _appointment_count(db, user.tenant_id) == before
+
+
+def test_create_appointment_stores_one_row_when_recurrence_off(
+    client, db, make_staff
+) -> None:
+    _user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    payload["recurring"] = False
+
+    response = client.post("/v1/appointments/", headers=headers, json=payload)
+
+    assert response.status_code == 201
+    assert response.json()["recurring"] is False
+    db.expire_all()
+    stored = db.get(AgendaAppointment, response.json()["id"])
+    assert stored.recurring is False
+
+
+def test_create_appointment_stores_one_recurring_row_when_recurrence_on(
+    client, db, make_staff
+) -> None:
+    user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    before = _appointment_count(db, user.tenant_id)
+    payload["recurring"] = True
+
+    response = client.post("/v1/appointments/", headers=headers, json=payload)
+
+    assert response.status_code == 201
+    assert response.json()["recurring"] is True
+    db.expire_all()
+    assert _appointment_count(db, user.tenant_id) == before + 1
+    stored = db.get(AgendaAppointment, response.json()["id"])
+    assert stored.recurring is True
+
+
+def test_create_appointment_resolves_one_client_when_name_or_chart_number(
+    client, db, make_staff
+) -> None:
+    user, headers, tutor, pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    by_name = client.post("/v1/appointments/", headers=headers, json=payload)
+    assert by_name.status_code == 201
+    assert by_name.json()["client_id"] == tutor["id"]
+
+    db.expire_all()
+    stored_pet = db.get(Pet, pet["id"])
+    stored_pet.chart_number = f"CH-{uuid.uuid4().hex[:8]}"
+    db.commit()
+    payload.pop("client_name")
+    payload["chart_number"] = stored_pet.chart_number
+    payload["start_time"] = "10:00:00"
+
+    by_chart = client.post("/v1/appointments/", headers=headers, json=payload)
+
+    assert by_chart.status_code == 201
+    assert by_chart.json()["client_id"] == tutor["id"]
+    assert by_chart.json()["animal_id"] == pet["id"]
+    assert user.tenant_id == stored_pet.tenant_id
+
+
+def test_create_appointment_returns_422_when_client_match_is_not_one(
+    client, db, make_staff
+) -> None:
+    user, headers, tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    _create_tutor(client, headers, name=tutor["name"])
+    before = _appointment_count(db, user.tenant_id)
+
+    duplicate_name = client.post("/v1/appointments/", headers=headers, json=payload)
+    assert duplicate_name.status_code == 422
+
+    payload.pop("client_name")
+    payload["chart_number"] = f"missing-{uuid.uuid4().hex[:8]}"
+    missing = client.post("/v1/appointments/", headers=headers, json=payload)
+    assert missing.status_code == 422
+
+    db.expire_all()
+    assert _appointment_count(db, user.tenant_id) == before
+
+
+def test_create_appointment_returns_phone_breed_and_packages_when_client_resolved(
+    client, db, make_staff
+) -> None:
+    _user, headers, tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff, breed="Labrador"
+    )
+
+    response = client.post("/v1/appointments/", headers=headers, json=payload)
+
+    assert response.status_code == 201
+    body = response.json()
+    assert body["client_phone"] == tutor["phone"]
+    assert body["animal_breed"] == "Labrador"
+    assert body["active_packages"] == []
+
+
+def test_create_appointment_returns_422_when_animal_not_linked(
+    client, db, make_staff
+) -> None:
+    user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    other = _create_tutor(client, headers)
+    other_pet = _create_pet(client, headers, other["id"])
+    before = _appointment_count(db, user.tenant_id)
+    payload["animal_id"] = other_pet["id"]
+
+    response = client.post("/v1/appointments/", headers=headers, json=payload)
+
+    assert response.status_code == 422
+    db.expire_all()
+    assert _appointment_count(db, user.tenant_id) == before
+
+
+def test_create_appointment_returns_422_when_professional_not_in_tenant(
+    client, db, make_staff, make_tenant
+) -> None:
+    user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    outsider, _password = make_staff(tenant=make_tenant())
+    before = _appointment_count(db, user.tenant_id)
+    payload["professional_id"] = outsider.id
+
+    response = client.post("/v1/appointments/", headers=headers, json=payload)
+
+    assert response.status_code == 422
+    db.expire_all()
+    assert _appointment_count(db, user.tenant_id) == before
+
+
+def test_create_appointment_returns_403_when_missing_manage_scope(
+    client, db, make_staff, make_tenant
+) -> None:
+    tenant = make_tenant()
+    user, headers = _headers(client, make_staff, tenant=tenant)
+    before = _appointment_count(db, user.tenant_id)
+
+    response = client.post(
+        "/v1/appointments/",
+        headers=headers,
+        json={"visit_type_id": 1},
+    )
+
+    assert response.status_code == 403
+    db.expire_all()
+    assert _appointment_count(db, user.tenant_id) == before
+
+
+def test_create_appointment_rejects_duration_in_api_when_browser_is_absent(
+    client, db, make_staff
+) -> None:
+    user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    before = _appointment_count(db, user.tenant_id)
+    payload["duration_minutes"] = 7
+
+    response = client.post("/v1/appointments/", headers=headers, json=payload)
+
+    assert response.status_code == 422
+    db.expire_all()
+    assert _appointment_count(db, user.tenant_id) == before
+
+
+def test_create_appointment_returns_201_when_active_packages_empty(
+    client, db, make_staff
+) -> None:
+    _user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+
+    response = client.post("/v1/appointments/", headers=headers, json=payload)
+
+    assert response.status_code == 201
+    assert response.json()["active_packages"] == []
