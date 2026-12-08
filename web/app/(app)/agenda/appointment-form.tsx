@@ -14,6 +14,7 @@ import { AgendaApi, Appointment, AppointmentWrite } from "@/app/service/endpoint
 import { PetsApi } from "@/app/service/endpoints/pets";
 import { StaffApi } from "@/app/service/endpoints/staff";
 import { TutorsApi } from "@/app/service/endpoints/tutors";
+import { displayedProfessionalValue, professionalOptions } from "./professional-options";
 
 const appointmentSchema = z
   .object({
@@ -109,6 +110,21 @@ export function AppointmentForm({
     queryFn: AgendaApi.listVisitTypes,
   });
   const staff = useQuery({ queryKey: ["staff"], queryFn: StaffApi.list, retry: false });
+  const savedProfessionalId = defaults.professional_id;
+  const savedMissing =
+    savedProfessionalId !== "" &&
+    staff.isSuccess &&
+    !staff.data.some((person) => String(person.id) === savedProfessionalId);
+  const savedProfessional = useQuery({
+    queryKey: ["staff", savedProfessionalId],
+    queryFn: () => StaffApi.get(Number(savedProfessionalId)),
+    enabled: savedMissing,
+    retry: false,
+  });
+  const professionals = professionalOptions(
+    staff.data ?? [],
+    savedProfessional.data ?? null,
+  );
   const tutors = useQuery({ queryKey: ["tutors", ""], queryFn: () => TutorsApi.list() });
   const selectedType = visitTypes.data?.find((item) => String(item.id) === visitTypeId);
   const statusOptions = (selectedType?.statuses ?? []).map((label, index) => ({
@@ -193,11 +209,13 @@ export function AppointmentForm({
             <FormItem>
               <FormLabel className={fieldLabelClass}>Profissional</FormLabel>
               <FormControl>
-                {staff.isSuccess ? (
+                {staff.isSuccess &&
+                (field.value === "" ||
+                  displayedProfessionalValue(field.value, professionals) !== "") ? (
                   <select className={selectClass} value={field.value} onChange={field.onChange}>
                     <option value="">Selecione</option>
-                    {staff.data.map((person) => (
-                      <option key={person.id} value={person.id}>
+                    {professionals.map((person) => (
+                      <option key={person.id} value={String(person.id)}>
                         {person.name}
                       </option>
                     ))}

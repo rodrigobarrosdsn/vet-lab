@@ -24,6 +24,10 @@ export const StaffApi = {
     });
     return data.results;
   },
+  get: async (id: number) => {
+    const { data } = await bff.get<Staff>(`/v1/staff/${id}`);
+    return data;
+  },
   create: async (body: StaffInput) => {
     const { data } = await bff.post<Staff>("/v1/staff", body);
     return data;
