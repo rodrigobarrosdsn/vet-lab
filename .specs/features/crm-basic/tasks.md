@@ -212,11 +212,12 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] Origin create and update require `name` only
-- [ ] Client origin assign accepts `origin_id` only
-- [ ] Client response has no `crm_status` field
+- [x] Origin create and update require `name` only
+- [x] Client origin assign accepts `origin_id` only
+- [x] Client response has no `crm_status` field
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(crm): add origin and client filter schemas`
 
