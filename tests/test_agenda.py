@@ -266,13 +266,29 @@ def test_create_appointment_returns_422_when_duration_out_of_bounds(
     )
     before = _appointment_count(db, user.tenant_id)
 
-    for minutes in (4, 7, 721):
+    for minutes in (4, 7, 716, 721):
         payload["duration_minutes"] = minutes
         response = client.post("/v1/appointments/", headers=headers, json=payload)
         assert response.status_code == 422
 
     db.expire_all()
     assert _appointment_count(db, user.tenant_id) == before
+
+    accepted: list[tuple[int, int]] = []
+    for minutes, start in ((5, "09:05:00"), (720, "11:00:00")):
+        payload["duration_minutes"] = minutes
+        payload["start_time"] = start
+        response = client.post("/v1/appointments/", headers=headers, json=payload)
+        assert response.status_code == 201
+        assert response.json()["duration_minutes"] == minutes
+        accepted.append((response.json()["id"], minutes))
+
+    db.expire_all()
+    assert _appointment_count(db, user.tenant_id) == before + 2
+    for appointment_id, minutes in accepted:
+        stored = db.get(AgendaAppointment, appointment_id)
+        assert stored is not None
+        assert stored.duration_minutes == minutes
 
 
 def test_create_appointment_returns_422_when_status_not_on_visit_type(
@@ -328,9 +344,10 @@ def test_create_appointment_returns_422_when_visit_type_has_no_status(
 def test_create_appointment_stores_one_row_when_recurrence_off(
     client, db, make_staff
 ) -> None:
-    _user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+    user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
         client, db, make_staff
     )
+    before = _appointment_count(db, user.tenant_id)
     payload["recurring"] = False
 
     response = client.post("/v1/appointments/", headers=headers, json=payload)
@@ -338,7 +355,9 @@ def test_create_appointment_stores_one_row_when_recurrence_off(
     assert response.status_code == 201
     assert response.json()["recurring"] is False
     db.expire_all()
+    assert _appointment_count(db, user.tenant_id) == before + 1
     stored = db.get(AgendaAppointment, response.json()["id"])
+    assert stored is not None
     assert stored.recurring is False
 
 
