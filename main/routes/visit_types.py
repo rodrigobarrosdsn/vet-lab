@@ -23,9 +23,9 @@ async def visit_type_schema(session: AsyncSession, row: VisitType) -> VisitTypeS
             .order_by(VisitTypeArea.area)
         )
     ).all()
-    statuses = (
+    status_rows = (
         await session.scalars(
-            select(VisitTypeStatus.label)
+            select(VisitTypeStatus)
             .where(VisitTypeStatus.visit_type_id == row.id)
             .order_by(VisitTypeStatus.id)
         )
@@ -36,7 +36,8 @@ async def visit_type_schema(session: AsyncSession, row: VisitType) -> VisitTypeS
         agenda_flow=row.agenda_flow,
         attendance_model=row.attendance_model,
         areas=list(areas),
-        statuses=list(statuses),
+        statuses=[row.label for row in status_rows],
+        status_ids=[row.id for row in status_rows],
     )
 
 

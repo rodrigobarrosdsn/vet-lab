@@ -39,6 +39,7 @@ class VisitTypeSchema(BaseModel):
     attendance_model: str | None
     areas: list[str]
     statuses: list[str]
+    status_ids: list[int]
 
 
 class VisitTypePageSchema(BaseModel):
