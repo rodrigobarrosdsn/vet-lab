@@ -255,11 +255,12 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Blank-stripped name is required
-- [ ] No enum of agenda-flow or attendance-model values
-- [ ] No built-in status list on the schema
+- [x] Blank-stripped name is required
+- [x] No enum of agenda-flow or attendance-model values
+- [x] No built-in status list on the schema
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(agenda): add visit-type request and response schemas`
 
