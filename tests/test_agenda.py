@@ -1,4 +1,5 @@
 import uuid
+from datetime import date, timedelta
 
 from sqlalchemy import func, select
 
@@ -505,12 +506,17 @@ def test_create_appointment_returns_201_when_active_packages_empty(
     assert response.json()["active_packages"] == []
 
 
+def _open_day() -> date:
+    return date(2100, 1, 1) + timedelta(days=uuid.uuid4().int % 20000)
+
+
 def _list(client, headers, **params):
     query = {
         "span": "day",
         "on": "2026-12-08",
         "set": "upcoming",
         "view": "summary",
+        "limit": 100,
     }
     query.update(params)
     return client.get("/v1/appointments/", headers=headers, params=query)
@@ -522,24 +528,33 @@ def test_list_appointments_returns_day_week_and_month_when_read_scope(
     _user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
         client, db, make_staff
     )
+    day = _open_day()
+    payload["appointment_date"] = day.isoformat()
     created = client.post("/v1/appointments/", headers=headers, json=payload)
     assert created.status_code == 201
     appointment_id = created.json()["id"]
+    other_month = date(day.year - 1, day.month, 1)
 
-    day = _list(client, headers, span="day", on="2026-12-08")
-    other_day = _list(client, headers, span="day", on="2026-12-09")
-    week = _list(client, headers, span="week", on="2026-12-08")
-    other_week = _list(client, headers, span="week", on="2026-12-01")
-    month = _list(client, headers, span="month", on="2026-12-15")
-    other_month = _list(client, headers, span="month", on="2026-11-15")
+    day_rows = _list(client, headers, span="day", on=day.isoformat())
+    other_day = _list(
+        client, headers, span="day", on=(day + timedelta(days=1)).isoformat()
+    )
+    week = _list(client, headers, span="week", on=day.isoformat())
+    other_week = _list(
+        client, headers, span="week", on=(day - timedelta(days=7)).isoformat()
+    )
+    month = _list(client, headers, span="month", on=day.isoformat())
+    other_month_rows = _list(client, headers, span="month", on=other_month.isoformat())
 
-    assert day.status_code == 200
-    assert appointment_id in {row["id"] for row in day.json()["results"]}
+    assert day_rows.status_code == 200
+    assert appointment_id in {row["id"] for row in day_rows.json()["results"]}
     assert appointment_id not in {row["id"] for row in other_day.json()["results"]}
     assert appointment_id in {row["id"] for row in week.json()["results"]}
     assert appointment_id not in {row["id"] for row in other_week.json()["results"]}
     assert appointment_id in {row["id"] for row in month.json()["results"]}
-    assert appointment_id not in {row["id"] for row in other_month.json()["results"]}
+    assert appointment_id not in {
+        row["id"] for row in other_month_rows.json()["results"]
+    }
 
 
 def test_list_appointments_filters_set_when_upcoming_or_done(
@@ -548,6 +563,8 @@ def test_list_appointments_filters_set_when_upcoming_or_done(
     _user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
         client, db, make_staff
     )
+    on = _open_day().isoformat()
+    payload["appointment_date"] = on
     upcoming = client.post("/v1/appointments/", headers=headers, json=payload)
     payload["schedule_set"] = "done"
     payload["start_time"] = "11:00:00"
@@ -556,10 +573,11 @@ def test_list_appointments_filters_set_when_upcoming_or_done(
     assert done.status_code == 201
 
     upcoming_ids = {
-        row["id"] for row in _list(client, headers, set="upcoming").json()["results"]
+        row["id"]
+        for row in _list(client, headers, set="upcoming", on=on).json()["results"]
     }
     done_ids = {
-        row["id"] for row in _list(client, headers, set="done").json()["results"]
+        row["id"] for row in _list(client, headers, set="done", on=on).json()["results"]
     }
     assert upcoming.json()["id"] in upcoming_ids
     assert upcoming.json()["id"] not in done_ids
@@ -573,11 +591,15 @@ def test_list_appointments_returns_same_ids_when_summary_or_full(
     _user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
         client, db, make_staff
     )
+    on = _open_day().isoformat()
+    payload["appointment_date"] = on
     created = client.post("/v1/appointments/", headers=headers, json=payload)
     assert created.status_code == 201
+    appointment_id = created.json()["id"]
 
-    summary = _list(client, headers, view="summary").json()["results"]
-    full = _list(client, headers, view="full").json()["results"]
+    summary = _list(client, headers, view="summary", on=on).json()["results"]
+    full = _list(client, headers, view="full", on=on).json()["results"]
+    assert appointment_id in {row["id"] for row in summary}
     assert [row["id"] for row in summary] == [row["id"] for row in full]
     assert summary == full
 
@@ -636,17 +658,21 @@ def test_delete_appointment_hides_row_from_views_when_manage_scope(
     _user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
         client, db, make_staff
     )
+    on = _open_day().isoformat()
+    payload["appointment_date"] = on
     created = client.post("/v1/appointments/", headers=headers, json=payload)
     appointment_id = created.json()["id"]
+    for span in ("day", "week", "month"):
+        visible = {
+            row["id"]
+            for row in _list(client, headers, span=span, on=on).json()["results"]
+        }
+        assert appointment_id in visible
 
     deleted = client.delete(f"/v1/appointments/{appointment_id}", headers=headers)
 
     assert deleted.status_code == 204
-    for span, on in (
-        ("day", "2026-12-08"),
-        ("week", "2026-12-08"),
-        ("month", "2026-12-08"),
-    ):
+    for span in ("day", "week", "month"):
         ids = {
             row["id"]
             for row in _list(client, headers, span=span, on=on).json()["results"]
@@ -790,12 +816,12 @@ def test_create_agenda_settings_returns_422_when_day_end_before_start(
 
 def test_get_shift_scale_returns_month_when_read_scope(client, make_staff) -> None:
     _user, headers = _headers(client, make_staff)
-    response = client.get("/v1/shift-scale/2026/12", headers=headers)
+    response = client.get("/v1/shift-scale/2115/7", headers=headers)
 
     assert response.status_code == 200
     body = response.json()
-    assert body["year"] == 2026
-    assert body["month"] == 12
+    assert body["year"] == 2115
+    assert body["month"] == 7
     assert body["confirmed"] is False
     assert body["confirmed_at"] is None
 

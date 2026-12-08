@@ -478,12 +478,13 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Status options are the labels returned for the selected visit type
-- [ ] The page does not embed a built-in status list
-- [ ] Phone, breed, and `active_packages` render from the API payload
-- [ ] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
+- [x] Status options are the labels returned for the selected visit type
+- [x] The page does not embed a built-in status list
+- [x] Phone, breed, and `active_packages` render from the API payload
+- [x] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(agenda): add the new-appointment form`
 
