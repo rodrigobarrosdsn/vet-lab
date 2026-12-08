@@ -1,4 +1,7 @@
-from fastapi import APIRouter, Depends, HTTPException, status
+from datetime import date, timedelta
+from typing import Literal
+
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, status
 from sqlalchemy import func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -13,7 +16,12 @@ from main.models import (
     VisitType,
     VisitTypeStatus,
 )
-from main.schemas.agenda import AppointmentSchema, AppointmentWrite
+from main.pagination import PageParams, page_params, paginate
+from main.schemas.agenda import (
+    AppointmentPageSchema,
+    AppointmentSchema,
+    AppointmentWrite,
+)
 
 router = APIRouter()
 
@@ -138,3 +146,54 @@ async def create_appointment(
     await session.commit()
     await session.refresh(row)
     return await appointment_schema(session, row)
+
+
+def span_bounds(span: str, on: date) -> tuple[date, date]:
+    if span == "day":
+        return on, on
+    if span == "week":
+        start = on - timedelta(days=on.weekday())
+        return start, start + timedelta(days=6)
+    start = on.replace(day=1)
+    if on.month == 12:
+        following = date(on.year + 1, 1, 1)
+    else:
+        following = date(on.year, on.month + 1, 1)
+    return start, following - timedelta(days=1)
+
+
+@router.get("/", response_model=AppointmentPageSchema)
+async def list_appointments(
+    request: Request,
+    span: Literal["day", "week", "month"] = Query(),
+    on: date = Query(),
+    schedule_set: Literal["upcoming", "done"] = Query(alias="set"),
+    view: Literal["summary", "full"] = Query(),
+    params: PageParams = Depends(page_params),
+    caller: CurrentStaff = require_scopes(Scopes.APPOINTMENT_READ),
+    session: AsyncSession = Depends(get_session),
+) -> AppointmentPageSchema:
+    del view
+    start, end = span_bounds(span, on)
+    stmt = (
+        select(AgendaAppointment)
+        .where(
+            AgendaAppointment.tenant_id == caller.tenant_id,
+            AgendaAppointment.deleted_at.is_(None),
+            AgendaAppointment.schedule_set == schedule_set,
+            AgendaAppointment.appointment_date >= start,
+            AgendaAppointment.appointment_date <= end,
+        )
+        .order_by(
+            AgendaAppointment.appointment_date,
+            AgendaAppointment.start_time,
+            AgendaAppointment.id,
+        )
+    )
+    count, next_url, previous_url, rows = await paginate(session, stmt, request, params)
+    return AppointmentPageSchema(
+        count=count,
+        next=next_url,
+        previous=previous_url,
+        results=[await appointment_schema(session, row) for row in rows],
+    )

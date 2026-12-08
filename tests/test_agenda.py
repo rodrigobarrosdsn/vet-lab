@@ -496,3 +496,107 @@ def test_create_appointment_returns_201_when_active_packages_empty(
 
     assert response.status_code == 201
     assert response.json()["active_packages"] == []
+
+
+def _list(client, headers, **params):
+    query = {
+        "span": "day",
+        "on": "2026-12-08",
+        "set": "upcoming",
+        "view": "summary",
+    }
+    query.update(params)
+    return client.get("/v1/appointments/", headers=headers, params=query)
+
+
+def test_list_appointments_returns_day_week_and_month_when_read_scope(
+    client, db, make_staff
+) -> None:
+    _user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    created = client.post("/v1/appointments/", headers=headers, json=payload)
+    assert created.status_code == 201
+    appointment_id = created.json()["id"]
+
+    day = _list(client, headers, span="day", on="2026-12-08")
+    other_day = _list(client, headers, span="day", on="2026-12-09")
+    week = _list(client, headers, span="week", on="2026-12-08")
+    other_week = _list(client, headers, span="week", on="2026-12-01")
+    month = _list(client, headers, span="month", on="2026-12-15")
+    other_month = _list(client, headers, span="month", on="2026-11-15")
+
+    assert day.status_code == 200
+    assert appointment_id in {row["id"] for row in day.json()["results"]}
+    assert appointment_id not in {row["id"] for row in other_day.json()["results"]}
+    assert appointment_id in {row["id"] for row in week.json()["results"]}
+    assert appointment_id not in {row["id"] for row in other_week.json()["results"]}
+    assert appointment_id in {row["id"] for row in month.json()["results"]}
+    assert appointment_id not in {row["id"] for row in other_month.json()["results"]}
+
+
+def test_list_appointments_filters_set_when_upcoming_or_done(
+    client, db, make_staff
+) -> None:
+    _user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    upcoming = client.post("/v1/appointments/", headers=headers, json=payload)
+    payload["schedule_set"] = "done"
+    payload["start_time"] = "11:00:00"
+    done = client.post("/v1/appointments/", headers=headers, json=payload)
+    assert upcoming.status_code == 201
+    assert done.status_code == 201
+
+    upcoming_ids = {
+        row["id"] for row in _list(client, headers, set="upcoming").json()["results"]
+    }
+    done_ids = {
+        row["id"] for row in _list(client, headers, set="done").json()["results"]
+    }
+    assert upcoming.json()["id"] in upcoming_ids
+    assert upcoming.json()["id"] not in done_ids
+    assert done.json()["id"] in done_ids
+    assert done.json()["id"] not in upcoming_ids
+
+
+def test_list_appointments_returns_same_ids_when_summary_or_full(
+    client, db, make_staff
+) -> None:
+    _user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
+        client, db, make_staff
+    )
+    created = client.post("/v1/appointments/", headers=headers, json=payload)
+    assert created.status_code == 201
+
+    summary = _list(client, headers, view="summary").json()["results"]
+    full = _list(client, headers, view="full").json()["results"]
+    assert [row["id"] for row in summary] == [row["id"] for row in full]
+    assert summary == full
+
+
+def test_list_appointments_returns_401_when_no_token(client) -> None:
+    response = client.get(
+        "/v1/appointments/",
+        params={
+            "span": "day",
+            "on": "2026-12-08",
+            "set": "upcoming",
+            "view": "summary",
+        },
+    )
+    assert response.status_code == 401
+
+
+def test_list_appointments_returns_403_when_missing_read_scope(
+    client, make_staff, make_tenant
+) -> None:
+    _user, headers = _headers(client, make_staff, tenant=make_tenant())
+    response = _list(client, headers)
+    assert response.status_code == 403
+
+
+def test_list_appointments_returns_422_when_limit_above_100(client, make_staff) -> None:
+    _user, headers = _headers(client, make_staff)
+    response = _list(client, headers, limit=101)
+    assert response.status_code == 422
