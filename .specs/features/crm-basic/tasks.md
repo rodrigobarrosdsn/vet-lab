@@ -349,12 +349,13 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] The list shows the tenant catalog, including the Mega Vet seed
-- [ ] Write controls hide without `crm:manage`
-- [ ] A 409 from a duplicate or an in-use delete is shown
-- [ ] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
+- [x] The list shows the tenant catalog, including the Mega Vet seed
+- [x] Write controls hide without `crm:manage`
+- [x] A 409 from a duplicate or an in-use delete is shown
+- [x] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(crm): add the origin catalog screen`
 
