@@ -565,12 +565,13 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] The page shows the month and whether it is confirmed
-- [ ] Confirm calls the confirmation endpoint
-- [ ] The page has no detail-field editor
-- [ ] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
+- [x] The page shows the month and whether it is confirmed
+- [x] Confirm calls the confirmation endpoint
+- [x] The page has no detail-field editor
+- [x] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(agenda): add the month shift scale screen`
 
