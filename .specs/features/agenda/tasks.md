@@ -601,7 +601,7 @@ T14 → T15 → T16 → T17 → T18
 
 **Settled mid-build:** none
 **Dispatched:** none
-**Walked:** none
+**Walked:** 2026-12-08. Sign-in is clinic megavet at /login as admin@megavet.local, then Agenda. Day, week, and month on 2026-12-08 upcoming summary listed rows; each span change showed Carregando.... Month done summary listed only done rows; full added Telefone, Raça, and Pacotes. Day 2099-01-15 showed Nenhum agendamento neste período. With the appointments request blocked, the board showed Não foi possível carregar a agenda. and Tentar de novo; after unblocking, retry showed Carregando... and then the empty sentence. Novo agendamento starts at 30 minutes with Telefone and Raça as dashes; visit type return visit offered status booked. /agenda/1 showed the saved visit, phone, breed, Nenhum pacote ativo., Salvar, and Excluir. The professional control stayed on Selecione. Tipos de visita lists areas Bath and groom, Clinic, and Pet shop. Configurações da agenda shows description, block, interval, days, and users; it was not saved. Escala 2026-12 shows year, month, confirmed true, and confirmed_at, with no detail fields; Confirmar mês was not clicked. No capture, so no picture.
 
 ---
 

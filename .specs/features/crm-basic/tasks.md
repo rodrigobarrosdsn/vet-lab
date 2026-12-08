@@ -386,7 +386,7 @@ T6 → T7 → T8 → T9 → T10
 
 **Settled mid-build:** none
 **Dispatched:** none
-**Walked:** none
+**Walked:** 2026-12-08. Same sign-in, then CRM. The lifecycle control lists the twelve English labels and has no lead, active, or inactive control. active clients and needs attention showed Nenhum cliente neste filtro. returned less than 1 month showed seven rows with Nome, Telefone, Origem, and archived. The origin filter includes Todas and the nine Mega Vet names. /crm/origins lists those names with Renomear and Excluir. Saving magazine showed origin name already exists and did not add a row. No capture, so no picture.
 
 ---
 
