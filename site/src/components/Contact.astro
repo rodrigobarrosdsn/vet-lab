@@ -55,7 +55,7 @@ const place = [siteConfig.neighborhood, siteConfig.city, siteConfig.state]
   </div>
 </section>
 
-<footer class="footer">
+<footer class="footer" data-cta="rodape">
   <div class="footer__inner">
     <div>
       <p class="footer__brand">{siteConfig.brand}</p>
@@ -69,6 +69,9 @@ const place = [siteConfig.neighborhood, siteConfig.city, siteConfig.state]
       <a href={`https://wa.me/5521985115209`} rel="noopener noreferrer" target="_blank">
         WhatsApp {siteConfig.whatsappDisplay}
       </a>
+      <button type="button" class="footer__cookies" data-consent-open hidden>
+        Preferências de cookies
+      </button>
     </div>
   </div>
 </footer>
@@ -111,6 +114,21 @@ const place = [siteConfig.neighborhood, siteConfig.city, siteConfig.state]
     flex-direction: column;
     gap: 0.75rem;
     align-items: stretch;
+  }
+
+  .footer__cookies {
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-decoration: underline;
+    cursor: pointer;
+  }
+
+  .footer__cookies[hidden] {
+    display: none;
   }
 
   .footer {
