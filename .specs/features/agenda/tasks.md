@@ -500,12 +500,13 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Save sends `PUT /v1/appointments/{id}`
-- [ ] Delete sends `DELETE` and leaves the board
-- [ ] A 404 or 422 from the API is shown and can be retried
-- [ ] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
+- [x] Save sends `PUT /v1/appointments/{id}`
+- [x] Delete sends `DELETE` and leaves the board
+- [x] A 404 or 422 from the API is shown and can be retried
+- [x] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(agenda): add appointment edit and delete`
 
