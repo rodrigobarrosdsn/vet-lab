@@ -522,12 +522,13 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Areas offered are only Bath and groom, Clinic, and Pet shop
-- [ ] Agenda flow and attendance model are free-text inputs
-- [ ] Write controls hide without `appointment:manage`
-- [ ] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
+- [x] Areas offered are only Bath and groom, Clinic, and Pet shop
+- [x] Agenda flow and attendance model are free-text inputs
+- [x] Write controls hide without `appointment:manage`
+- [x] Gate passes: `ruff check main tests; ruff format --check main tests; npm --prefix web run lint`
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(agenda): add the visit-type catalog screen`
 
