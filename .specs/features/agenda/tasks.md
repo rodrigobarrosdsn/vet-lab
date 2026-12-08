@@ -343,12 +343,13 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Week is Monday through Sunday containing `on`. Deleted rows are excluded
-- [ ] Tests cover span, set, identical summary and full ids, 401, 403, and `limit` above 100
-- [ ] Gate passes: `docker compose exec -T api pytest tests/test_agenda.py tests/test_appointments.py -v`
-- [ ] Test count: 6 new tests pass
+- [x] Week is Monday through Sunday containing `on`. Deleted rows are excluded
+- [x] Tests cover span, set, identical summary and full ids, 401, 403, and `limit` above 100
+- [x] Gate passes: `docker compose exec -T api pytest tests/test_agenda.py tests/test_appointments.py -v`
+- [x] Test count: 6 new tests pass
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 **Commit**: `feat(agenda): filter the agenda by span and set`
 
