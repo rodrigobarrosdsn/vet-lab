@@ -2,7 +2,7 @@
 
 import { useMutation, useQuery } from "@tanstack/react-query";
 import { isAxiosError } from "axios";
-import { CalendarDays, KeyRound, PawPrint, Shield, Users } from "lucide-react";
+import { CalendarDays, Contact, KeyRound, PawPrint, Shield, Users } from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { ReactNode, useEffect } from "react";
@@ -16,6 +16,7 @@ const LINKS = [
   { href: "/groups", label: "Grupos", icon: Shield },
   { href: "/tutors", label: "Tutores", icon: PawPrint },
   { href: "/agenda", label: "Agenda", icon: CalendarDays },
+  { href: "/crm", label: "CRM", icon: Contact },
   { href: "/settings/mfa", label: "MFA", icon: KeyRound },
 ];
 
