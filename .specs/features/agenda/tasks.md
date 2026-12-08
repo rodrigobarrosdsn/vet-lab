@@ -411,13 +411,14 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] `GET /v1/shift-scale/{year}/{month}` returns only `year`, `month`, `confirmed`, `confirmed_at`
-- [ ] `POST .../confirmation` records one row for that month
-- [ ] Tests cover the month view, the confirmation, and the closed key set
-- [ ] Gate passes: `docker compose exec -T api pytest tests/test_agenda.py tests/test_appointments.py -v`
-- [ ] Test count: 3 new tests pass
+- [x] `GET /v1/shift-scale/{year}/{month}` returns only `year`, `month`, `confirmed`, `confirmed_at`
+- [x] `POST .../confirmation` records one row for that month
+- [x] Tests cover the month view, the confirmation, and the closed key set
+- [x] Gate passes: `docker compose exec -T api pytest tests/test_agenda.py tests/test_appointments.py -v`
+- [x] Test count: 3 new tests pass
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 **Commit**: `feat(agenda): confirm a shift-scale month without a detail form`
 
