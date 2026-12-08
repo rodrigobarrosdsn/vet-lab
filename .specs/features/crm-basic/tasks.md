@@ -282,14 +282,15 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] A completed visit is the max `appointment_date` of `schedule_set = done` and `deleted_at` null on the tutor's pets
-- [ ] Upcoming appointments are ignored. Formula-less labels return an empty page and do not read those dates
-- [ ] Archived clients are excluded from ranged bands. `origin_id` intersects the band
-- [ ] Tests monkeypatch `main.crm.clock.today` and cover every ranged label, archived, 401, 403, the API filter, the empty formula-less page, and the three edges
-- [ ] Gate passes: `docker compose exec -T api pytest tests/test_crm_lifecycle.py tests/test_crm.py -v`
-- [ ] Test count: 19 new tests pass
+- [x] A completed visit is the max `appointment_date` of `schedule_set = done` and `deleted_at` null on the tutor's pets
+- [x] Upcoming appointments are ignored. Formula-less labels return an empty page and do not read those dates
+- [x] Archived clients are excluded from ranged bands. `origin_id` intersects the band
+- [x] Tests monkeypatch `main.crm.clock.today` and cover every ranged label, archived, 401, 403, the API filter, the empty formula-less page, and the three edges
+- [x] Gate passes: `docker compose exec -T api pytest tests/test_crm_lifecycle.py tests/test_crm.py -v`
+- [x] Test count: 19 new tests pass
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 **Commit**: `feat(crm): filter clients from completed agenda visits`
 
