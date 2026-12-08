@@ -27,8 +27,42 @@ def shift_calendar(day: date, months: int = 0, years: int = 0) -> date:
     return date(year, month, min(day.day, last_day))
 
 
-def _between(visit: date, older: date, newer: date) -> bool:
-    return visit <= older and visit > newer
+def ranged_band(label: str, today: date) -> tuple[date | None, date | None]:
+    """Inclusive older edge and exclusive newer edge. None leaves that side open."""
+    if label in FORMULA_LESS:
+        raise ValueError("formula-less label does not take a visit date")
+    bands = {
+        "returned less than 1 month": (None, shift_calendar(today, months=-1)),
+        "no return 1 to 3 months": (
+            shift_calendar(today, months=-1),
+            shift_calendar(today, months=-3),
+        ),
+        "3 to 6 months": (
+            shift_calendar(today, months=-3),
+            shift_calendar(today, months=-6),
+        ),
+        "6 months to 1 year": (
+            shift_calendar(today, months=-6),
+            shift_calendar(today, years=-1),
+        ),
+        "1 to 2 years": (
+            shift_calendar(today, years=-1),
+            shift_calendar(today, years=-2),
+        ),
+        "2 to 3 years": (
+            shift_calendar(today, years=-2),
+            shift_calendar(today, years=-3),
+        ),
+        "3 to 5 years": (
+            shift_calendar(today, years=-3),
+            shift_calendar(today, years=-5),
+        ),
+        "more than 5 years": (shift_calendar(today, years=-5), None),
+    }
+    try:
+        return bands[label]
+    except KeyError as exc:
+        raise ValueError("unknown lifecycle label") from exc
 
 
 def in_band(label: str, visit: date | None, is_archived: bool, today: date) -> bool:
@@ -38,32 +72,9 @@ def in_band(label: str, visit: date | None, is_archived: bool, today: date) -> b
         return is_archived
     if is_archived or visit is None:
         return False
-    if label == "returned less than 1 month":
-        return visit > shift_calendar(today, months=-1)
-    if label == "no return 1 to 3 months":
-        return _between(
-            visit, shift_calendar(today, months=-1), shift_calendar(today, months=-3)
-        )
-    if label == "3 to 6 months":
-        return _between(
-            visit, shift_calendar(today, months=-3), shift_calendar(today, months=-6)
-        )
-    if label == "6 months to 1 year":
-        return _between(
-            visit, shift_calendar(today, months=-6), shift_calendar(today, years=-1)
-        )
-    if label == "1 to 2 years":
-        return _between(
-            visit, shift_calendar(today, years=-1), shift_calendar(today, years=-2)
-        )
-    if label == "2 to 3 years":
-        return _between(
-            visit, shift_calendar(today, years=-2), shift_calendar(today, years=-3)
-        )
-    if label == "3 to 5 years":
-        return _between(
-            visit, shift_calendar(today, years=-3), shift_calendar(today, years=-5)
-        )
-    if label == "more than 5 years":
-        return visit <= shift_calendar(today, years=-5)
-    raise ValueError("unknown lifecycle label")
+    older, newer = ranged_band(label, today)
+    if older is not None and visit > older:
+        return False
+    if newer is not None and visit <= newer:
+        return False
+    return True

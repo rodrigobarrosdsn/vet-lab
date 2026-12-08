@@ -258,14 +258,15 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] Router is mounted under `/v1/crm`
-- [ ] Duplicate names return 409. Delete in use returns 409. Blank name returns 422
-- [ ] Assign and origin writes reject `crm_status` and a stored lifecycle
-- [ ] Tests cover the eight catalog outcomes plus the two rejected status bodies
-- [ ] Gate passes: `docker compose exec -T api pytest tests/test_crm_lifecycle.py tests/test_crm.py -v`
-- [ ] Test count: 10 new tests pass, and the 4 band tests still pass
+- [x] Router is mounted under `/v1/crm`
+- [x] Duplicate names return 409. Delete in use returns 409. Blank name returns 422
+- [x] Assign and origin writes reject `crm_status` and a stored lifecycle
+- [x] Tests cover the eight catalog outcomes plus the two rejected status bodies
+- [x] Gate passes: `docker compose exec -T api pytest tests/test_crm_lifecycle.py tests/test_crm.py -v`
+- [x] Test count: 10 new tests pass, and the 4 band tests still pass
 
 **Tests**: integration
+**Status**: Done
 **Gate**: full
 **Commit**: `feat(crm): add the editable origin catalog`
 
