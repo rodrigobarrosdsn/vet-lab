@@ -11,6 +11,7 @@ from .health import router as router_health
 from .mfa import router as router_mfa
 from .permissions import router as router_permissions
 from .pets import router as router_pets
+from .shift_scale import router as router_shift_scale
 from .staff import router as router_staff
 from .tutors import router as router_tutors
 from .visit_types import router as router_visit_types
@@ -26,6 +27,9 @@ router.include_router(
 )
 router.include_router(
     router_agenda_settings, prefix="/v1/agenda-settings", tags=["agenda-settings"]
+)
+router.include_router(
+    router_shift_scale, prefix="/v1/shift-scale", tags=["shift-scale"]
 )
 router.include_router(router_auth, prefix="/v1", tags=["auth"])
 router.include_router(router_auth_password, prefix="/v1/auth", tags=["auth"])

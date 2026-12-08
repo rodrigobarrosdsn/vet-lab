@@ -6,6 +6,7 @@ from main.models import (
     AgendaAppointment,
     AgendaSetting,
     Pet,
+    ShiftMonthConfirmation,
     VisitType,
     VisitTypeStatus,
 )
@@ -785,3 +786,49 @@ def test_create_agenda_settings_returns_422_when_day_end_before_start(
         },
     )
     assert response.status_code == 422
+
+
+def test_get_shift_scale_returns_month_when_read_scope(client, make_staff) -> None:
+    _user, headers = _headers(client, make_staff)
+    response = client.get("/v1/shift-scale/2026/12", headers=headers)
+
+    assert response.status_code == 200
+    body = response.json()
+    assert body["year"] == 2026
+    assert body["month"] == 12
+    assert body["confirmed"] is False
+    assert body["confirmed_at"] is None
+
+
+def test_confirm_shift_scale_stores_month_when_manage_scope(
+    client, db, make_staff
+) -> None:
+    user, headers = _headers(client, make_staff)
+    first = client.post("/v1/shift-scale/2026/12/confirmation", headers=headers)
+    second = client.post("/v1/shift-scale/2026/12/confirmation", headers=headers)
+    loaded = client.get("/v1/shift-scale/2026/12", headers=headers)
+
+    assert first.status_code == 200
+    assert second.status_code == 200
+    assert loaded.json()["confirmed"] is True
+    assert loaded.json()["confirmed_at"] is not None
+    db.expire_all()
+    rows = db.scalars(
+        select(ShiftMonthConfirmation).where(
+            ShiftMonthConfirmation.tenant_id == user.tenant_id,
+            ShiftMonthConfirmation.year == 2026,
+            ShiftMonthConfirmation.month == 12,
+        )
+    ).all()
+    assert len(rows) == 1
+    assert rows[0].staff_user_id == user.id
+
+
+def test_get_shift_scale_omits_detail_fields_when_month_loaded(
+    client, make_staff
+) -> None:
+    _user, headers = _headers(client, make_staff)
+    response = client.get("/v1/shift-scale/2026/12", headers=headers)
+
+    assert response.status_code == 200
+    assert set(response.json()) == {"year", "month", "confirmed", "confirmed_at"}
