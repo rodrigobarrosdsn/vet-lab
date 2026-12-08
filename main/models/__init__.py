@@ -10,6 +10,7 @@ from main.models.agenda import (
 )
 from main.models.appointment import Appointment
 from main.models.base import Base
+from main.models.crm import Origin
 from main.models.staff_rbac import (
     Group,
     Permission,
@@ -28,6 +29,7 @@ __all__ = [
     "AgendaSettingUser",
     "Appointment",
     "Base",
+    "Origin",
     "ShiftMonthConfirmation",
     "VisitType",
     "VisitTypeArea",

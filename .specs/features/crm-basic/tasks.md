@@ -191,11 +191,12 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] `Origin` maps `id`, `tenant_id`, and `name`, and is exported from `main/models/__init__.py`
-- [ ] `Tutor` maps `origin_id` and `is_archived`
-- [ ] No `crm_status` column
+- [x] `Origin` maps `id`, `tenant_id`, and `name`, and is exported from `main/models/__init__.py`
+- [x] `Tutor` maps `origin_id` and `is_archived`
+- [x] No `crm_status` column
 
 **Tests**: none
+**Status**: Done
 **Gate**: build
 **Commit**: `feat(crm): map origins and the tutor archive flag`
 
