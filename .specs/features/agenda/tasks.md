@@ -298,12 +298,13 @@ T14 → T15 → T16 → T17 → T18
 
 **Done when**:
 
-- [ ] Router is mounted at `/v1/visit-types`
-- [ ] Tests in `tests/test_agenda.py` cover the six visit-type outcomes
-- [ ] Gate passes: `docker compose exec -T api pytest tests/test_agenda.py -v`
-- [ ] Test count: 6 tests pass
+- [x] Router is mounted at `/v1/visit-types`
+- [x] Tests in `tests/test_agenda.py` cover the six visit-type outcomes
+- [x] Gate passes: `docker compose exec -T api pytest tests/test_agenda.py -v`
+- [x] Test count: 6 tests pass
 
 **Tests**: integration
+**Status**: Done
 **Gate**: quick
 **Commit**: `feat(agenda): add the visit-type catalog API`
 

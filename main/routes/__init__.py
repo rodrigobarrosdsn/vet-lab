@@ -11,6 +11,7 @@ from .permissions import router as router_permissions
 from .pets import router as router_pets
 from .staff import router as router_staff
 from .tutors import router as router_tutors
+from .visit_types import router as router_visit_types
 
 router = APIRouter()
 
@@ -27,5 +28,8 @@ router.include_router(
 router.include_router(router_groups, prefix="/v1/groups", tags=["groups"])
 router.include_router(router_staff, prefix="/v1/staff", tags=["staff"])
 router.include_router(router_tutors, prefix="/v1/tutors", tags=["tutors"])
+router.include_router(
+    router_visit_types, prefix="/v1/visit-types", tags=["visit-types"]
+)
 router.include_router(router_pets, prefix="/v1/pets", tags=["pets"])
 router.include_router(router_mfa, prefix="/v1/me/mfa", tags=["mfa"])
