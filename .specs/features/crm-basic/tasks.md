@@ -233,15 +233,16 @@ T6 → T7 → T8 → T9 → T10
 
 **Done when**:
 
-- [ ] `shift_calendar` clamps the day to the target month
-- [ ] Older band edges are inclusive and newer edges are exclusive
-- [ ] Formula-less labels do not take a visit date
-- [ ] `main/crm/clock.py` exposes `today()`
-- [ ] Tests in `tests/test_crm_lifecycle.py` cover month-end clamp, the exact older edge, a missing visit, and a formula-less label
-- [ ] Gate passes: `docker compose exec -T api pytest tests/test_crm_lifecycle.py -v`
-- [ ] Test count: 4 tests pass
+- [x] `shift_calendar` clamps the day to the target month
+- [x] Older band edges are inclusive and newer edges are exclusive
+- [x] Formula-less labels do not take a visit date
+- [x] `main/crm/clock.py` exposes `today()`
+- [x] Tests in `tests/test_crm_lifecycle.py` cover month-end clamp, the exact older edge, a missing visit, and a formula-less label
+- [x] Gate passes: `docker compose exec -T api pytest tests/test_crm_lifecycle.py -v`
+- [x] Test count: 4 tests pass
 
 **Tests**: unit
+**Status**: Done
 **Gate**: quick
 **Commit**: `feat(crm): compute lifecycle bands from calendar dates`
 
