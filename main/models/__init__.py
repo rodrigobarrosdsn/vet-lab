@@ -1,3 +1,13 @@
+from main.models.agenda import (
+    AgendaAppointment,
+    AgendaSetting,
+    AgendaSettingDay,
+    AgendaSettingUser,
+    ShiftMonthConfirmation,
+    VisitType,
+    VisitTypeArea,
+    VisitTypeStatus,
+)
 from main.models.appointment import Appointment
 from main.models.base import Base
 from main.models.staff_rbac import (
@@ -12,8 +22,16 @@ from main.models.staff_rbac import (
 from main.models.tutors_pets import Pet, Tutor
 
 __all__ = [
+    "AgendaAppointment",
+    "AgendaSetting",
+    "AgendaSettingDay",
+    "AgendaSettingUser",
     "Appointment",
     "Base",
+    "ShiftMonthConfirmation",
+    "VisitType",
+    "VisitTypeArea",
+    "VisitTypeStatus",
     "Group",
     "Permission",
     "Pet",
