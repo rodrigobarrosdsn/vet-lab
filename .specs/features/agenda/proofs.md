@@ -1,9 +1,9 @@
 # agenda proofs
 
-**HEAD**: ac3a54d
+**HEAD**: ce72994
 **Tree**: clean
 **Shell**: /bin/sh
-**Result**: 43 pass, 0 fail
+**Result**: 44 pass, 0 fail
 
 | Check | Proof | Result |
 | --- | --- | --- |
@@ -47,6 +47,7 @@
 | C38 | `run api / test_update_appointment_keeps_second_write_when_two_saves PASSED` | pass |
 | C39 | `run api / test_list_appointments_returns_422_when_limit_above_100 PASSED` | pass |
 | C40 | `run api / test_create_appointment_returns_201_when_active_packages_empty PASSED` | pass |
+| C41 | `node --experimental-strip-types --test "web/app/(app)/agenda/professional-options.test.ts"` | pass |
 | Build | `ruff check main tests` | pass |
 | Build | `ruff format --check main tests` | pass |
 | Build | `npm --prefix web run lint` | pass |
@@ -70,5 +71,25 @@ tests/test_appointments.py::test_create_appointment_when_range_inverted PASSED [
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================== 38 passed, 1 warning in 8.83s =========================
+======================== 38 passed, 1 warning in 10.06s ========================
+```
+
+`node --experimental-strip-types --test "web/app/(app)/agenda/professional-options.test.ts"` - exit 0
+
+```
+  ---
+  duration_ms: 1.812552
+  type: 'suite'
+  ...
+1..1
+# tests 2
+# suites 1
+# pass 2
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 136.170761
+(node:205825) ExperimentalWarning: Type Stripping is an experimental feature and might change at any time
+(Use `node --trace-warnings ...` to show where the warning was created)
 ```
