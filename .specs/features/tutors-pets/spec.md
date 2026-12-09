@@ -207,3 +207,21 @@ Reception and clinicians need a multi-tenant cadastro of tutors (clients) and th
 - [ ] Tenant isolation holds on every tutor/pet route (404 across tenants)
 - [ ] No CRM status/origin fields ship in this feature
 - [ ] Lab seed pets remain reachable under Mega Vet after rename/migration without breaking `appointments.pet_id` FKs
+
+---
+
+## Parity amendment
+
+**Status**: unapproved. The approval line at the top of this file does not cover this section. Shipped acceptance criteria above stay as approved on 2026-12-06. This section does not re-approve the shipped name-and-phone slice as the full client chart.
+
+The SimplesVet behavior still missing from the shipped feature:
+
+| Still missing | Where it is specified |
+| --- | --- |
+| Five-step wizard, natural person and legal entity, contacts, CEP address, consents, client code, clinical search, animal panes, client-list export | `client-chart` (unapproved, backlog) |
+| Species and breed catalogs, including the account's species list. Not dog, cat, or other | `clinical-catalogs` (unapproved, backlog) |
+| Lifecycle filter and editable origins. Not lead, active, and inactive | `crm-basic` (unapproved, next spec) |
+| Timeline entries for visit, weight, pathology, exam, photos, vaccine, prescription, notes, and video | `clinical-record` (unapproved, backlog) |
+| Animal sex male, female, or undetermined. Sterilization showed only a castrated value | `client-chart`. The rest of the sterilization enum was not visible |
+
+Shipped and still the approved baseline until those specs are approved: name and phone required, optional email and notes, pet name, species dog or cat or other, breed, sex, birth date, notes, search by name or phone, soft deactivate, one primary tutor per pet.
