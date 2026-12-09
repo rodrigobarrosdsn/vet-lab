@@ -22,6 +22,7 @@ class Scopes:
     APPOINTMENT_MANAGE = "appointment:manage"
     CRM_READ = "crm:read"
     CRM_MANAGE = "crm:manage"
+    DOCUMENT_MANAGE = "document:manage"
 
 
 @dataclass(frozen=True)

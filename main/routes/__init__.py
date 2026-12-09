@@ -8,6 +8,7 @@ from .auth_activate import router as router_auth_activate
 from .auth_password import router as router_auth_password
 from .crm_clients import router as router_crm_clients
 from .crm_origins import router as router_crm_origins
+from .document_templates import router as router_document_templates
 from .groups import router as router_groups
 from .health import router as router_health
 from .mfa import router as router_mfa
@@ -46,6 +47,11 @@ router.include_router(router_staff, prefix="/v1/staff", tags=["staff"])
 router.include_router(router_tutors, prefix="/v1/tutors", tags=["tutors"])
 router.include_router(
     router_visit_types, prefix="/v1/visit-types", tags=["visit-types"]
+)
+router.include_router(
+    router_document_templates,
+    prefix="/v1/document-templates",
+    tags=["document-templates"],
 )
 router.include_router(router_pets, prefix="/v1/pets", tags=["pets"])
 router.include_router(router_mfa, prefix="/v1/me/mfa", tags=["mfa"])
