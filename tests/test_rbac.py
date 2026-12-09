@@ -22,6 +22,7 @@ CATALOG = {
     "appointment:manage",
     "crm:read",
     "crm:manage",
+    "document:manage",
 }
 RECEPTION = {
     "staff:read",
