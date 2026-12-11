@@ -4,9 +4,11 @@ The OCI SDK is not an application dependency. Run this with the repo venv:
 
     .venv/bin/python scripts/oci_launch_retry.py
 
-Each attempt is appended to scripts/oci-launch.log. Out of host capacity
-sleeps 180s. HTTP 429 / TooManyRequests sleeps 600s. Any other ServiceError
-exits non-zero instead of looping.
+Each attempt is appended to scripts/oci-launch.log. Out of host capacity and
+transient network or DNS failures sleep 60s. HTTP 429 / TooManyRequests sleeps
+600s: with 60s, two in three attempts came back 429 (two in five with 600s).
+NameResolutionError, connection errors, timeouts, and OSError from the OCI
+client are transient. Any other ServiceError exits non-zero instead of looping.
 """
 
 import configparser
@@ -18,6 +20,7 @@ import time
 from pathlib import Path
 
 import oci
+import urllib3.exceptions
 from oci.core.models import (
     CreateVnicDetails,
     Instance,
@@ -43,7 +46,7 @@ DISPLAY_NAME = "vet-lab"
 SHAPE = "VM.Standard.A1.Flex"
 # 2 OCPU / 12 GB first; 1 OCPU / 6 GB once in the same cycle on capacity errors.
 SHAPE_SIZES = ((2, 12), (1, 6))
-SLEEP_SECONDS = 180
+SLEEP_SECONDS = 60
 RATE_LIMIT_SLEEP_SECONDS = 600
 SSH_PUB = Path("/mnt/c/Users/rodri/Downloads/ssh-key-2026-12-06.key.pub")
 SSH_PUB_FALLBACK = Path.home() / ".ssh" / "vet-lab-2026-12-06.key.pub"
@@ -241,11 +244,18 @@ def main() -> int:
                     exc.message,
                 )
                 return 1
-        except (
-            OSError,
-            ValueError,
-            oci.exceptions.ClientError,
-        ) as exc:
+        except (OSError, urllib3.exceptions.HTTPError) as exc:
+            # urllib3.NameResolutionError is an HTTPError, not an OSError.
+            # OCI wraps the same DNS failure in RequestException (an OSError).
+            log.error(
+                "transient network error %s: %s; sleeping %ss",
+                type(exc).__name__,
+                exc,
+                SLEEP_SECONDS,
+            )
+            time.sleep(SLEEP_SECONDS)
+            continue
+        except (ValueError, oci.exceptions.ClientError) as exc:
             log.error("fatal error %s: %s", type(exc).__name__, exc)
             return 1
         if outcome in ("exists", "launched"):
