@@ -140,13 +140,13 @@
 
 ## Handoff
 
-- **Feature**: agenda and crm-basic are done and waiting for merge. `.specs/features/access-profiles/` has an approved spec (its parity section is not approved) and drafted tasks
-- **Phase / Task**: Review — the PR from `feat/agenda-crm` to `main` waits for the user's merge
-- **Completed**: staff-rbac (PR 1 `6250e05`); tutors-pets T1–T13, walk C23–C30, proofs 40 pass / 0 fail, wildcard finding closed by `cf0bc9b` and `6f81e70`; clinic visual shell `8d08c3b` via PR 2 `b4b18cb`; WhatsApp/Open Graph `dbb615b` via PR 3 `88d5cb5`; agenda (tasks Done, proofs 44 pass / 0 fail) and crm-basic (tasks Done, proofs 32 pass / 0 fail), independent verification recorded by `c05165d`, on `feat/agenda-crm`
+- **Feature**: `.specs/features/access-profiles/` has an approved spec (its parity section is not approved) and drafted tasks
+- **Phase / Task**: Tasks — waiting for the user to approve `tasks.md`
+- **Completed**: staff-rbac (PR 1 `6250e05`); tutors-pets T1–T13, walk C23–C30, proofs 40 pass / 0 fail, wildcard finding closed by `cf0bc9b` and `6f81e70`; clinic visual shell `8d08c3b` via PR 2 `b4b18cb`; WhatsApp/Open Graph `dbb615b` via PR 3 `88d5cb5`; agenda (tasks Done, proofs 44 pass / 0 fail) and crm-basic (tasks Done, proofs 32 pass / 0 fail), independent verification recorded by `c05165d`, via PR 6 `e6f5587`
 - **In-progress**: none
-- **Next step**: User merges the `feat/agenda-crm` PR. Then the user approves or corrects `.specs/features/access-profiles/tasks.md`, and Execute starts. Next differing feature after that is tutors versus the single client chart.
+- **Next step**: User approves or corrects `.specs/features/access-profiles/tasks.md`, and Execute starts. Next differing feature after that is tutors versus the single client chart.
 - **Blockers**: SaaS has no production host (k8s images `vet-lab-api:yyyyyy` and `vet-lab-web:yyyyyy`; API secret still placeholders). The OCI launch script ran until 2026-12-08 18:33 without creating the VM (A1 out of host capacity, HTTP 429) and is stopped; it now waits 600s after a 429. tutors-pets `validate_verification.py` has not exited 0. `.cursor/mcp.json` and `uv.lock`, which blocked its clean-tree check, are now ignored; rerun it. Lessons for tutors-pets were not distilled. Site PR #5 (GA4) waits for the measurement ID from the clinic's Google account.
 - **Parked**: the document-template editor lives on branch `wip/document-templates`, with no PR. It has no spec, and the `documents` spec does not use it as a source. User 2026-12-09: "guarda o editor no branch wip".
 - **Uncommitted files**: none
-- **Branch**: `feat/agenda-crm`
+- **Branch**: `main`
 - **Open Graph**: https://megavetpet.com.br uses `site/public/icon.png` (1024×1024) as `og:image` (`https://megavetpet.com.br/icon.png` returns 200). Landing title "Mega Vet e Pet", description "Clínica veterinária. Em breve." App metadata in `web/app/layout.tsx` uses relative `/icon.png`; description "Acesso da equipe à clínica." No tutor or pet data in the preview tags. No public app URL yet. The API is not required for this preview. User request 2026-12-07: "usa a foto da thumb di favicon".
