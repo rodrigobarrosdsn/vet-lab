@@ -247,12 +247,14 @@ Seeded names (stable strings). Later features enforce these; staff-rbac owns cat
 | RBAC-03 | P1: Assign group to staff user | Execute | Verified |
 | RBAC-04 | P1: Enforce scopes and tenant on routes | Execute | Verified |
 | RBAC-05 | P2: Seed groups | Execute | Verified |
+| CO-01 | Parity amendment: company settings | Specify | Pending |
+| ME-01 | Parity amendment: my profile | Specify | Pending |
 
-**ID format:** `AUTH-NN` / `RBAC-NN`
+**ID format:** `AUTH-NN` / `RBAC-NN`. `CO-01` and `ME-01` are unapproved parity rows. The approval line at the top does not cover them.
 
 **Status values:** Pending → In Design → In Tasks → Implementing → Verified
 
-**Coverage:** 10 total, 8 mapped by ID in tasks.md; AUTH-02 rides on T8–T9 and RBAC-02 on T11 (same stories)
+**Coverage:** 10 approved rows stay as mapped above. CO-01 and ME-01 are unapproved and unmapped.
 
 ---
 
@@ -272,3 +274,67 @@ Seeded names (stable strings). Later features enforce these; staff-rbac owns cat
 - [ ] Forgot-password and activation work without account enumeration; reset does not bypass MFA
 - [ ] TOTP MFA enroll + challenge gate access JWT
 - [ ] Institutional site remains unreachable for these APIs (separate deploy; no shared login)
+
+---
+
+## Parity amendment
+
+**Status**: unapproved. The approval line at the top of this file does not cover this section, CO-01, or ME-01. Shipped acceptance criteria above stay as approved on 2026-12-06.
+
+Still missing, specified in `access-parity` (unapproved, backlog until agenda and crm-basic are approved):
+
+| Still missing | Where it is specified |
+| --- | --- |
+| A plan may limit active users with access. The cap is not the number 3 | `access-parity` |
+| Job title, mobile, and areas Bath and groom, Clinic, and Pet shop | `access-parity` |
+| New profile starts as a copy of an existing profile | `access-parity` |
+| External access allowlist of URLs or IPs | `access-parity` |
+| Menu-grouped catalog of visible screens and actions | `access-parity` |
+
+Company settings and my profile are specified here because they are not in `access-parity`.
+
+| Assumption / decision | Chosen default | Rationale | Confirmed? |
+| --- | --- | --- | --- |
+| Company type | The field is stored. Its options are not invented | Options were not listed | n |
+| Geolocation | Latitude and longitude | A map control was not described | n |
+| Opening hours | Stored as entered and shown on the next open | A weekly grid was not described | n |
+| Company required marks | No company field was marked required. A CNPJ, when present, is 14 digits | Do not invent required marks | n |
+| My profile | Photo upload and in-session password change. Optional TOTP stays | AD-015. MFA was not visible on the reference profile | n |
+
+**Open questions:** none
+
+### P1: Company settings
+
+**User Story**: As an administrator, I want to store the clinic's company settings so that the observed company form exists.
+
+**Why this is unapproved**: The 2026-12-06 approval does not cover this story.
+
+**Acceptance Criteria**:
+
+1. WHEN an administrator with `staff:manage` saves company settings THEN the system SHALL store type, CNPJ, state registration, municipal registration, CRMV, commercial email, phones, website, opening hours, address, and geolocation for the tenant
+2. IF a CNPJ is provided and is not 14 digits after separators are stripped THEN the system SHALL reject the save with HTTP 422
+3. The system SHALL NOT invent a closed list of company types
+4. WHEN geolocation is provided THEN the system SHALL store a latitude and a longitude
+5. WHEN company settings are opened again THEN the system SHALL show the stored values
+6. WHEN the company record is empty THEN the system SHALL show an empty state
+7. IF the caller has no valid access JWT THEN the system SHALL return HTTP 401
+8. IF the caller lacks `staff:manage` THEN the system SHALL return HTTP 403
+
+**Independent Test**: Save a CNPJ of 14 digits and a latitude. Reload shows them. A 13-digit CNPJ returns HTTP 422. Type has no hard-coded enum.
+
+### P1: My profile photo and password
+
+**User Story**: As a staff member, I want to change my photo and my password on my profile so that the observed profile actions exist.
+
+**Why this is unapproved**: The 2026-12-06 approval does not cover this story.
+
+**Acceptance Criteria**:
+
+1. WHEN an authenticated staff member opens my profile THEN the system SHALL show photo and password change
+2. WHEN the staff member submits a new password of at least 8 characters THEN the system SHALL update the password
+3. IF the new password is shorter than 8 characters THEN the system SHALL reject it with HTTP 400
+4. WHEN the staff member uploads a photo THEN the system SHALL store it and show it on the profile
+5. The system SHALL keep optional TOTP enrollment
+6. The system SHALL NOT remove TOTP because MFA was not visible on the reference account
+
+**Independent Test**: Change the password to 8 characters and sign in with it. Upload a photo and see it. TOTP enrollment is still available.

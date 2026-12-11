@@ -25,3 +25,7 @@ scripts/oci-launch.pid
 !.vscode/settings.json
 !.vscode/extensions.json
 .idea/
+.cursor/mcp.json
+
+# Python deps are pinned in requirements.txt; a local uv run leaves an empty lock.
+uv.lock

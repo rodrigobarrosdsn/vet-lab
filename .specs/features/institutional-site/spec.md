@@ -163,3 +163,18 @@ Preview tags carry no tutor or pet data. The API is not required for the WhatsAp
 - [ ] No login anywhere on the institutional host
 - [ ] `site/` builds and deploys without starting api/db
 - [ ] Domain (once purchased) can point at the static deploy without touching SaaS Compose
+
+---
+
+## Parity amendment
+
+**Status**: unapproved. The approval line at the top of this file does not cover this section. Shipped landing criteria above stay as approved on 2026-12-06. This section does not turn the static landing into an in-app CMS.
+
+The reference product has a site builder inside the staff app. That behavior is not part of this shipped site.
+
+| Still missing | Where it is specified |
+| --- | --- |
+| Slideshow, highlights, pages, and messages inside the staff app | `site-cms` (unapproved, backlog until agenda and crm-basic are approved) |
+| Site-builder settings | `site-cms`. The settings page did not render, so its fields are not invented |
+
+The public site at megavetpet.com.br stays the separate static deploy from AD-002, AD-005, AD-006, AD-011, and AD-013. `site-cms` does not replace it.
