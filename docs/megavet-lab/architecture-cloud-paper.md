@@ -175,6 +175,8 @@ Stack congelada como premissa: **não** reescrever em outro framework por moda d
 
 ## 9. Decisões propostas (para Rodrigo travar)
 
+Plano de execução até o go-live (2027-01-12), com passos, decisões D1–D6 e calendário: [`plans/vet-lab-go-live-2027-01.md`](../../plans/vet-lab-go-live-2027-01.md).
+
 1. **Unidade de deploy inicial:** Docker Compose (local = staging shape).
 2. **Primeiro hosting:** **free** (Always Free / PaaS free/trial) — escolher um; documentar no runbook. Custo futuro com Rodrigo.
 3. **Domínio institucional vs app:** Rodrigo registra/resolve o domínio do site Mega Vet; app `vet-lab` em host/deploy separado; URLs distintas.
