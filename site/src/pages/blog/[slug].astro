@@ -2,6 +2,7 @@
 import { getCollection, render } from "astro:content";
 import BaseLayout from "../../layouts/BaseLayout.astro";
 import SiteHeader from "../../components/SiteHeader.astro";
+import Footer from "../../components/Footer.astro";
 import { siteConfig, whatsappLink } from "../../content/site";
 
 export async function getStaticPaths() {
@@ -36,7 +37,7 @@ const articleLd = {
     name: siteConfig.brand,
     logo: {
       "@type": "ImageObject",
-      url: new URL("/gallery/gallery-clinic.jpg", siteConfig.siteUrl).toString(),
+      url: new URL("/icon.png", siteConfig.siteUrl).toString(),
     },
   },
   mainEntityOfPage: new URL(`/blog/${post.id}/`, siteConfig.siteUrl).toString(),
@@ -51,7 +52,7 @@ const articleLd = {
   description={post.data.description}
   canonicalPath={`/blog/${post.id}/`}
   ogType="article"
-  ogImage={post.data.heroImage ?? "/gallery/gallery-clinic.jpg"}
+  ogImage={post.data.heroImage ?? "/img/og-default.jpg"}
   jsonLd={articleLd}
 >
   <SiteHeader />
@@ -85,6 +86,7 @@ const articleLd = {
       <a href="/blog/">← Todos os artigos</a>
     </p>
   </article>
+  <Footer />
 </BaseLayout>
 
 <style>

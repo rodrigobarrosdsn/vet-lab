@@ -22,6 +22,15 @@ const FORBIDDEN = [
   "docker-compose",
 ];
 
+// Patterns checked on the original case of the built text.
+const FORBIDDEN_PATTERNS = [
+  // CFMV Resolution 1.649/2025, art. 6, V: no prices of surgery or of procedures
+  // that depend on an evaluation. The site publishes no prices at all.
+  { pattern: /R\$\s?\d/, label: "preço (R$)" },
+  // Master context v3: no ICU claim without the structure and team for it.
+  { pattern: /\bUTI\b/, label: "UTI" },
+];
+
 function walk(dir, acc = []) {
   for (const name of readdirSync(dir)) {
     const full = join(dir, name);
@@ -34,9 +43,15 @@ function walk(dir, acc = []) {
 const files = walk(dist);
 const hits = [];
 for (const file of files) {
-  const text = readFileSync(file, "utf8").toLowerCase();
+  const raw = readFileSync(file, "utf8");
+  const text = raw.toLowerCase();
   for (const phrase of FORBIDDEN) {
     if (text.includes(phrase)) hits.push(`${file}: ${phrase}`);
+  }
+  if (/\.(html|xml|txt)$/i.test(file)) {
+    for (const { pattern, label } of FORBIDDEN_PATTERNS) {
+      if (pattern.test(raw)) hits.push(`${file}: ${label}`);
+    }
   }
 }
 

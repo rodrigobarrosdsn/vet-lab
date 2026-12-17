@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import { mapsDirectionsUrl, siteConfig } from "../content/site";
+import { businessLd, siteConfig } from "../content/site";
 
 interface Props {
   title?: string;
@@ -17,13 +17,12 @@ const {
   description = siteConfig.seoDescription,
   canonicalPath = "/",
   ogType = "website",
-  ogImage = "/gallery/gallery-clinic.jpg",
+  ogImage = "/img/og-default.jpg",
   noindex = false,
   jsonLd,
 } = Astro.props;
 
 const canonical = new URL(canonicalPath, siteConfig.siteUrl).toString();
-const imageUrl = new URL(ogImage, siteConfig.siteUrl).toString();
 const isLanding = canonicalPath === "/";
 const ogTitle = isLanding ? "Mega Vet e Pet" : title;
 const ogDescription = isLanding
@@ -32,48 +31,7 @@ const ogDescription = isLanding
 const ogImagePath = isLanding ? "/icon.png" : ogImage;
 const ogImageUrl = new URL(ogImagePath, siteConfig.siteUrl).toString();
 
-const localBusiness = {
-  "@context": "https://schema.org",
-  "@type": "VeterinaryCare",
-  name: siteConfig.brand,
-  legalName: siteConfig.legalName,
-  url: siteConfig.siteUrl,
-  image: imageUrl,
-  description: siteConfig.seoDescription,
-  telephone: siteConfig.telephone,
-  taxID: siteConfig.cnpj,
-  areaServed: {
-    "@type": "City",
-    name: siteConfig.city,
-  },
-  address: {
-    "@type": "PostalAddress",
-    streetAddress: siteConfig.streetAddress,
-    addressLocality: siteConfig.city,
-    addressRegion: siteConfig.state,
-    postalCode: siteConfig.postalCode,
-    addressCountry: "BR",
-  },
-  geo: {
-    "@type": "GeoCoordinates",
-    latitude: siteConfig.geo.latitude,
-    longitude: siteConfig.geo.longitude,
-  },
-  hasMap: mapsDirectionsUrl(),
-  openingHoursSpecification: siteConfig.openingHours.map((item) => ({
-    "@type": "OpeningHoursSpecification",
-    dayOfWeek: item.days,
-    opens: item.opens,
-    closes: item.closes,
-  })),
-  sameAs: [siteConfig.instagramUrl],
-  knowsAbout: [
-    "Consulta veterinária",
-    "Vacinação de cães e gatos",
-    "Cirurgia veterinária",
-    "Anestesia veterinária",
-  ],
-};
+const localBusiness = businessLd();
 
 const faqLd = {
   "@context": "https://schema.org",
@@ -107,7 +65,7 @@ const schemas = jsonLd
     <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32" />
     <link rel="icon" href="/favicon.png" type="image/png" sizes="48x48" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" sizes="180x180" />
-    <meta name="theme-color" content="#3d705c" />
+    <meta name="theme-color" content="#3e7064" />
     <meta name="description" content={description} />
     <meta
       name="robots"
@@ -132,7 +90,7 @@ const schemas = jsonLd
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Source+Sans+3:wght@400;600;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&display=swap"
       rel="stylesheet"
     />
     {

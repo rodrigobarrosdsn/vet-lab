@@ -2,7 +2,7 @@
 title: "Vacinação de cães e gatos: o que todo tutor precisa saber"
 description: "Entenda a importância da carteira vacinal para cães e gatos e como a Mega Vet e Pet em Guapimirim vai apoiar a prevenção."
 pubDate: 2026-12-06
-heroImage: "/gallery/gallery-care.jpg"
+heroImage: "/img/blog/vacinacao.jpg"
 tags: ["vacinação", "prevenção", "cães", "gatos"]
 ---
 

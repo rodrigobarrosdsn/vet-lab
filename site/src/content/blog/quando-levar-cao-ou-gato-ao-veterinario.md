@@ -2,7 +2,7 @@
 title: "Quando levar cão ou gato ao veterinário? Sinais que não dá para ignorar"
 description: "Guia prático para tutores em Guapimirim e região: sintomas, check-up e quando procurar atendimento veterinário para cães e gatos."
 pubDate: 2026-12-06
-heroImage: "/gallery/gallery-dog.jpg"
+heroImage: "/img/blog/quando-levar.jpg"
 tags: ["saúde pet", "cães", "gatos", "Guapimirim"]
 ---
 
@@ -22,6 +22,6 @@ Filhotes, idosos e pets com doenças crônicas se beneficiam de rotina preventiv
 
 ## Em Guapimirim
 
-A **Mega Vet e Pet** atende em **Parada Modelo** (Rua Olímpio Pereira, 181 — casa 1), de segunda a sexta das 8h às 18h e aos sábados das 9h às 16h, com consulta, vacinação, exames e cirurgia. Agende ou tire dúvidas pelo WhatsApp (21) 98511-5209.
+A **Mega Vet e Pet** atende em **Parada Modelo** (Rua Olímpio Pereira, 181 — casa 01), de segunda a sexta das 8h às 18h e aos sábados das 9h às 16h, com consulta, vacinação, exames e cirurgia. Agende ou tire dúvidas pelo WhatsApp (21) 98511-5209.
 
 Se o seu pet apresenta algum sinal acima **agora**, procure atendimento imediato — fora do nosso horário, vá ao serviço de emergência mais próximo.
