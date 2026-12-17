@@ -1,0 +1,1438 @@
+[
+  {
+    "ibge": 3300100,
+    "name": "Angra dos Reis",
+    "slug": "angra-dos-reis",
+    "region": "Sul Fluminense",
+    "subregion": "Baía da Ilha Grande",
+    "lat": -23.00694,
+    "lon": -44.31778,
+    "km": 190,
+    "minutes": 169,
+    "roads": [
+      "BR-101",
+      "BR-493",
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3300159,
+    "name": "Aperibé",
+    "slug": "aperibe",
+    "region": "Noroeste Fluminense",
+    "subregion": "Santo Antônio de Pádua",
+    "lat": -21.62083,
+    "lon": -42.10278,
+    "km": 193,
+    "minutes": 223,
+    "roads": [
+      "RJ-116",
+      "RJ-122",
+      "RJ-152"
+    ]
+  },
+  {
+    "ibge": 3300209,
+    "name": "Araruama",
+    "slug": "araruama",
+    "region": "Baixadas",
+    "subregion": "Lagos",
+    "lat": -22.87278,
+    "lon": -42.34278,
+    "km": 110,
+    "minutes": 107,
+    "roads": [
+      "BR-101",
+      "RJ-124",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3300225,
+    "name": "Areal",
+    "slug": "areal",
+    "region": "Centro Fluminense",
+    "subregion": "Três Rios",
+    "lat": -22.23083,
+    "lon": -43.10583,
+    "km": 65,
+    "minutes": 95,
+    "roads": [
+      "BR-492",
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3300233,
+    "name": "Armação dos Búzios",
+    "slug": "armacao-dos-buzios",
+    "region": "Baixadas",
+    "subregion": "Lagos",
+    "lat": -22.74694,
+    "lon": -41.88194,
+    "km": 163,
+    "minutes": 169,
+    "roads": [
+      "RJ-124",
+      "BR-101",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3300258,
+    "name": "Arraial do Cabo",
+    "slug": "arraial-do-cabo",
+    "region": "Baixadas",
+    "subregion": "Lagos",
+    "lat": -22.96583,
+    "lon": -42.02778,
+    "km": 155,
+    "minutes": 153,
+    "roads": [
+      "RJ-124",
+      "BR-101",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3300308,
+    "name": "Barra do Piraí",
+    "slug": "barra-do-pirai",
+    "region": "Sul Fluminense",
+    "subregion": "Barra do Piraí",
+    "lat": -22.47,
+    "lon": -43.82583,
+    "km": 133,
+    "minutes": 117,
+    "roads": [
+      "BR-116",
+      "BR-493",
+      "RJ-127"
+    ]
+  },
+  {
+    "ibge": 3300407,
+    "name": "Barra Mansa",
+    "slug": "barra-mansa",
+    "region": "Sul Fluminense",
+    "subregion": "Vale do Paraíba Fluminense",
+    "lat": -22.54389,
+    "lon": -44.17083,
+    "km": 155,
+    "minutes": 130,
+    "roads": [
+      "BR-116",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3300456,
+    "name": "Belford Roxo",
+    "slug": "belford-roxo",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.76389,
+    "lon": -43.39889,
+    "km": 61,
+    "minutes": 52,
+    "roads": [
+      "BR-116",
+      "RJ-101",
+      "RJ-105"
+    ]
+  },
+  {
+    "ibge": 3300506,
+    "name": "Bom Jardim",
+    "slug": "bom-jardim",
+    "region": "Centro Fluminense",
+    "subregion": "Nova Friburgo",
+    "lat": -22.15194,
+    "lon": -42.41889,
+    "km": 105,
+    "minutes": 129,
+    "roads": [
+      "RJ-116",
+      "RJ-122"
+    ]
+  },
+  {
+    "ibge": 3300605,
+    "name": "Bom Jesus do Itabapoana",
+    "slug": "bom-jesus-do-itabapoana",
+    "region": "Noroeste Fluminense",
+    "subregion": "Itaperuna",
+    "lat": -21.13389,
+    "lon": -41.68,
+    "km": 258,
+    "minutes": 296,
+    "roads": [
+      "RJ-186",
+      "BR-116",
+      "BR-393"
+    ]
+  },
+  {
+    "ibge": 3300704,
+    "name": "Cabo Frio",
+    "slug": "cabo-frio",
+    "region": "Baixadas",
+    "subregion": "Lagos",
+    "lat": -22.87889,
+    "lon": -42.01889,
+    "km": 145,
+    "minutes": 142,
+    "roads": [
+      "RJ-124",
+      "BR-101",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3300803,
+    "name": "Cachoeiras de Macacu",
+    "slug": "cachoeiras-de-macacu",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Macacu-Caceribu",
+    "lat": -22.46278,
+    "lon": -42.65278,
+    "km": 43,
+    "minutes": 44,
+    "roads": [
+      "RJ-122",
+      "RJ-116"
+    ]
+  },
+  {
+    "ibge": 3300902,
+    "name": "Cambuci",
+    "slug": "cambuci",
+    "region": "Noroeste Fluminense",
+    "subregion": "Santo Antônio de Pádua",
+    "lat": -21.575,
+    "lon": -41.91083,
+    "km": 208,
+    "minutes": 241,
+    "roads": [
+      "RJ-116",
+      "RJ-122",
+      "RJ-152"
+    ]
+  },
+  {
+    "ibge": 3301009,
+    "name": "Campos dos Goytacazes",
+    "slug": "campos-dos-goytacazes",
+    "region": "Norte Fluminense",
+    "subregion": "Campos dos Goytacazes",
+    "lat": -21.75389,
+    "lon": -41.32389,
+    "km": 269,
+    "minutes": 244,
+    "roads": [
+      "RJ-180",
+      "BR-493",
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3301108,
+    "name": "Cantagalo",
+    "slug": "cantagalo",
+    "region": "Centro Fluminense",
+    "subregion": "Cantagalo-Cordeiro",
+    "lat": -21.98083,
+    "lon": -42.36778,
+    "km": 139,
+    "minutes": 169,
+    "roads": [
+      "RJ-116",
+      "RJ-122",
+      "RJ-164"
+    ]
+  },
+  {
+    "ibge": 3300936,
+    "name": "Carapebus",
+    "slug": "carapebus",
+    "region": "Norte Fluminense",
+    "subregion": "Macaé",
+    "lat": -22.18694,
+    "lon": -41.66083,
+    "km": 205,
+    "minutes": 188,
+    "roads": [
+      "BR-101",
+      "BR-493",
+      "RJ-182"
+    ]
+  },
+  {
+    "ibge": 3301157,
+    "name": "Cardoso Moreira",
+    "slug": "cardoso-moreira",
+    "region": "Norte Fluminense",
+    "subregion": "Campos dos Goytacazes",
+    "lat": -21.48778,
+    "lon": -41.61583,
+    "km": 251,
+    "minutes": 279,
+    "roads": [
+      "RJ-116",
+      "RJ-122",
+      "RJ-192"
+    ]
+  },
+  {
+    "ibge": 3301207,
+    "name": "Carmo",
+    "slug": "carmo",
+    "region": "Centro Fluminense",
+    "subregion": "Cantagalo-Cordeiro",
+    "lat": -21.93389,
+    "lon": -42.60889,
+    "km": 113,
+    "minutes": 152,
+    "roads": [
+      "BR-116",
+      "RJ-148",
+      "RJ-156"
+    ]
+  },
+  {
+    "ibge": 3301306,
+    "name": "Casimiro de Abreu",
+    "slug": "casimiro-de-abreu",
+    "region": "Baixadas",
+    "subregion": "Bacia de São João",
+    "lat": -22.48083,
+    "lon": -42.20389,
+    "km": 127,
+    "minutes": 115,
+    "roads": [
+      "BR-101",
+      "BR-493",
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3300951,
+    "name": "Comendador Levy Gasparian",
+    "slug": "comendador-levy-gasparian",
+    "region": "Centro Fluminense",
+    "subregion": "Três Rios",
+    "lat": -22.02889,
+    "lon": -43.205,
+    "km": 100,
+    "minutes": 125,
+    "roads": [
+      "BR-040",
+      "BR-492",
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3301405,
+    "name": "Conceição de Macabu",
+    "slug": "conceicao-de-macabu",
+    "region": "Norte Fluminense",
+    "subregion": "Macaé",
+    "lat": -22.085,
+    "lon": -41.86778,
+    "km": 212,
+    "minutes": 198,
+    "roads": [
+      "BR-101",
+      "BR-493",
+      "RJ-182"
+    ]
+  },
+  {
+    "ibge": 3301504,
+    "name": "Cordeiro",
+    "slug": "cordeiro",
+    "region": "Centro Fluminense",
+    "subregion": "Cantagalo-Cordeiro",
+    "lat": -22.02889,
+    "lon": -42.36083,
+    "km": 128,
+    "minutes": 156,
+    "roads": [
+      "RJ-116",
+      "RJ-122"
+    ]
+  },
+  {
+    "ibge": 3301603,
+    "name": "Duas Barras",
+    "slug": "duas-barras",
+    "region": "Centro Fluminense",
+    "subregion": "Nova Friburgo",
+    "lat": -22.05083,
+    "lon": -42.52194,
+    "km": 117,
+    "minutes": 150,
+    "roads": [
+      "RJ-116",
+      "RJ-122",
+      "RJ-152"
+    ]
+  },
+  {
+    "ibge": 3301702,
+    "name": "Duque de Caxias",
+    "slug": "duque-de-caxias",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.78583,
+    "lon": -43.31194,
+    "km": 57,
+    "minutes": 47,
+    "roads": [
+      "BR-116",
+      "BR-040"
+    ]
+  },
+  {
+    "ibge": 3301801,
+    "name": "Engenheiro Paulo de Frontin",
+    "slug": "engenheiro-paulo-de-frontin",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Vassouras",
+    "lat": -22.55,
+    "lon": -43.67778,
+    "km": 106,
+    "minutes": 88,
+    "roads": [
+      "BR-116",
+      "BR-493",
+      "RJ-093"
+    ]
+  },
+  {
+    "ibge": 3301850,
+    "name": "Guapimirim",
+    "slug": "guapimirim",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.53694,
+    "lon": -42.98194,
+    "km": 2,
+    "minutes": 2,
+    "roads": []
+  },
+  {
+    "ibge": 3301876,
+    "name": "Iguaba Grande",
+    "slug": "iguaba-grande",
+    "region": "Baixadas",
+    "subregion": "Lagos",
+    "lat": -22.83889,
+    "lon": -42.22889,
+    "km": 121,
+    "minutes": 114,
+    "roads": [
+      "RJ-124",
+      "BR-101",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3301900,
+    "name": "Itaboraí",
+    "slug": "itaborai",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.7475,
+    "lon": -42.85583,
+    "km": 43,
+    "minutes": 47,
+    "roads": [
+      "BR-493",
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3302007,
+    "name": "Itaguaí",
+    "slug": "itaguai",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Itaguaí",
+    "lat": -22.85194,
+    "lon": -43.775,
+    "km": 109,
+    "minutes": 86,
+    "roads": [
+      "BR-493",
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3302056,
+    "name": "Italva",
+    "slug": "italva",
+    "region": "Noroeste Fluminense",
+    "subregion": "Itaperuna",
+    "lat": -21.42083,
+    "lon": -41.69083,
+    "km": 253,
+    "minutes": 281,
+    "roads": [
+      "RJ-116",
+      "RJ-122",
+      "RJ-192"
+    ]
+  },
+  {
+    "ibge": 3302106,
+    "name": "Itaocara",
+    "slug": "itaocara",
+    "region": "Noroeste Fluminense",
+    "subregion": "Santo Antônio de Pádua",
+    "lat": -21.67889,
+    "lon": -42.08194,
+    "km": 186,
+    "minutes": 213,
+    "roads": [
+      "RJ-116",
+      "RJ-122",
+      "RJ-152"
+    ]
+  },
+  {
+    "ibge": 3302205,
+    "name": "Itaperuna",
+    "slug": "itaperuna",
+    "region": "Noroeste Fluminense",
+    "subregion": "Itaperuna",
+    "lat": -21.205,
+    "lon": -41.88778,
+    "km": 242,
+    "minutes": 282,
+    "roads": [
+      "BR-116",
+      "RJ-186",
+      "BR-393"
+    ]
+  },
+  {
+    "ibge": 3302254,
+    "name": "Itatiaia",
+    "slug": "itatiaia",
+    "region": "Sul Fluminense",
+    "subregion": "Vale do Paraíba Fluminense",
+    "lat": -22.49139,
+    "lon": -44.55917,
+    "km": 200,
+    "minutes": 160,
+    "roads": [
+      "BR-116",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3302270,
+    "name": "Japeri",
+    "slug": "japeri",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.64278,
+    "lon": -43.65278,
+    "km": 84,
+    "minutes": 67,
+    "roads": [
+      "BR-116",
+      "BR-493",
+      "RJ-093"
+    ]
+  },
+  {
+    "ibge": 3302304,
+    "name": "Laje do Muriaé",
+    "slug": "laje-do-muriae",
+    "region": "Noroeste Fluminense",
+    "subregion": "Itaperuna",
+    "lat": -21.20583,
+    "lon": -42.12278,
+    "km": 227,
+    "minutes": 269,
+    "roads": [
+      "BR-116",
+      "BR-393",
+      "RJ-116"
+    ]
+  },
+  {
+    "ibge": 3302403,
+    "name": "Macaé",
+    "slug": "macae",
+    "region": "Norte Fluminense",
+    "subregion": "Macaé",
+    "lat": -22.37083,
+    "lon": -41.78694,
+    "km": 179,
+    "minutes": 164,
+    "roads": [
+      "BR-101",
+      "BR-493",
+      "RJ-168"
+    ]
+  },
+  {
+    "ibge": 3302452,
+    "name": "Macuco",
+    "slug": "macuco",
+    "region": "Centro Fluminense",
+    "subregion": "Cantagalo-Cordeiro",
+    "lat": -21.98389,
+    "lon": -42.25278,
+    "km": 141,
+    "minutes": 170,
+    "roads": [
+      "RJ-116",
+      "RJ-122"
+    ]
+  },
+  {
+    "ibge": 3302502,
+    "name": "Magé",
+    "slug": "mage",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.65278,
+    "lon": -43.04083,
+    "km": 16,
+    "minutes": 16,
+    "roads": [
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3302601,
+    "name": "Mangaratiba",
+    "slug": "mangaratiba",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Itaguaí",
+    "lat": -22.96,
+    "lon": -44.04083,
+    "km": 140,
+    "minutes": 107,
+    "roads": [
+      "BR-493",
+      "BR-116",
+      "BR-101"
+    ]
+  },
+  {
+    "ibge": 3302700,
+    "name": "Maricá",
+    "slug": "marica",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.91889,
+    "lon": -42.81889,
+    "km": 71,
+    "minutes": 80,
+    "roads": [
+      "RJ-114",
+      "BR-493",
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3302809,
+    "name": "Mendes",
+    "slug": "mendes",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Vassouras",
+    "lat": -22.52694,
+    "lon": -43.73278,
+    "km": 113,
+    "minutes": 95,
+    "roads": [
+      "BR-116",
+      "BR-493",
+      "RJ-093"
+    ]
+  },
+  {
+    "ibge": 3302858,
+    "name": "Mesquita",
+    "slug": "mesquita",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.78194,
+    "lon": -43.42889,
+    "km": 66,
+    "minutes": 57,
+    "roads": [
+      "BR-116",
+      "RJ-101",
+      "RJ-105"
+    ]
+  },
+  {
+    "ibge": 3302908,
+    "name": "Miguel Pereira",
+    "slug": "miguel-pereira",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Vassouras",
+    "lat": -22.45389,
+    "lon": -43.46889,
+    "km": 124,
+    "minutes": 123,
+    "roads": [
+      "BR-116",
+      "RJ-125",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3303005,
+    "name": "Miracema",
+    "slug": "miracema",
+    "region": "Noroeste Fluminense",
+    "subregion": "Santo Antônio de Pádua",
+    "lat": -21.41194,
+    "lon": -42.19694,
+    "km": 199,
+    "minutes": 240,
+    "roads": [
+      "BR-116",
+      "BR-393",
+      "RJ-186"
+    ]
+  },
+  {
+    "ibge": 3303104,
+    "name": "Natividade",
+    "slug": "natividade",
+    "region": "Noroeste Fluminense",
+    "subregion": "Itaperuna",
+    "lat": -21.04194,
+    "lon": -41.97278,
+    "km": 270,
+    "minutes": 316,
+    "roads": [
+      "BR-116",
+      "BR-393",
+      "RJ-116"
+    ]
+  },
+  {
+    "ibge": 3303203,
+    "name": "Nilópolis",
+    "slug": "nilopolis",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.80778,
+    "lon": -43.41389,
+    "km": 72,
+    "minutes": 58,
+    "roads": [
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3303302,
+    "name": "Niterói",
+    "slug": "niteroi",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.88333,
+    "lon": -43.10361,
+    "km": 62,
+    "minutes": 59,
+    "roads": [
+      "BR-101",
+      "BR-493",
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3303401,
+    "name": "Nova Friburgo",
+    "slug": "nova-friburgo",
+    "region": "Centro Fluminense",
+    "subregion": "Nova Friburgo",
+    "lat": -22.28194,
+    "lon": -42.53083,
+    "km": 83,
+    "minutes": 104,
+    "roads": [
+      "RJ-116",
+      "RJ-122"
+    ]
+  },
+  {
+    "ibge": 3303500,
+    "name": "Nova Iguaçu",
+    "slug": "nova-iguacu",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.75889,
+    "lon": -43.45083,
+    "km": 71,
+    "minutes": 56,
+    "roads": [
+      "BR-116",
+      "BR-493",
+      "RJ-111"
+    ]
+  },
+  {
+    "ibge": 3303609,
+    "name": "Paracambi",
+    "slug": "paracambi",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Vassouras",
+    "lat": -22.61083,
+    "lon": -43.70889,
+    "km": 95,
+    "minutes": 79,
+    "roads": [
+      "BR-116",
+      "BR-493",
+      "RJ-093"
+    ]
+  },
+  {
+    "ibge": 3303708,
+    "name": "Paraíba do Sul",
+    "slug": "paraiba-do-sul",
+    "region": "Centro Fluminense",
+    "subregion": "Três Rios",
+    "lat": -22.16194,
+    "lon": -43.29278,
+    "km": 101,
+    "minutes": 129,
+    "roads": [
+      "BR-040",
+      "BR-393",
+      "BR-492"
+    ]
+  },
+  {
+    "ibge": 3303807,
+    "name": "Paraty",
+    "slug": "paraty",
+    "region": "Sul Fluminense",
+    "subregion": "Baía da Ilha Grande",
+    "lat": -23.21944,
+    "lon": -44.71472,
+    "km": 281,
+    "minutes": 264,
+    "roads": [
+      "BR-116",
+      "BR-493",
+      "BR-101"
+    ]
+  },
+  {
+    "ibge": 3303856,
+    "name": "Paty do Alferes",
+    "slug": "paty-do-alferes",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Vassouras",
+    "lat": -22.42889,
+    "lon": -43.41889,
+    "km": 131,
+    "minutes": 130,
+    "roads": [
+      "RJ-125",
+      "BR-116",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3303906,
+    "name": "Petrópolis",
+    "slug": "petropolis",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Serrana",
+    "lat": -22.505,
+    "lon": -43.17889,
+    "km": 53,
+    "minutes": 61,
+    "roads": [
+      "BR-116",
+      "RJ-107"
+    ]
+  },
+  {
+    "ibge": 3303955,
+    "name": "Pinheiral",
+    "slug": "pinheiral",
+    "region": "Sul Fluminense",
+    "subregion": "Vale do Paraíba Fluminense",
+    "lat": -22.51278,
+    "lon": -44.00083,
+    "km": 145,
+    "minutes": 120,
+    "roads": [
+      "BR-116",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3304003,
+    "name": "Piraí",
+    "slug": "pirai",
+    "region": "Sul Fluminense",
+    "subregion": "Vale do Paraíba Fluminense",
+    "lat": -22.62875,
+    "lon": -43.89818,
+    "km": 120,
+    "minutes": 100,
+    "roads": [
+      "BR-116",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3304102,
+    "name": "Porciúncula",
+    "slug": "porciuncula",
+    "region": "Noroeste Fluminense",
+    "subregion": "Itaperuna",
+    "lat": -20.96278,
+    "lon": -42.04083,
+    "km": 275,
+    "minutes": 320,
+    "roads": [
+      "BR-116",
+      "BR-393",
+      "RJ-116"
+    ]
+  },
+  {
+    "ibge": 3304110,
+    "name": "Porto Real",
+    "slug": "porto-real",
+    "region": "Sul Fluminense",
+    "subregion": "Vale do Paraíba Fluminense",
+    "lat": -22.42,
+    "lon": -44.29,
+    "km": 178,
+    "minutes": 147,
+    "roads": [
+      "BR-116",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3304128,
+    "name": "Quatis",
+    "slug": "quatis",
+    "region": "Sul Fluminense",
+    "subregion": "Vale do Paraíba Fluminense",
+    "lat": -22.40694,
+    "lon": -44.25778,
+    "km": 182,
+    "minutes": 152,
+    "roads": [
+      "BR-116",
+      "BR-493",
+      "RJ-159"
+    ]
+  },
+  {
+    "ibge": 3304144,
+    "name": "Queimados",
+    "slug": "queimados",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.71583,
+    "lon": -43.555,
+    "km": 74,
+    "minutes": 59,
+    "roads": [
+      "BR-116",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3304151,
+    "name": "Quissamã",
+    "slug": "quissama",
+    "region": "Norte Fluminense",
+    "subregion": "Macaé",
+    "lat": -22.10694,
+    "lon": -41.47194,
+    "km": 233,
+    "minutes": 209,
+    "roads": [
+      "BR-101",
+      "RJ-196",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3304201,
+    "name": "Resende",
+    "slug": "resende",
+    "region": "Sul Fluminense",
+    "subregion": "Vale do Paraíba Fluminense",
+    "lat": -22.46889,
+    "lon": -44.44694,
+    "km": 189,
+    "minutes": 155,
+    "roads": [
+      "BR-116",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3304300,
+    "name": "Rio Bonito",
+    "slug": "rio-bonito",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Macacu-Caceribu",
+    "lat": -22.70778,
+    "lon": -42.62583,
+    "km": 70,
+    "minutes": 67,
+    "roads": [
+      "BR-101",
+      "BR-493",
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3304409,
+    "name": "Rio Claro",
+    "slug": "rio-claro",
+    "region": "Sul Fluminense",
+    "subregion": "Vale do Paraíba Fluminense",
+    "lat": -22.72278,
+    "lon": -44.13583,
+    "km": 155,
+    "minutes": 134,
+    "roads": [
+      "BR-116",
+      "BR-493",
+      "RJ-139"
+    ]
+  },
+  {
+    "ibge": 3304508,
+    "name": "Rio das Flores",
+    "slug": "rio-das-flores",
+    "region": "Sul Fluminense",
+    "subregion": "Barra do Piraí",
+    "lat": -22.16778,
+    "lon": -43.58583,
+    "km": 184,
+    "minutes": 163,
+    "roads": [
+      "BR-116",
+      "BR-493",
+      "RJ-127"
+    ]
+  },
+  {
+    "ibge": 3304524,
+    "name": "Rio das Ostras",
+    "slug": "rio-das-ostras",
+    "region": "Baixadas",
+    "subregion": "Bacia de São João",
+    "lat": -22.52694,
+    "lon": -41.945,
+    "km": 160,
+    "minutes": 148,
+    "roads": [
+      "BR-101",
+      "BR-493",
+      "RJ-162"
+    ]
+  },
+  {
+    "ibge": 3304557,
+    "name": "Rio de Janeiro",
+    "slug": "rio-de-janeiro",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.91111,
+    "lon": -43.20556,
+    "km": 71,
+    "minutes": 57,
+    "roads": [
+      "BR-116",
+      "BR-040"
+    ]
+  },
+  {
+    "ibge": 3304607,
+    "name": "Santa Maria Madalena",
+    "slug": "santa-maria-madalena",
+    "region": "Centro Fluminense",
+    "subregion": "Santa Maria Madalena",
+    "lat": -21.955,
+    "lon": -42.00778,
+    "km": 162,
+    "minutes": 195,
+    "roads": [
+      "RJ-146",
+      "RJ-116",
+      "RJ-122"
+    ]
+  },
+  {
+    "ibge": 3304706,
+    "name": "Santo Antônio de Pádua",
+    "slug": "santo-antonio-de-padua",
+    "region": "Noroeste Fluminense",
+    "subregion": "Santo Antônio de Pádua",
+    "lat": -21.53889,
+    "lon": -42.18,
+    "km": 181,
+    "minutes": 221,
+    "roads": [
+      "BR-116",
+      "BR-393",
+      "RJ-186"
+    ]
+  },
+  {
+    "ibge": 3304805,
+    "name": "São Fidélis",
+    "slug": "sao-fidelis",
+    "region": "Norte Fluminense",
+    "subregion": "Campos dos Goytacazes",
+    "lat": -21.64583,
+    "lon": -41.74694,
+    "km": 226,
+    "minutes": 257,
+    "roads": [
+      "RJ-116",
+      "RJ-122",
+      "RJ-192"
+    ]
+  },
+  {
+    "ibge": 3304755,
+    "name": "São Francisco de Itabapoana",
+    "slug": "sao-francisco-de-itabapoana",
+    "region": "Norte Fluminense",
+    "subregion": "Campos dos Goytacazes",
+    "lat": -21.47,
+    "lon": -41.11889,
+    "km": 317,
+    "minutes": 292,
+    "roads": [
+      "RJ-180",
+      "RJ-224",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3304904,
+    "name": "São Gonçalo",
+    "slug": "sao-goncalo",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.82694,
+    "lon": -43.05389,
+    "km": 53,
+    "minutes": 52,
+    "roads": [
+      "BR-493",
+      "BR-101",
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3305000,
+    "name": "São João da Barra",
+    "slug": "sao-joao-da-barra",
+    "region": "Norte Fluminense",
+    "subregion": "Campos dos Goytacazes",
+    "lat": -21.64,
+    "lon": -41.05083,
+    "km": 305,
+    "minutes": 278,
+    "roads": [
+      "RJ-180",
+      "BR-356",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3305109,
+    "name": "São João de Meriti",
+    "slug": "sao-joao-de-meriti",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.80389,
+    "lon": -43.37194,
+    "km": 66,
+    "minutes": 51,
+    "roads": [
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3305133,
+    "name": "São José de Ubá",
+    "slug": "sao-jose-de-uba",
+    "region": "Noroeste Fluminense",
+    "subregion": "Santo Antônio de Pádua",
+    "lat": -21.35778,
+    "lon": -41.94278,
+    "km": 218,
+    "minutes": 258,
+    "roads": [
+      "BR-116",
+      "RJ-186",
+      "BR-393"
+    ]
+  },
+  {
+    "ibge": 3305158,
+    "name": "São José do Vale do Rio Preto",
+    "slug": "sao-jose-do-vale-do-rio-preto",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Serrana",
+    "lat": -22.15083,
+    "lon": -42.92389,
+    "km": 64,
+    "minutes": 83,
+    "roads": [
+      "BR-116",
+      "BR-492"
+    ]
+  },
+  {
+    "ibge": 3305208,
+    "name": "São Pedro da Aldeia",
+    "slug": "sao-pedro-da-aldeia",
+    "region": "Baixadas",
+    "subregion": "Lagos",
+    "lat": -22.83889,
+    "lon": -42.10278,
+    "km": 134,
+    "minutes": 126,
+    "roads": [
+      "RJ-124",
+      "BR-101",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3305307,
+    "name": "São Sebastião do Alto",
+    "slug": "sao-sebastiao-do-alto",
+    "region": "Centro Fluminense",
+    "subregion": "Santa Maria Madalena",
+    "lat": -21.95694,
+    "lon": -42.135,
+    "km": 162,
+    "minutes": 191,
+    "roads": [
+      "RJ-116",
+      "RJ-122",
+      "RJ-176"
+    ]
+  },
+  {
+    "ibge": 3305406,
+    "name": "Sapucaia",
+    "slug": "sapucaia",
+    "region": "Centro Fluminense",
+    "subregion": "Três Rios",
+    "lat": -21.995,
+    "lon": -42.91389,
+    "km": 94,
+    "minutes": 130,
+    "roads": [
+      "BR-116",
+      "BR-492"
+    ]
+  },
+  {
+    "ibge": 3305505,
+    "name": "Saquarema",
+    "slug": "saquarema",
+    "region": "Baixadas",
+    "subregion": "Lagos",
+    "lat": -22.92,
+    "lon": -42.51,
+    "km": 114,
+    "minutes": 120,
+    "roads": [
+      "BR-101",
+      "RJ-124",
+      "BR-493"
+    ]
+  },
+  {
+    "ibge": 3305554,
+    "name": "Seropédica",
+    "slug": "seropedica",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Itaguaí",
+    "lat": -22.74389,
+    "lon": -43.70778,
+    "km": 91,
+    "minutes": 69,
+    "roads": [
+      "BR-493",
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3305604,
+    "name": "Silva Jardim",
+    "slug": "silva-jardim",
+    "region": "Baixadas",
+    "subregion": "Bacia de São João",
+    "lat": -22.65083,
+    "lon": -42.39194,
+    "km": 102,
+    "minutes": 94,
+    "roads": [
+      "BR-101",
+      "BR-493",
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3305703,
+    "name": "Sumidouro",
+    "slug": "sumidouro",
+    "region": "Centro Fluminense",
+    "subregion": "Nova Friburgo",
+    "lat": -22.05,
+    "lon": -42.675,
+    "km": 87,
+    "minutes": 117,
+    "roads": [
+      "BR-116",
+      "RJ-156"
+    ]
+  },
+  {
+    "ibge": 3305752,
+    "name": "Tanguá",
+    "slug": "tangua",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Rio de Janeiro",
+    "lat": -22.73,
+    "lon": -42.71389,
+    "km": 61,
+    "minutes": 59,
+    "roads": [
+      "BR-101",
+      "BR-493",
+      "BR-116"
+    ]
+  },
+  {
+    "ibge": 3305802,
+    "name": "Teresópolis",
+    "slug": "teresopolis",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Serrana",
+    "lat": -22.41194,
+    "lon": -42.96583,
+    "km": 25,
+    "minutes": 39,
+    "roads": []
+  },
+  {
+    "ibge": 3305901,
+    "name": "Trajano de Moraes",
+    "slug": "trajano-de-moraes",
+    "region": "Centro Fluminense",
+    "subregion": "Santa Maria Madalena",
+    "lat": -22.06278,
+    "lon": -42.06583,
+    "km": 151,
+    "minutes": 185,
+    "roads": [
+      "RJ-116",
+      "RJ-122",
+      "RJ-146"
+    ]
+  },
+  {
+    "ibge": 3306008,
+    "name": "Três Rios",
+    "slug": "tres-rios",
+    "region": "Centro Fluminense",
+    "subregion": "Três Rios",
+    "lat": -22.11694,
+    "lon": -43.20889,
+    "km": 90,
+    "minutes": 118,
+    "roads": [
+      "BR-040",
+      "BR-393",
+      "BR-492"
+    ]
+  },
+  {
+    "ibge": 3306107,
+    "name": "Valença",
+    "slug": "valenca",
+    "region": "Sul Fluminense",
+    "subregion": "Barra do Piraí",
+    "lat": -22.24583,
+    "lon": -43.7,
+    "km": 166,
+    "minutes": 148,
+    "roads": [
+      "BR-116",
+      "BR-493",
+      "RJ-127"
+    ]
+  },
+  {
+    "ibge": 3306156,
+    "name": "Varre-Sai",
+    "slug": "varre-sai",
+    "region": "Noroeste Fluminense",
+    "subregion": "Itaperuna",
+    "lat": -20.93083,
+    "lon": -41.86889,
+    "km": 289,
+    "minutes": 337,
+    "roads": [
+      "BR-116",
+      "BR-393",
+      "RJ-214"
+    ]
+  },
+  {
+    "ibge": 3306206,
+    "name": "Vassouras",
+    "slug": "vassouras",
+    "region": "Metropolitana do Rio de Janeiro",
+    "subregion": "Vassouras",
+    "lat": -22.40389,
+    "lon": -43.66278,
+    "km": 132,
+    "minutes": 115,
+    "roads": [
+      "BR-116",
+      "BR-493",
+      "RJ-127"
+    ]
+  },
+  {
+    "ibge": 3306305,
+    "name": "Volta Redonda",
+    "slug": "volta-redonda",
+    "region": "Sul Fluminense",
+    "subregion": "Vale do Paraíba Fluminense",
+    "lat": -22.52306,
+    "lon": -44.10417,
+    "km": 156,
+    "minutes": 130,
+    "roads": [
+      "BR-116",
+      "BR-493",
+      "BR-393"
+    ]
+  }
+]

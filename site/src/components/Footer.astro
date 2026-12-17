@@ -1,0 +1,178 @@
+---
+import { cityPath, citiesByRegion } from "../content/cities";
+import { services } from "../content/services";
+import { hoursRange, postalAddress, siteConfig } from "../content/site";
+
+const regions = citiesByRegion();
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="footer__inner">
+    <div class="footer__top">
+      <div class="footer__nap">
+        <a class="footer__brand" href="/">
+          <img src="/icon.png" alt="" width="44" height="44" loading="lazy" />
+          <span>mega vet <em>&amp;</em> pet</span>
+        </a>
+        <p>{postalAddress()}</p>
+        {
+          siteConfig.openingHours.map((item) => (
+            <p>
+              {item.label}: {hoursRange(item)}
+            </p>
+          ))
+        }
+        <p>
+          <a href={siteConfig.whatsappUrl ?? "#"} rel="noopener noreferrer" target="_blank">
+            WhatsApp {siteConfig.whatsappDisplay}
+          </a>
+          ·
+          <a href={siteConfig.instagramUrl} rel="noopener noreferrer" target="_blank">
+            {siteConfig.instagramHandle}
+          </a>
+        </p>
+      </div>
+      <nav class="footer__services" aria-label="Serviços">
+        <p class="footer__title">Serviços</p>
+        <ul>
+          {
+            services.map((service) => (
+              <li>
+                <a href={`/servicos/${service.slug}/`}>{service.title}</a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+    </div>
+
+    <nav class="footer__cities" aria-labelledby="footer-cities-title">
+      <p class="footer__title" id="footer-cities-title">
+        <a href="/veterinario/">Atendemos tutores de todo o estado do Rio de Janeiro</a>
+      </p>
+      <div class="footer__regions">
+        {
+          regions.map((group) => (
+            <div>
+              <p class="footer__region">{group.region}</p>
+              <ul>
+                {group.cities.map((city) => (
+                  <li>
+                    <a href={cityPath(city)}>Veterinário {city.name}</a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </nav>
+
+    <p class="footer__legal">
+      © {year} {siteConfig.legalName} · CNPJ {siteConfig.cnpj}
+    </p>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    background: var(--brand-ink);
+    color: color-mix(in srgb, var(--brand-cream) 78%, transparent);
+    padding: 3.5rem var(--space) 6rem;
+    font-size: 0.95rem;
+  }
+
+  .footer__inner {
+    width: min(100%, var(--max));
+    margin-inline: auto;
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  .footer a {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .footer a:hover {
+    color: #fff;
+    text-decoration: underline;
+  }
+
+  .footer p {
+    margin: 0.2rem 0;
+  }
+
+  .footer__top {
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (min-width: 800px) {
+    .footer__top {
+      grid-template-columns: 1.2fr 1fr;
+    }
+  }
+
+  .footer__brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    margin-bottom: 0.8rem;
+    color: #fff !important;
+    font-weight: 700;
+    font-size: 1.25rem;
+  }
+
+  .footer__brand img {
+    border-radius: 0.75rem;
+  }
+
+  .footer__brand em {
+    font-style: normal;
+    color: var(--brand-sage);
+  }
+
+  .footer__title {
+    margin-bottom: 0.8rem !important;
+    font-weight: 700;
+    color: #fff;
+  }
+
+  .footer ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+
+  .footer__services li {
+    margin: 0.25rem 0;
+  }
+
+  .footer__regions {
+    display: grid;
+    gap: 1.5rem;
+    grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+    font-size: 0.86rem;
+  }
+
+  .footer__region {
+    margin-bottom: 0.45rem !important;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--brand-mist);
+  }
+
+  .footer__regions li {
+    margin: 0.15rem 0;
+  }
+
+  .footer__legal {
+    padding-top: 1.5rem;
+    border-top: 1px solid color-mix(in srgb, #fff 14%, transparent);
+    font-size: 0.85rem;
+  }
+</style>

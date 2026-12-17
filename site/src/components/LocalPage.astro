@@ -1,0 +1,409 @@
+---
+/**
+ * Shared template for the local SEO pages: one city (/veterinario/<cidade>/),
+ * one service (/servicos/<servico>/) and one service for one city
+ * (/servicos/<servico>/<cidade>/). Each page passes its own copy; the trip
+ * facts and the route map come from the city data, so no two pages match.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import Footer from "./Footer.astro";
+import SiteHeader from "./SiteHeader.astro";
+import type { City, LocalCopy } from "../content/cities";
+import { formatDuration, tier } from "../content/cities";
+import type { Service } from "../content/services";
+import {
+  breadcrumbLd,
+  businessLd,
+  faqLd,
+  mapsDirectionsUrl,
+  mapsEmbedUrl,
+  mapsRouteEmbedUrl,
+  siteConfig,
+  whatsappLink,
+} from "../content/site";
+
+export type LinkCard = { title: string; href: string; text?: string };
+
+interface Props {
+  copy: LocalCopy;
+  canonicalPath: string;
+  trail: Array<[string, string]>;
+  city?: City;
+  service?: Service;
+  serviceLinks: LinkCard[];
+  related: { heading: string; links: LinkCard[] };
+}
+
+const { copy, canonicalPath, trail, city, service, serviceLinks, related } = Astro.props;
+
+const away = city && tier(city) !== "home";
+const origin = away ? `${city.name}, RJ` : undefined;
+const mapSrc = origin ? mapsRouteEmbedUrl(origin) : mapsEmbedUrl();
+const directions = mapsDirectionsUrl(origin);
+const schedule = whatsappLink(copy.whatsappText);
+const areaServed = city && away ? [siteConfig.city, city.name] : [siteConfig.city];
+
+const jsonLd = [businessLd(areaServed), faqLd(copy.faqs), breadcrumbLd(trail)];
+---
+
+<BaseLayout title={copy.title} description={copy.description} canonicalPath={canonicalPath} jsonLd={jsonLd}>
+  <SiteHeader />
+  <main>
+    <header class="local-hero">
+      <div class="section local-hero__inner">
+        <ol class="breadcrumbs">
+          {
+            trail.map(([label, path], index) =>
+              index === trail.length - 1 ? (
+                <li aria-current="page">{label}</li>
+              ) : (
+                <li>
+                  <a href={path}>{label}</a>
+                </li>
+              ),
+            )
+          }
+        </ol>
+        <p class="section__eyebrow">
+          {city ? `${city.subregion} · ${city.region}` : "Mega Vet e Pet · Guapimirim / RJ"}
+        </p>
+        <h1>{copy.h1}</h1>
+        <p class="local-hero__lede">{copy.lede}</p>
+        <div class="local-hero__actions">
+          {
+            schedule && (
+              <a class="btn" href={schedule} rel="noopener noreferrer" target="_blank">
+                Agendar pelo WhatsApp
+              </a>
+            )
+          }
+          <a class="btn btn-ghost" href={directions} rel="noopener noreferrer" target="_blank">
+            {away ? `Rota ${city.name === "Rio de Janeiro" ? "do" : "de"} ${city.name}` : "Abrir no Google Maps"}
+          </a>
+        </div>
+        {
+          away && (
+            <dl class="local-facts">
+              <div>
+                <dt>Distância</dt>
+                <dd>{city.km} km</dd>
+              </div>
+              <div>
+                <dt>De carro</dt>
+                <dd>~{formatDuration(city.minutes)}</dd>
+              </div>
+              {city.roads.length > 0 && (
+                <div>
+                  <dt>Principal acesso</dt>
+                  <dd>{city.roads.slice(0, 2).join(" e ")}</dd>
+                </div>
+              )}
+              <div>
+                <dt>Atendimento</dt>
+                <dd>Seg a sáb</dd>
+              </div>
+            </dl>
+          )
+        }
+      </div>
+    </header>
+
+    <section class="section local-body">
+      <div class="local-body__text">
+        <h2>{copy.tierHeading}</h2>
+        {copy.tierText.map((paragraph) => <p>{paragraph}</p>)}
+        {
+          service && (
+            <>
+              <ul class="local-bullets">
+                {service.bullets.map((item) => (
+                  <li>{item}</li>
+                ))}
+              </ul>
+              <p class="local-team">
+                <strong>Quem atende:</strong> {service.team}.
+              </p>
+            </>
+          )
+        }
+        <p class="local-address">
+          <strong>Endereço:</strong> {siteConfig.streetAddress}, {siteConfig.neighborhood}, {siteConfig.city} / {siteConfig.state}
+          · CEP {siteConfig.postalCode}
+        </p>
+        {
+          away && (
+            <p class="local-note">
+              Tempo estimado sem trânsito, da sede de {city.name} até a clínica. Confira a rota no mapa antes
+              de sair.
+            </p>
+          )
+        }
+      </div>
+      <div class="local-map">
+        <iframe
+          src={mapSrc}
+          title={away ? `Rota de ${city.name} até a Mega Vet e Pet` : "Mapa da Mega Vet e Pet em Parada Modelo"}
+          loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          allowfullscreen
+        ></iframe>
+      </div>
+    </section>
+
+    <div class="band-mint">
+      <section class="section" aria-labelledby="local-services-title">
+        <p class="section__eyebrow">Na clínica</p>
+        <h2 id="local-services-title">O que o seu pet encontra aqui</h2>
+        <ul class="local-cards">
+          {
+            serviceLinks.map((link) => (
+              <li class="card">
+                <a href={link.href}>
+                  <h3>{link.title}</h3>
+                  {link.text && <p>{link.text}</p>}
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </section>
+    </div>
+
+    <section class="section local-faq" aria-labelledby="local-faq-title">
+      <p class="section__eyebrow">Dúvidas</p>
+      <h2 id="local-faq-title">Perguntas frequentes</h2>
+      {
+        copy.faqs.map((item) => (
+          <details>
+            <summary>{item.question}</summary>
+            <p>{item.answer}</p>
+          </details>
+        ))
+      }
+    </section>
+
+    <section class="section local-related" aria-labelledby="local-related-title">
+      <h2 id="local-related-title">{related.heading}</h2>
+      <ul>
+        {
+          related.links.map((link) => (
+            <li>
+              <a href={link.href}>{link.title}</a>
+            </li>
+          ))
+        }
+      </ul>
+    </section>
+  </main>
+  <Footer />
+  {
+    schedule && (
+      <a
+        class="wa-float"
+        href={schedule}
+        rel="noopener noreferrer"
+        target="_blank"
+        aria-label={`WhatsApp ${siteConfig.whatsappDisplay}`}
+      >
+        WhatsApp
+        <span>{siteConfig.whatsappDisplay}</span>
+      </a>
+    )
+  }
+</BaseLayout>
+
+<style>
+  .local-hero {
+    background:
+      radial-gradient(60% 80% at 100% 0%, var(--brand-mint) 0%, transparent 70%),
+      var(--brand-cream);
+  }
+
+  .local-hero__inner {
+    padding-bottom: clamp(2rem, 5vw, 3rem);
+  }
+
+  .local-hero h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(2.1rem, 5vw, 3.4rem);
+    max-width: 20ch;
+  }
+
+  .local-hero__lede {
+    margin: 0 0 1.6rem;
+    max-width: 42rem;
+    font-size: 1.15rem;
+    color: var(--color-muted);
+  }
+
+  .local-hero__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  .local-facts {
+    margin: 2rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
+    gap: 0.75rem;
+    max-width: 46rem;
+  }
+
+  .local-facts div {
+    padding: 0.9rem 1.1rem;
+    border-radius: var(--radius);
+    background: #fff;
+    box-shadow: var(--shadow);
+  }
+
+  .local-facts dt {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--brand-sage);
+  }
+
+  .local-facts dd {
+    margin: 0.15rem 0 0;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--brand-ink);
+  }
+
+  .local-body {
+    display: grid;
+    gap: 2rem;
+  }
+
+  @media (min-width: 900px) {
+    .local-body {
+      grid-template-columns: 1fr 1fr;
+      align-items: start;
+    }
+  }
+
+  .local-body h2 {
+    font-size: clamp(1.6rem, 3vw, 2.1rem);
+  }
+
+  .local-body__text p {
+    color: var(--color-muted);
+  }
+
+  .local-bullets {
+    margin: 1rem 0;
+    padding-left: 1.2rem;
+  }
+
+  .local-bullets li {
+    margin: 0.3rem 0;
+  }
+
+  .local-bullets li::marker {
+    color: var(--brand-green);
+  }
+
+  .local-team,
+  .local-address {
+    color: var(--brand-ink) !important;
+  }
+
+  .local-note {
+    font-size: 0.88rem;
+  }
+
+  .local-map {
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--brand-mint);
+    box-shadow: var(--shadow);
+  }
+
+  .local-map iframe {
+    display: block;
+    width: 100%;
+    height: 24rem;
+    border: 0;
+  }
+
+  .local-cards {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr));
+  }
+
+  .local-cards a {
+    display: block;
+    height: 100%;
+    padding: 1.3rem 1.4rem;
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .local-cards h3 {
+    margin: 0 0 0.35rem;
+    font-size: 1.1rem;
+  }
+
+  .local-cards a:hover h3 {
+    color: var(--brand-green);
+  }
+
+  .local-cards p {
+    margin: 0;
+    font-size: 0.95rem;
+    color: var(--color-muted);
+  }
+
+  .local-faq details {
+    max-width: 46rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--brand-ink) 12%, transparent);
+  }
+
+  .local-faq summary {
+    cursor: pointer;
+    font-weight: 700;
+  }
+
+  .local-faq details p {
+    margin: 0.6rem 0 0;
+    color: var(--color-muted);
+  }
+
+  .local-related {
+    padding-top: 0;
+  }
+
+  .local-related h2 {
+    font-size: 1.35rem;
+  }
+
+  .local-related ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .local-related a {
+    display: inline-block;
+    padding: 0.45rem 0.95rem;
+    border-radius: 999px;
+    background: var(--brand-mint);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+  }
+
+  .local-related a:hover {
+    background: var(--brand-mist);
+  }
+</style>

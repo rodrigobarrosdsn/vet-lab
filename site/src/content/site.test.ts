@@ -15,7 +15,7 @@ describe("siteConfig", () => {
   it("records the opening day and the published address", () => {
     expect(siteConfig.openedOn).toBe("2026-12-14");
     expect(postalAddress()).toBe(
-      "Rua Olímpio Pereira, 181 — casa 1, Parada Modelo, Guapimirim - RJ, 25943-563",
+      "Rua Olímpio Pereira, 181 — casa 01, Parada Modelo, Guapimirim - RJ, 25943-563",
     );
   });
 
@@ -42,19 +42,35 @@ describe("siteConfig", () => {
     expect(siteConfig.city).toBe("Guapimirim");
   });
 
-  it("services has at least 3 entries", () => {
-    expect(siteConfig.services.length).toBeGreaterThanOrEqual(3);
-  });
-
-  it("team includes Carol Blenda Julia", () => {
+  it("team lists the three partners by full name", () => {
     const names = siteConfig.team.map((member) => member.name);
-    expect(names).toEqual(expect.arrayContaining(["Carol", "Blenda", "Julia"]));
+    expect(names).toEqual(["Blenda Oliveira", "Caroline Freitas", "Julia Muniz"]);
   });
 
-  it("services blurbs are non-empty strings", () => {
-    for (const service of siteConfig.services) {
-      expect(service.blurb.trim().length).toBeGreaterThan(0);
+  it("shows the CRMV the clinic published for each practicing vet", () => {
+    const credentials = Object.fromEntries(
+      siteConfig.team.map((member) => [member.name, member.credential]),
+    );
+    expect(credentials["Blenda Oliveira"]).toContain("CRMV-RJ 18634");
+    expect(credentials["Caroline Freitas"]).toContain("CRMV-RJ 15089");
+  });
+
+  it("uses the vet title only next to a CRMV number", () => {
+    for (const member of siteConfig.team) {
+      if (/veterinári/i.test(member.credential)) {
+        expect(member.credential, member.name).toMatch(/CRMV-RJ \d+/);
+      }
     }
+  });
+
+  it("says emergencies are seen only in opening hours, not 24 hours", () => {
+    const emergency = siteConfig.faqs.find((faq) => /emergência/i.test(faq.question));
+    expect(emergency?.answer).toContain("não é 24 horas");
+  });
+
+  it("does not take infectious cases into the ward without isolation", () => {
+    const answers = siteConfig.faqs.map((faq) => faq.answer).join(" ");
+    expect(answers).toContain("não tem isolamento");
   });
 
   it("faqs has at least 4 entries", () => {

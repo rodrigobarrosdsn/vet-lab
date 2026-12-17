@@ -4,14 +4,18 @@ import SiteHeader from "../components/SiteHeader.astro";
 import Hero from "../components/Hero.astro";
 import Differentials from "../components/Differentials.astro";
 import Services from "../components/Services.astro";
-import Gallery from "../components/Gallery.astro";
 import About from "../components/About.astro";
 import Location from "../components/Location.astro";
 import Faq from "../components/Faq.astro";
 import BlogTeaser from "../components/BlogTeaser.astro";
 import InstagramBand from "../components/InstagramBand.astro";
 import Contact from "../components/Contact.astro";
+import Footer from "../components/Footer.astro";
+import Referral from "../components/Referral.astro";
 import { siteConfig, whatsappLink } from "../content/site";
+import { citiesByTrip, cityPath, formatDuration } from "../content/cities";
+
+const nearby = citiesByTrip().slice(0, 12);
 
 const floatHref = whatsappLink(
   "Olá! Vim pelo site da Mega Vet e Pet.",
@@ -24,14 +28,38 @@ const floatHref = whatsappLink(
   <main>
     <Differentials />
     <Services />
-    <Gallery />
     <About />
     <Location />
+    <section class="section cities" aria-labelledby="cidades-title">
+      <p class="section__eyebrow">Cidades atendidas</p>
+      <h2 id="cidades-title">Tutores de todo o estado do Rio</h2>
+      <p class="lead">
+        Parada Modelo fica na BR-116, entre a Baixada e a Serra. Veja a distância e a rota a partir da
+        sua cidade.
+      </p>
+      <ul class="cities__list">
+        {
+          nearby.map((city) => (
+            <li>
+              <a href={cityPath(city)}>
+                Veterinário {city.name}
+                <span>{city.slug === "guapimirim" ? "aqui" : `~${formatDuration(city.minutes)}`}</span>
+              </a>
+            </li>
+          ))
+        }
+        <li>
+          <a class="cities__all" href="/veterinario/">Ver as 92 cidades</a>
+        </li>
+      </ul>
+    </section>
+    <Referral />
+    <InstagramBand />
     <Faq />
     <BlogTeaser />
-    <InstagramBand />
     <Contact />
   </main>
+  <Footer />
   {
     floatHref && (
       <a
@@ -47,3 +75,37 @@ const floatHref = whatsappLink(
     )
   }
 </BaseLayout>
+
+<style>
+  .cities__list {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .cities__list a {
+    display: inline-flex;
+    gap: 0.5rem;
+    align-items: baseline;
+    padding: 0.5rem 1rem;
+    border-radius: 999px;
+    background: #fff;
+    box-shadow: var(--shadow);
+    text-decoration: none;
+    font-weight: 500;
+  }
+
+  .cities__list span {
+    font-size: 0.85rem;
+    color: var(--color-muted);
+  }
+
+  .cities__list .cities__all {
+    background: var(--brand-green);
+    color: #fff;
+    font-weight: 700;
+  }
+</style>

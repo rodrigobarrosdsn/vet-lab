@@ -21,4 +21,11 @@ export const FORBIDDEN_PUBLIC_PHRASES: readonly string[] = [
   "lista de abertura",
   "aviso de abertura",
   "em implantação",
+  // Master context v3 (2026-12-14): no ICU claim without the structure and team for it,
+  // and the clinic is not open 24 hours.
+  "unidade de terapia intensiva",
+  "atendimento 24h",
+  "24 horas por dia",
+  // "Cat friendly" reads as the ISFM/AAFP certification, which the clinic does not hold.
+  "cat friendly",
 ];

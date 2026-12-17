@@ -1,25 +1,46 @@
 ---
+import { Picture } from "astro:assets";
+import blenda from "../assets/equipe/blenda.jpg";
+import caroline from "../assets/equipe/caroline.jpg";
+import julia from "../assets/equipe/julia.jpg";
 import { siteConfig } from "../content/site";
+
+const photos = { blenda, caroline, julia };
 ---
 
-<section class="section about" id="equipe" aria-labelledby="equipe-title">
-  <p class="section__eyebrow">Equipe</p>
-  <h2 id="equipe-title">Três sócias, um padrão de cuidado</h2>
-  <p class="lead">
-    Conheça as sócias e o papel de cada uma no cuidado do seu pet.
-  </p>
-  <ul class="about__list">
-    {
-      siteConfig.team.map((member) => (
-        <li>
-          <h3>{member.name}</h3>
-          <p class="about__role">{member.role}</p>
-          <p>{member.focus}</p>
-        </li>
-      ))
-    }
-  </ul>
-</section>
+<div class="band-mint">
+  <section class="section about" id="equipe" aria-labelledby="equipe-title">
+    <p class="section__eyebrow">As mãos que vão cuidar do seu pet</p>
+    <h2 id="equipe-title">Três sócias, um padrão de cuidado</h2>
+    <p class="lead">
+      A Mega Vet e Pet é de três mulheres, todas sócias-proprietárias. Quando o seu pet entrar
+      aqui, são essas mãos que vão recebê-lo.
+    </p>
+    <ul class="about__list">
+      {
+        siteConfig.team.map((member) => (
+          <li class="card">
+            <Picture
+              src={photos[member.photo]}
+              alt={member.photoAlt}
+              widths={[360, 540, 720]}
+              sizes="(min-width: 900px) 22rem, 92vw"
+              formats={["avif", "webp"]}
+              class="about__photo"
+            />
+            <div class="about__body">
+              <p class="about__tag">Sócia-proprietária</p>
+              <h3>{member.name}</h3>
+              <p class="about__cred">{member.credential}</p>
+              <p class="about__role">{member.role}</p>
+              <p>{member.focus}</p>
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</div>
 
 <style>
   .about__list {
@@ -27,33 +48,57 @@ import { siteConfig } from "../content/site";
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1.5rem;
+    gap: 1.25rem;
   }
 
-  @media (min-width: 800px) {
+  @media (min-width: 900px) {
     .about__list {
       grid-template-columns: repeat(3, 1fr);
-      gap: 2rem;
     }
   }
 
   .about__list li {
-    padding-top: 1rem;
-    border-top: 2px solid color-mix(in srgb, var(--color-slate) 14%, transparent);
+    overflow: hidden;
   }
 
-  .about__list h3 {
+  .about__list :global(.about__photo) {
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    object-fit: cover;
+    object-position: 50% 30%;
+  }
+
+  .about__body {
+    padding: 1.3rem 1.4rem 1.6rem;
+  }
+
+  .about__tag {
     margin: 0 0 0.3rem;
-    font-size: 1.55rem;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--brand-sage);
+  }
+
+  .about__body h3 {
+    margin: 0;
+    font-size: 1.4rem;
+  }
+
+  .about__cred {
+    margin: 0.2rem 0 0.7rem;
+    font-size: 0.88rem;
+    color: var(--color-muted);
   }
 
   .about__role {
-    margin: 0 0 0.65rem;
+    margin: 0 0 0.4rem;
     font-weight: 700;
-    color: var(--color-green);
+    color: var(--brand-green);
   }
 
-  .about__list p:last-child {
+  .about__body p:last-child {
     margin: 0;
     color: var(--color-muted);
   }

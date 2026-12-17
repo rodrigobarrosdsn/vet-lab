@@ -1,26 +1,33 @@
 ---
-import { siteConfig, whatsappLink } from "../content/site";
+import { services } from "../content/services";
+import { whatsappLink } from "../content/site";
 ---
 
 <section class="section services" id="servicos" aria-labelledby="servicos-title">
-  <p class="section__eyebrow">Serviços</p>
-  <h2 id="servicos-title">Do check-up à cirurgia — com conversa clara no WhatsApp</h2>
+  <p class="section__eyebrow">O que o seu pet encontra aqui</p>
+  <h2 id="servicos-title">Tudo o que o seu pet precisa, em um só lugar</h2>
   <p class="lead">
-    Cada serviço abre o WhatsApp com uma mensagem pronta — para tirar dúvida ou agendar.
+    Clínica médica, cirurgia com anestesista dedicada e internação. Com hora marcada, especialistas parceiros
+    atendem aqui mesmo: raio-X, ultrassom, cardiologia, dermatologia, nefrologia e outras áreas.
   </p>
   <ul class="services__list">
     {
-      siteConfig.services.map((service) => {
+      services.map((service) => {
         const href = whatsappLink(service.whatsappText);
         return (
-          <li>
-            <h3>{service.title}</h3>
-            <p>{service.blurb}</p>
-            {href && (
-              <a href={href} rel="noopener noreferrer" target="_blank">
-                Perguntar no WhatsApp
-              </a>
-            )}
+          <li class="card">
+            <h3>
+              <a href={`/servicos/${service.slug}/`}>{service.title}</a>
+            </h3>
+            <p>{service.lead}</p>
+            <div class="services__links">
+              <a href={`/servicos/${service.slug}/`}>Saiba mais</a>
+              {href && (
+                <a href={href} rel="noopener noreferrer" target="_blank">
+                  Agendar
+                </a>
+              )}
+            </div>
           </li>
         );
       })
@@ -34,43 +41,60 @@ import { siteConfig, whatsappLink } from "../content/site";
     margin: 0;
     padding: 0;
     display: grid;
-    gap: 1.25rem;
+    gap: 1rem;
   }
 
-  @media (min-width: 720px) {
+  @media (min-width: 700px) {
     .services__list {
       grid-template-columns: repeat(2, 1fr);
-      gap: 1.5rem 1.75rem;
     }
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: 1000px) {
     .services__list {
       grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
     }
   }
 
   .services__list li {
-    padding: 1.25rem 0 0;
-    border-top: 2px solid color-mix(in srgb, var(--color-green) 32%, transparent);
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
   }
 
   .services__list h3 {
-    margin: 0 0 0.45rem;
-    font-size: 1.28rem;
+    margin: 0 0 0.5rem;
+    font-size: 1.2rem;
   }
 
-  .services__list p {
-    margin: 0 0 0.85rem;
-    color: var(--color-muted);
-  }
-
-  .services__list a {
-    font-weight: 700;
+  .services__list h3 a {
+    color: inherit;
     text-decoration: none;
   }
 
-  .services__list a:hover {
+  .services__list h3 a:hover {
+    color: var(--brand-green);
+  }
+
+  .services__list p {
+    margin: 0 0 1.1rem;
+    color: var(--color-muted);
+    flex: 1;
+  }
+
+  .services__links {
+    display: flex;
+    gap: 1.2rem;
+    font-weight: 700;
+    font-size: 0.95rem;
+  }
+
+  .services__links a {
+    text-decoration: none;
+  }
+
+  .services__links a:hover {
     text-decoration: underline;
   }
 </style>

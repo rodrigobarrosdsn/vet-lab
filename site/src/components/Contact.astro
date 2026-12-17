@@ -16,7 +16,7 @@ const address = postalAddress();
 
 <section class="section contact" id="contato" aria-labelledby="contato-title">
   <p class="section__eyebrow">Contato</p>
-  <h2 id="contato-title">Fale com a Mega Vet agora</h2>
+  <h2 id="contato-title">Vamos cuidar do seu pet?</h2>
   <p class="lead">
     Agende pelo WhatsApp ou fale com a gente pelo Instagram. Respondemos por lá.
   </p>
@@ -54,29 +54,6 @@ const address = postalAddress();
   </div>
 </section>
 
-<footer class="footer">
-  <div class="footer__inner">
-    <div>
-      <p class="footer__brand">{siteConfig.brand}</p>
-      <p>{siteConfig.legalName}</p>
-      <p>CNPJ {siteConfig.cnpj}</p>
-      <p>{address}</p>
-      {
-        siteConfig.openingHours.map((item) => (
-          <p>{item.label}: {hoursRange(item)}</p>
-        ))
-      }
-    </div>
-    <div class="footer__links">
-      <a href={siteConfig.instagramUrl} rel="noopener noreferrer" target="_blank">
-        {siteConfig.instagramHandle}
-      </a>
-      <a href={`https://wa.me/5521985115209`} rel="noopener noreferrer" target="_blank">
-        WhatsApp {siteConfig.whatsappDisplay}
-      </a>
-    </div>
-  </div>
-</footer>
 
 <style>
   .contact__grid {
@@ -116,53 +93,5 @@ const address = postalAddress();
     flex-direction: column;
     gap: 0.75rem;
     align-items: stretch;
-  }
-
-  .footer {
-    border-top: 1px solid color-mix(in srgb, var(--color-slate) 12%, transparent);
-    padding: 2rem var(--space) 5.5rem;
-    background: color-mix(in srgb, #fff 55%, transparent);
-  }
-
-  .footer__inner {
-    width: min(100%, var(--max));
-    margin-inline: auto;
-    display: grid;
-    gap: 1rem;
-  }
-
-  @media (min-width: 800px) {
-    .footer__inner {
-      grid-template-columns: 1fr 1fr;
-      justify-content: space-between;
-    }
-  }
-
-  .footer p {
-    margin: 0.15rem 0;
-    color: var(--color-muted);
-    font-size: 0.95rem;
-  }
-
-  .footer__brand {
-    font-family: var(--font-display);
-    font-size: 1.2rem;
-    color: var(--color-slate) !important;
-  }
-
-  .footer__links {
-    display: flex;
-    flex-direction: column;
-    gap: 0.45rem;
-    align-items: flex-start;
-  }
-
-  .footer__links a {
-    font-weight: 700;
-    text-decoration: none;
-  }
-
-  .footer__links a:hover {
-    text-decoration: underline;
   }
 </style>

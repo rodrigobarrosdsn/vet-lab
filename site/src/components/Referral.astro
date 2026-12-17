@@ -1,0 +1,85 @@
+---
+import { whatsappLink } from "../content/site";
+
+// B2B referral flow and tagline from the master context v3, §10.
+const steps = [
+  "Notícias depois do procedimento e na hora de qualquer intercorrência",
+  "Relatório com os exames e relatório de alta",
+  "Na alta, o tutor é orientado a voltar para o seu acompanhamento",
+];
+
+const href = whatsappLink("Olá! Sou veterinário(a) e quero encaminhar um paciente para a Mega Vet e Pet.");
+---
+
+<section class="section referral" id="encaminhamento" aria-labelledby="referral-title">
+  <div class="referral__box card">
+    <div>
+      <p class="section__eyebrow">Para colegas veterinários</p>
+      <h2 id="referral-title">Você encaminha. Nós cuidamos. O paciente volta para você.</h2>
+      <p class="lead">
+        Cirurgia com anestesista dedicada e internação para o seu paciente, com você informado do
+        começo ao fim.
+      </p>
+      {
+        href && (
+          <a class="btn" href={href} rel="noopener noreferrer" target="_blank">
+            Encaminhar um paciente
+          </a>
+        )
+      }
+    </div>
+    <ol class="referral__steps">
+      {steps.map((step) => <li>{step}</li>)}
+    </ol>
+  </div>
+</section>
+
+<style>
+  .referral__box {
+    display: grid;
+    gap: 2rem;
+    padding: clamp(1.6rem, 4vw, 2.6rem);
+    align-items: center;
+  }
+
+  @media (min-width: 900px) {
+    .referral__box {
+      grid-template-columns: 1.2fr 1fr;
+      gap: 3rem;
+    }
+  }
+
+  .referral__box h2 {
+    max-width: 22ch;
+  }
+
+  .referral__steps {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: step;
+    display: grid;
+    gap: 0.9rem;
+  }
+
+  .referral__steps li {
+    counter-increment: step;
+    display: grid;
+    grid-template-columns: 2.2rem 1fr;
+    gap: 0.8rem;
+    align-items: center;
+    font-weight: 500;
+  }
+
+  .referral__steps li::before {
+    content: counter(step);
+    display: grid;
+    place-items: center;
+    width: 2.2rem;
+    height: 2.2rem;
+    border-radius: 50%;
+    background: var(--brand-mint);
+    color: var(--brand-deep);
+    font-weight: 700;
+  }
+</style>

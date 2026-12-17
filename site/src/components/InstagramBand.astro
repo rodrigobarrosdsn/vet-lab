@@ -1,57 +1,100 @@
 ---
+import { Picture } from "astro:assets";
+import abertura from "../assets/instagram/abertura.jpg";
+import equipe from "../assets/instagram/equipe.jpg";
+import gatos from "../assets/instagram/gatos.jpg";
+import onde from "../assets/instagram/onde.jpg";
+import vemai from "../assets/instagram/vemai.jpg";
 import { siteConfig } from "../content/site";
+
+/** Carousel covers from @megavetpet, newest first. */
+const posts = [
+  { image: onde, href: "https://www.instagram.com/p/DhBD1SPDmIf/", alt: "Post: A Mega Vet e Pet é logo ali, em Parada Modelo" },
+  { image: equipe, href: "https://www.instagram.com/p/Dg74QpSFody/", alt: "Post: As mãos que vão cuidar do seu pet" },
+  { image: abertura, href: "https://www.instagram.com/p/Dg0pWSulvBo/", alt: "Post: Segunda-feira, a gente abre as portas" },
+  { image: gatos, href: "https://www.instagram.com/p/DgyEjwqjBay/", alt: "Post: Por que aqui cães e gatos têm consultórios separados?" },
+  { image: vemai, href: "https://www.instagram.com/p/Dgs69GUjGn6/", alt: "Post: Vem aí a Mega Vet e Pet" },
+];
 ---
 
-<section class="band" aria-labelledby="ig-title">
-  <div class="band__inner">
+<section class="section insta" aria-labelledby="ig-title">
+  <div class="insta__head">
     <div>
       <p class="section__eyebrow">Instagram</p>
       <h2 id="ig-title">O dia a dia da clínica em {siteConfig.instagramHandle}</h2>
-      <p>
-        Equipe, dicas de cuidado e novidades no Instagram — e o WhatsApp do site para agendar.
-      </p>
     </div>
-    <a class="btn btn-light" href={siteConfig.instagramUrl} rel="noopener noreferrer" target="_blank">
-      Abrir Instagram
+    <a class="btn btn-ghost" href={siteConfig.instagramUrl} rel="noopener noreferrer" target="_blank">
+      Seguir no Instagram
     </a>
   </div>
+  <ul class="insta__grid">
+    {
+      posts.map((post) => (
+        <li>
+          <a href={post.href} rel="noopener noreferrer" target="_blank">
+            <Picture
+              src={post.image}
+              alt={post.alt}
+              widths={[240, 360, 540]}
+              sizes="(min-width: 1000px) 13rem, 45vw"
+              formats={["avif", "webp"]}
+            />
+          </a>
+        </li>
+      ))
+    }
+  </ul>
 </section>
 
 <style>
-  .band {
-    background:
-      linear-gradient(120deg, #0b3f30 0%, #165c45 55%, #1a7a58 100%);
-    color: #f4faf7;
+  .insta__head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: end;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+    margin-bottom: 1.8rem;
   }
 
-  .band__inner {
-    width: min(100% - 2 * var(--space), var(--max));
-    margin-inline: auto;
-    padding-block: clamp(2.5rem, 7vw, 4rem);
+  .insta__head h2 {
+    margin-bottom: 0;
+  }
+
+  .insta__grid {
+    list-style: none;
+    margin: 0;
+    padding: 0;
     display: grid;
-    gap: 1.5rem;
-    align-items: center;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem;
   }
 
-  @media (min-width: 800px) {
-    .band__inner {
-      grid-template-columns: 1fr auto;
+  @media (min-width: 700px) {
+    .insta__grid {
+      grid-template-columns: repeat(3, 1fr);
     }
   }
 
-  .band .section__eyebrow {
-    color: var(--color-gold);
+  @media (min-width: 1000px) {
+    .insta__grid {
+      grid-template-columns: repeat(5, 1fr);
+    }
   }
 
-  .band h2 {
-    margin: 0 0 0.65rem;
-    color: #fff;
-    font-size: clamp(1.6rem, 3.5vw, 2.2rem);
+  .insta__grid a {
+    display: block;
+    overflow: hidden;
+    border-radius: var(--radius);
+    transition: transform 200ms ease;
   }
 
-  .band p {
-    margin: 0;
-    max-width: 38rem;
-    color: color-mix(in srgb, #fff 80%, transparent);
+  .insta__grid a:hover {
+    transform: translateY(-3px);
+  }
+
+  .insta__grid :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
   }
 </style>
