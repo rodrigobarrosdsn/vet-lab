@@ -3,14 +3,33 @@ import { describe, expect, it } from "vitest";
 import {
   assertAbsoluteHttpUrl,
   contactCtas,
+  hoursRange,
+  mapsDirectionsUrl,
+  mapsEmbedUrl,
+  postalAddress,
   siteConfig,
   whatsappLink,
 } from "./site";
 
 describe("siteConfig", () => {
-  it("openingSoon is true with Em breve label", () => {
-    expect(siteConfig.openingSoon).toBe(true);
-    expect(siteConfig.openingSoonLabel).toBe("Em breve");
+  it("records the opening day and the published address", () => {
+    expect(siteConfig.openedOn).toBe("2026-12-14");
+    expect(postalAddress()).toBe(
+      "Rua Olímpio Pereira, 181 — casa 1, Parada Modelo, Guapimirim - RJ, 25943-563",
+    );
+  });
+
+  it("publishes weekday and saturday hours", () => {
+    const hours = siteConfig.openingHours.map(
+      (item) => `${item.label}: ${hoursRange(item)}`,
+    );
+    expect(hours).toEqual(["Segunda a sexta: 8h às 18h", "Sábado: 9h às 16h"]);
+  });
+
+  it("no faq still says the clinic has not opened", () => {
+    for (const faq of siteConfig.faqs) {
+      expect(`${faq.question} ${faq.answer}`).not.toMatch(/ainda não|abertura|em breve/i);
+    }
   });
 
   it("instagramUrl is the megavetpet profile", () => {
@@ -62,6 +81,31 @@ describe("contactCtas", () => {
     });
     expect(ctas.some((cta) => cta.label === "WhatsApp")).toBe(false);
     expect(ctas.some((cta) => cta.label === "Instagram")).toBe(true);
+  });
+});
+
+describe("google maps links", () => {
+  it("embeds the street address without the unit", () => {
+    const url = new URL(mapsEmbedUrl());
+    expect(url.origin).toBe("https://maps.google.com");
+    expect(url.searchParams.get("output")).toBe("embed");
+    expect(url.searchParams.get("q")).toBe(
+      "Rua Olímpio Pereira, 181, Guapimirim - RJ, 25943-563",
+    );
+  });
+
+  it("opens directions to the same place", () => {
+    const url = new URL(mapsDirectionsUrl());
+    expect(url.searchParams.get("api")).toBe("1");
+    expect(url.searchParams.get("destination")).toBe(
+      new URL(mapsEmbedUrl()).searchParams.get("q"),
+    );
+  });
+});
+
+describe("hoursRange", () => {
+  it("keeps minutes only when they are not zero", () => {
+    expect(hoursRange({ opens: "08:30", closes: "12:00" })).toBe("8h30 às 12h");
   });
 });
 

@@ -1,6 +1,6 @@
 ---
 import "../styles/global.css";
-import { siteConfig } from "../content/site";
+import { mapsDirectionsUrl, siteConfig } from "../content/site";
 
 interface Props {
   title?: string;
@@ -26,7 +26,9 @@ const canonical = new URL(canonicalPath, siteConfig.siteUrl).toString();
 const imageUrl = new URL(ogImage, siteConfig.siteUrl).toString();
 const isLanding = canonicalPath === "/";
 const ogTitle = isLanding ? "Mega Vet e Pet" : title;
-const ogDescription = isLanding ? "Clínica veterinária. Em breve." : description;
+const ogDescription = isLanding
+  ? `Clínica veterinária para cães e gatos em ${siteConfig.neighborhood}, ${siteConfig.city}.`
+  : description;
 const ogImagePath = isLanding ? "/icon.png" : ogImage;
 const ogImageUrl = new URL(ogImagePath, siteConfig.siteUrl).toString();
 
@@ -38,8 +40,7 @@ const localBusiness = {
   url: siteConfig.siteUrl,
   image: imageUrl,
   description: siteConfig.seoDescription,
-  telephone: "+5521985115209",
-  email: undefined,
+  telephone: siteConfig.telephone,
   taxID: siteConfig.cnpj,
   areaServed: {
     "@type": "City",
@@ -47,11 +48,24 @@ const localBusiness = {
   },
   address: {
     "@type": "PostalAddress",
+    streetAddress: siteConfig.streetAddress,
     addressLocality: siteConfig.city,
     addressRegion: siteConfig.state,
+    postalCode: siteConfig.postalCode,
     addressCountry: "BR",
-    streetAddress: siteConfig.neighborhood,
   },
+  geo: {
+    "@type": "GeoCoordinates",
+    latitude: siteConfig.geo.latitude,
+    longitude: siteConfig.geo.longitude,
+  },
+  hasMap: mapsDirectionsUrl(),
+  openingHoursSpecification: siteConfig.openingHours.map((item) => ({
+    "@type": "OpeningHoursSpecification",
+    dayOfWeek: item.days,
+    opens: item.opens,
+    closes: item.closes,
+  })),
   sameAs: [siteConfig.instagramUrl],
   knowsAbout: [
     "Consulta veterinária",

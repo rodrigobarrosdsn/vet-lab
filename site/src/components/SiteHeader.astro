@@ -1,8 +1,8 @@
 ---
 import { siteConfig, whatsappLink } from "../content/site";
 
-const waitlist = whatsappLink(
-  "Olá! Quero ser avisado(a) quando a Mega Vet e Pet abrir.",
+const schedule = whatsappLink(
+  "Olá! Vim pelo site e quero agendar um atendimento na Mega Vet e Pet.",
 );
 ---
 
@@ -16,11 +16,12 @@ const waitlist = whatsappLink(
       <a href="/#equipe">Equipe</a>
       <a href="/#faq">FAQ</a>
       <a href="/blog/">Blog</a>
+      <a href="/#como-chegar">Como chegar</a>
       <a href="/#contato">Contato</a>
     </nav>
     {
-      waitlist && (
-        <a class="btn topbar__cta" href={waitlist} rel="noopener noreferrer" target="_blank">
+      schedule && (
+        <a class="btn topbar__cta" href={schedule} rel="noopener noreferrer" target="_blank">
           WhatsApp
         </a>
       )
