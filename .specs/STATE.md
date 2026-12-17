@@ -88,7 +88,7 @@
 - **Trade-off**: no lead capture API on day-1; final domain string still pending purchase.
 - **Scope**: `institutional-site`
 - **Date**: 2026-12-06
-- **Status**: active
+- **Status**: superseded in part by AD-018 (the repo folder `site/`; the site now lives in the private repository `megavetpet`)
 
 ### AD-012
 - **Decision**: Institutional domain **titular** must be the company (CNPJ Mega Vet e Pet BCJ LTDA). Rodrigo is technical contact / DNS operator with access; Carol (or another sócia) must retain owner/admin access on the registrar account so the clinic owns the asset. Rodrigo must not be the sole personal owner of the company domain.
@@ -104,7 +104,7 @@
 - **Trade-off**: Astro stack distinct from `web/` Next.js — intentional decoupling.
 - **Scope**: `institutional-site`, DNS
 - **Date**: 2026-12-06
-- **Status**: active
+- **Status**: superseded in part by AD-018 (the repo folder `site/`; the site now lives in the private repository `megavetpet`)
 
 ### AD-014
 - **Decision**: SaaS HTTP API uses versioned REST under `/v1/...`, modeled on SAQ backoffice conventions (plural resources, Bearer JWT, per-route scopes, Role/Policy/User shape as groups/permissions/staff) without importing SAQ packages. Institutional site stays a separate deploy with no shared login.
@@ -138,6 +138,14 @@
 - **Date**: 2026-12-07
 - **Status**: active
 
+### AD-018
+- **Decision**: The Mega Vet institutional site lives in the owner's private repository `megavetpet`, with its commit history, the `institutional-site` spec, and the build gate. vet-lab keeps no site code. The Vercel project `megavetpet-site` deploys from that repository with no Root Directory.
+- **Reason**: User 2026-12-17: "precisamos isolar o repositório do site institucional do vet-lab, pois ele é um projeto ope source."
+- **Trade-off**: The site's past commits stay in vet-lab's public history. Rewriting that history was not asked for.
+- **Scope**: `institutional-site`, the Vercel project. Supersedes in part AD-011 and AD-013 (the repo folder `site/` and the Root Directory `site/`). Their other clauses stay in force.
+- **Date**: 2026-12-17
+- **Status**: active
+
 ## Handoff
 
 - **Feature**: agenda and crm-basic are done and waiting for merge. `.specs/features/access-profiles/` has an approved spec (its parity section is not approved) and drafted tasks
@@ -149,4 +157,4 @@
 - **Parked**: the document-template editor lives on branch `wip/document-templates`, with no PR. It has no spec, and the `documents` spec does not use it as a source. User 2026-12-09: "guarda o editor no branch wip".
 - **Uncommitted files**: none
 - **Branch**: `feat/agenda-crm`
-- **Open Graph**: https://megavetpet.com.br uses `site/public/icon.png` (1024×1024) as `og:image` (`https://megavetpet.com.br/icon.png` returns 200). Landing title "Mega Vet e Pet", description "Clínica veterinária. Em breve." App metadata in `web/app/layout.tsx` uses relative `/icon.png`; description "Acesso da equipe à clínica." No tutor or pet data in the preview tags. No public app URL yet. The API is not required for this preview. User request 2026-12-07: "usa a foto da thumb di favicon".
+- **Open Graph**: https://megavetpet.com.br uses `public/icon.png` of the `megavetpet` repository (1024×1024) as `og:image` (`https://megavetpet.com.br/icon.png` returns 200). Landing title "Mega Vet e Pet", description "Clínica veterinária. Em breve." App metadata in `web/app/layout.tsx` uses relative `/icon.png`; description "Acesso da equipe à clínica." No tutor or pet data in the preview tags. No public app URL yet. The API is not required for this preview. User request 2026-12-07: "usa a foto da thumb di favicon".

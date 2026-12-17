@@ -20,7 +20,7 @@ The reference product has an in-app site builder with settings, a slideshow, hig
 
 | Feature | Reason |
 | --- | --- |
-| Replacing the Astro landing in `site/` | AD-017. `institutional-site` stays the public deploy |
+| Replacing the Astro landing (private repository `megavetpet`, AD-018) | AD-017. `institutional-site` stays the public deploy |
 | Login on the institutional host | AD-006 |
 | Settings fields | The settings page did not render |
 | Vendor screens | Not product features (AD-017) |
@@ -74,7 +74,7 @@ The reference product has an in-app site builder with settings, a slideshow, hig
 10. IF the caller has no valid access JWT THEN the system SHALL return HTTP 401
 11. IF the caller lacks the site-cms permission THEN the system SHALL return HTTP 403
 
-**Independent Test**: Save a slide, a highlight, a page, and a message in the staff app. The public landing still builds from `site/` and still has no login. Settings opens with no required mystery field.
+**Independent Test**: Save a slide, a highlight, a page, and a message in the staff app. The public landing still builds from its own repository (AD-018) and still has no login. Settings opens with no required mystery field.
 
 ---
 

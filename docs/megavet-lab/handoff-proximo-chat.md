@@ -6,7 +6,7 @@ Contexto da sessão anterior estourado. Use estes arquivos como âncora.
 
 | Item | Estado | Onde |
 | --- | --- | --- |
-| Site institucional Mega Vet | Shipped (SEO, blog, favicon); DNS A/CNAME ok; HTTPS depende cert Vercel | `site/`, domínio `megavetpet.com.br`, Vercel `megavetpet-site` |
+| Site institucional Mega Vet | Shipped (SEO, blog, favicon); DNS A/CNAME ok; HTTPS depende cert Vercel | repositório privado `megavetpet` (fora do vet-lab desde 17/12/2026), domínio `megavetpet.com.br`, Vercel `megavetpet-site` |
 | `staff-rbac` | **26/26 Done** | branch `feat/staff-rbac`, `.specs/features/staff-rbac/` |
 | `tutors-pets` | Spec **draft** (não aprovado); Q1–Q8 abertas | `.specs/features/tutors-pets/spec.md` |
 | `agenda` / `crm-basic` | Ainda não especificados | AD-007 |
