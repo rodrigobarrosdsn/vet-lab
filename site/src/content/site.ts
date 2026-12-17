@@ -14,20 +14,34 @@ export type FaqItem = { question: string; answer: string };
 
 export type DiffItem = { title: string; blurb: string };
 
+export type OpeningHours = {
+  /** Human label, e.g. "Segunda a sexta". */
+  label: string;
+  /** schema.org day names, e.g. ["Monday", "Tuesday"]. */
+  days: string[];
+  opens: string;
+  closes: string;
+};
+
+export type GeoPoint = { latitude: number; longitude: number };
+
 export type SiteConfig = {
   brand: string;
   siteUrl: string;
   tagline: string;
   headline: string;
   seoDescription: string;
-  openingSoon: boolean;
-  openingSoonLabel: string;
+  openedOn: string;
   speciesLine: string;
   locationLine: string;
   neighborhood: string;
   city: string;
   state: string;
-  address: string | null;
+  streetAddress: string;
+  postalCode: string;
+  geo: GeoPoint;
+  openingHours: OpeningHours[];
+  telephone: string;
   instagramUrl: string;
   instagramHandle: string;
   whatsappUrl: string | null;
@@ -66,17 +80,28 @@ export const siteConfig: SiteConfig = {
   legalName: "Mega Vet e Pet BCJ LTDA",
   headline: "Clínica veterinária para cães e gatos em Guapimirim",
   tagline:
-    "Atendimento clínico e cirúrgico com equipe especializada — em breve em Parada Modelo.",
+    "Consultas, vacinas, exames e cirurgias, com consultórios separados para cães e gatos e centro cirúrgico próprio.",
   seoDescription:
-    "Mega Vet e Pet: clínica veterinária em Parada Modelo, Guapimirim/RJ, para cães e gatos. Consultas, vacinação, cirurgia e anestesia. Em breve — fale no WhatsApp.",
-  openingSoon: true,
-  openingSoonLabel: "Em breve",
+    "Clínica veterinária em Parada Modelo, Guapimirim/RJ. Consultas, vacinas, exames e cirurgias para cães e gatos. Agende pelo WhatsApp (21) 98511-5209.",
+  openedOn: "2026-12-14",
   speciesLine: "Cães e gatos",
   locationLine: "Parada Modelo · Guapimirim / RJ",
   neighborhood: "Parada Modelo",
   city: "Guapimirim",
   state: "RJ",
-  address: null,
+  streetAddress: "Rua Olímpio Pereira, 181 — casa 1",
+  postalCode: "25943-563",
+  geo: { latitude: -22.5472724, longitude: -42.9837569 },
+  openingHours: [
+    {
+      label: "Segunda a sexta",
+      days: ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+      opens: "08:00",
+      closes: "18:00",
+    },
+    { label: "Sábado", days: ["Saturday"], opens: "09:00", closes: "16:00" },
+  ],
+  telephone: "+5521985115209",
   instagramUrl: assertAbsoluteHttpUrl("https://www.instagram.com/megavetpet/"),
   instagramHandle: "@megavetpet",
   whatsappUrl: assertAbsoluteHttpUrl("https://wa.me/5521985115209"),
@@ -89,14 +114,14 @@ export const siteConfig: SiteConfig = {
         "Três sócias veterinárias sob o mesmo teto — cirurgia, anestesia, clínica e gestão alinhadas no cuidado do pet e do tutor.",
     },
     {
-      title: "Foco em cães e gatos",
+      title: "Cães de um lado, gatos do outro",
       blurb:
-        "Protocolos pensados para a rotina da família pet: prevenção, clínica e procedimentos com clareza.",
+        "Consultórios separados: o gato é atendido num espaço só dele, sem cheiro de cão, com manuseio gentil e tempo para se ambientar.",
     },
     {
-      title: "Comunicação direta",
+      title: "Agenda pelo WhatsApp",
       blurb:
-        "WhatsApp e Instagram para tirar dúvidas e acompanhar a abertura — sem burocracia de formulário.",
+        "Marque consulta, vacina ou exame direto no WhatsApp — sem burocracia de formulário.",
     },
   ],
   services: [
@@ -158,32 +183,70 @@ export const siteConfig: SiteConfig = {
   ],
   faqs: [
     {
-      question: "A clínica já está aberta?",
-      answer:
-        "Ainda não. Estamos em fase de implantação em Parada Modelo, Guapimirim. Acompanhe a abertura pelo Instagram e WhatsApp.",
-    },
-    {
-      question: "Quais animais vocês atendem?",
-      answer:
-        "O foco inicial é atendimento a cães e gatos. Se tiver dúvida sobre outro pet, fale conosco no WhatsApp.",
-    },
-    {
-      question: "Como faço para entrar na lista de interessados?",
-      answer:
-        "Chame no WhatsApp dizendo que quer ser avisado(a) da abertura. Respondemos por lá.",
-    },
-    {
       question: "Onde fica a Mega Vet e Pet?",
       answer:
-        "Em Parada Modelo, Guapimirim / RJ. O endereço completo será publicado assim que a unidade estiver pronta para receber visitas.",
+        "Na Rua Olímpio Pereira, 181 — casa 1, Parada Modelo, Guapimirim / RJ (CEP 25943-563). A rota pelo Google Maps está na seção Como chegar.",
     },
     {
-      question: "Posso falar com a equipe antes da abertura?",
+      question: "Qual o horário de atendimento?",
       answer:
-        "Sim. Use o WhatsApp ou o Instagram @megavetpet para dúvidas sobre serviços e abertura.",
+        "De segunda a sexta, das 8h às 18h, e aos sábados, das 9h às 16h.",
+    },
+    {
+      question: "Como agendo uma consulta?",
+      answer:
+        "Pelo WhatsApp (21) 98511-5209. Respondemos por lá e combinamos o melhor horário para o seu pet.",
+    },
+    {
+      question: "Cães e gatos são atendidos no mesmo consultório?",
+      answer:
+        "Não. Cada um tem o seu. O gato é atendido num espaço só dele, sem cheiro de cão, e os cães ganham um consultório próprio para serem examinados com calma.",
+    },
+    {
+      question: "Vocês fazem exames?",
+      answer:
+        "Sim. Com hora marcada, especialistas parceiros atendem na própria clínica: raio-X, ultrassom, cardiologia, dermatologia, nefrologia e outras áreas.",
     },
   ],
 };
+
+/** One-line postal address, as printed on the page. */
+export function postalAddress(config: SiteConfig = siteConfig): string {
+  return `${config.streetAddress}, ${config.neighborhood}, ${config.city} - ${config.state}, ${config.postalCode}`;
+}
+
+/** Address without the unit ("casa 1"), which Google's geocoder does not resolve. */
+function mapsQuery(config: SiteConfig): string {
+  const street = config.streetAddress.split(" — ")[0];
+  return `${street}, ${config.city} - ${config.state}, ${config.postalCode}`;
+}
+
+/** Keyless Google Maps iframe centered on the clinic. */
+export function mapsEmbedUrl(config: SiteConfig = siteConfig): string {
+  const url = new URL("https://maps.google.com/maps");
+  url.searchParams.set("q", mapsQuery(config));
+  url.searchParams.set("z", "16");
+  url.searchParams.set("hl", "pt-BR");
+  url.searchParams.set("output", "embed");
+  return url.toString();
+}
+
+/** Google Maps directions to the clinic (Maps URLs API). */
+export function mapsDirectionsUrl(config: SiteConfig = siteConfig): string {
+  const url = new URL("https://www.google.com/maps/dir/");
+  url.searchParams.set("api", "1");
+  url.searchParams.set("destination", mapsQuery(config));
+  return url.toString();
+}
+
+/** "8h às 18h" from "08:00" / "18:00". */
+export function hoursRange(item: Pick<OpeningHours, "opens" | "closes">): string {
+  const short = (value: string) => {
+    const [h, m] = value.split(":");
+    return m === "00" ? `${Number(h)}h` : `${Number(h)}h${m}`;
+  };
+  return `${short(item.opens)} às ${short(item.closes)}`;
+}
 
 export type ContactCta = { label: string; href: string };
 

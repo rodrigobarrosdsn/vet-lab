@@ -22,6 +22,6 @@ Filhotes, idosos e pets com doenças crônicas se beneficiam de rotina preventiv
 
 ## Em Guapimirim
 
-A **Mega Vet e Pet** está chegando a **Parada Modelo** para oferecer consulta, vacinação e suporte cirúrgico/anestésico. Enquanto a abertura não acontece, use o WhatsApp para tirar dúvidas com a equipe.
+A **Mega Vet e Pet** atende em **Parada Modelo** (Rua Olímpio Pereira, 181 — casa 1), de segunda a sexta das 8h às 18h e aos sábados das 9h às 16h, com consulta, vacinação, exames e cirurgia. Agende ou tire dúvidas pelo WhatsApp (21) 98511-5209.
 
-Se o seu pet apresenta algum sinal acima **agora**, procure atendimento de emergência disponível na sua região — não espere a abertura de nenhuma clínica.
+Se o seu pet apresenta algum sinal acima **agora**, procure atendimento imediato — fora do nosso horário, vá ao serviço de emergência mais próximo.

@@ -1,20 +1,19 @@
 ---
 import HeroMedia from "./HeroMedia.astro";
-import { siteConfig, whatsappLink } from "../content/site";
+import { hoursRange, siteConfig, whatsappLink } from "../content/site";
 
-const waitlist = whatsappLink(
-  "Olá! Quero ser avisado(a) quando a Mega Vet e Pet abrir em Guapimirim.",
+const schedule = whatsappLink(
+  "Olá! Quero agendar um atendimento na Mega Vet e Pet.",
 );
+const hours = siteConfig.openingHours
+  .map((item) => `${item.label} ${hoursRange(item)}`)
+  .join(" · ");
 ---
 
 <header class="hero" id="topo">
   <HeroMedia />
   <div class="hero__content fade-up">
-    {
-      siteConfig.openingSoon && (
-        <p class="hero__status">{siteConfig.openingSoonLabel} · lista de interessados aberta</p>
-      )
-    }
+    <p class="hero__status">De portas abertas · {hours}</p>
     <p class="hero__brand">{siteConfig.brand}</p>
     <h1 class="hero__headline">{siteConfig.headline}</h1>
     <p class="hero__tagline">{siteConfig.tagline}</p>
@@ -24,15 +23,13 @@ const waitlist = whatsappLink(
     </ul>
     <div class="hero__actions">
       {
-        waitlist && (
-          <a class="btn" href={waitlist} rel="noopener noreferrer" target="_blank">
-            Quero ser avisado no WhatsApp
+        schedule && (
+          <a class="btn" href={schedule} rel="noopener noreferrer" target="_blank">
+            Agendar pelo WhatsApp
           </a>
         )
       }
-      <a class="btn btn-ghost" href={siteConfig.instagramUrl} rel="noopener noreferrer" target="_blank">
-        Seguir {siteConfig.instagramHandle}
-      </a>
+      <a class="btn btn-ghost" href="/#como-chegar">Como chegar</a>
     </div>
   </div>
 </header>

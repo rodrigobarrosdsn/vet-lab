@@ -8,14 +8,14 @@ const posts = (await getCollection("blog"))
   .filter((post) => !post.data.draft)
   .sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 
-const waitlist = whatsappLink(
-  "Olá! Li o blog da Mega Vet e Pet e quero saber da abertura.",
+const cta = whatsappLink(
+  "Olá! Li o blog da Mega Vet e Pet e quero agendar um atendimento.",
 );
 ---
 
 <BaseLayout
   title={`Blog | ${siteConfig.brand} — cuidados pet em Guapimirim`}
-  description="Conteúdos sobre saúde de cães e gatos, prevenção e a chegada da Mega Vet e Pet a Parada Modelo, Guapimirim/RJ."
+  description="Conteúdos sobre saúde de cães e gatos, prevenção e o atendimento da Mega Vet e Pet em Parada Modelo, Guapimirim/RJ."
   canonicalPath="/blog/"
 >
   <SiteHeader />
@@ -42,9 +42,9 @@ const waitlist = whatsappLink(
       }
     </ul>
     {
-      waitlist && (
+      cta && (
         <p class="blog-index__cta">
-          <a class="btn" href={waitlist} rel="noopener noreferrer" target="_blank">
+          <a class="btn" href={cta} rel="noopener noreferrer" target="_blank">
             Falar no WhatsApp
           </a>
         </p>

@@ -22,4 +22,4 @@ A **vacinação** é uma das formas mais eficazes de proteger cães e gatos cont
 
 ## Na Mega Vet e Pet
 
-Em **Parada Modelo, Guapimirim**, vamos oferecer orientação de protocolo vacinal junto com a rotina clínica. Quer receber o aviso de abertura ou tirar uma dúvida sobre vacinas? Fale conosco no WhatsApp.
+Em **Parada Modelo, Guapimirim**, a gente monta o protocolo vacinal do seu pet junto com a rotina clínica. Quer agendar a vacina ou tirar uma dúvida? Fale conosco no WhatsApp (21) 98511-5209.
