@@ -7,7 +7,7 @@ export const groupSchema = z.object({
     .trim()
     .min(1, SchemaMessageTypes.REQUIRED_FIELD)
     .max(100, SchemaMessageTypes.MAX_CARACTERS(100)),
-  permission_ids: z.array(z.number()).min(1, "Escolha pelo menos uma permissão."),
+  permission_ids: z.array(z.number()),
 });
 
 export type GroupValues = z.infer<typeof groupSchema>;
