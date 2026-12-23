@@ -5,12 +5,12 @@ from main.schemas.permissions import PermissionSchema
 
 class GroupCreateSchema(BaseModel):
     name: str = Field(min_length=1, max_length=100)
-    permission_ids: list[int] = Field(min_length=1)
+    permission_ids: list[int]
 
 
 class GroupUpdateSchema(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=100)
-    permission_ids: list[int] | None = Field(default=None, min_length=1)
+    permission_ids: list[int] | None = None
 
 
 class GroupSchema(BaseModel):
