@@ -1,0 +1,3 @@
+# Test tools, installed only in the `dev` image target.
+-r requirements.txt
+pytest==8.3.4
