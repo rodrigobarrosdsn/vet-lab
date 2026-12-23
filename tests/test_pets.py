@@ -21,7 +21,7 @@ PET_FIELDS = {
 }
 
 
-def _headers(client, make_staff, group_name="Reception", tenant=None):
+def _headers(client, make_staff, group_name="Recepcionista", tenant=None):
     user, password = make_staff(group_name, tenant=tenant)
     slug = tenant.slug if tenant is not None else "megavet"
     token = login(client, user.email, password, tenant_slug=slug).json()["access_token"]
@@ -58,7 +58,7 @@ def _create_tutor(client, headers):
 
 
 def test_create_pet_returns_201_when_manage_scope(client, db, make_staff) -> None:
-    user, headers = _headers(client, make_staff, "Reception")
+    user, headers = _headers(client, make_staff, "Recepcionista")
     tutor_id = _create_tutor(client, headers)
     raw_name = f"Pet {uuid.uuid4().hex[:8]}"
 
@@ -104,7 +104,7 @@ def test_create_pet_returns_201_when_manage_scope(client, db, make_staff) -> Non
 def test_create_pet_returns_404_when_tutor_other_tenant(
     client, db, make_staff, make_tenant
 ) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
+    _, headers = _headers(client, make_staff, "Recepcionista")
     other = make_tenant()
     _, other_headers = _headers(client, make_staff, "Admin", tenant=other)
     foreign_tutor_id = _create_tutor(client, other_headers)
@@ -130,7 +130,7 @@ def test_create_pet_returns_404_when_tutor_other_tenant(
 
 
 def test_create_pet_returns_422_when_species_invalid(client, db, make_staff) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
+    _, headers = _headers(client, make_staff, "Recepcionista")
     tutor_id = _create_tutor(client, headers)
     before = _pet_count(db)
 
@@ -155,7 +155,7 @@ def test_create_pet_returns_422_when_species_invalid(client, db, make_staff) -> 
 def test_list_pets_returns_only_tutor_pets_in_tenant(
     client, db, make_staff, make_tenant
 ) -> None:
-    user, headers = _headers(client, make_staff, "Reception")
+    user, headers = _headers(client, make_staff, "Recepcionista")
     other = make_tenant()
     _, other_headers = _headers(client, make_staff, "Admin", tenant=other)
     tutor_id = _create_tutor(client, headers)
@@ -202,7 +202,7 @@ def test_list_pets_returns_only_tutor_pets_in_tenant(
 
 
 def test_get_pet_returns_200_when_in_tenant(client, db, make_staff) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
+    _, headers = _headers(client, make_staff, "Recepcionista")
     tutor_id = _create_tutor(client, headers)
     created = client.post(
         "/v1/pets/", headers=headers, json=_pet_payload(tutor_id, species="other")
@@ -222,7 +222,7 @@ def test_get_pet_returns_200_when_in_tenant(client, db, make_staff) -> None:
 def test_get_pet_returns_404_when_other_tenant(
     client, db, make_staff, make_tenant
 ) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
+    _, headers = _headers(client, make_staff, "Recepcionista")
     other = make_tenant()
     _, other_headers = _headers(client, make_staff, "Admin", tenant=other)
     foreign_tutor_id = _create_tutor(client, other_headers)
@@ -239,7 +239,7 @@ def test_get_pet_returns_404_when_other_tenant(
 
 
 def test_update_pet_persists_when_manage_scope(client, db, make_staff) -> None:
-    user, headers = _headers(client, make_staff, "Reception")
+    user, headers = _headers(client, make_staff, "Recepcionista")
     tutor_id = _create_tutor(client, headers)
     created = client.post(
         "/v1/pets/",
@@ -286,8 +286,8 @@ def test_update_pet_persists_when_manage_scope(client, db, make_staff) -> None:
 def test_create_pet_returns_403_when_missing_manage_scope(
     client, db, make_staff
 ) -> None:
-    _, headers = _headers(client, make_staff, "Clinician")
-    _, manager = _headers(client, make_staff, "Reception")
+    _, headers = _headers(client, make_staff, "Veterinário")
+    _, manager = _headers(client, make_staff, "Recepcionista")
     tutor_id = _create_tutor(client, manager)
     created = client.post("/v1/pets/", headers=manager, json=_pet_payload(tutor_id))
     assert created.status_code == 201
@@ -311,7 +311,7 @@ def test_create_pet_returns_403_when_missing_manage_scope(
 
 
 def test_list_pets_returns_403_when_missing_read_scope(client, make_staff) -> None:
-    user, _ = make_staff("Clinician")
+    user, _ = make_staff("Veterinário")
     token, _ = create_access_token(user.id, user.tenant_id, [Scopes.STAFF_READ])
     headers = bearer(token)
     created_by = create_access_token(
@@ -340,7 +340,7 @@ def test_list_pets_returns_403_when_missing_read_scope(client, make_staff) -> No
 
 
 def test_create_pet_returns_400_when_tutor_id_missing(client, db, make_staff) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
+    _, headers = _headers(client, make_staff, "Recepcionista")
     before = _pet_count(db)
 
     response = client.post(
@@ -356,7 +356,7 @@ def test_create_pet_returns_400_when_tutor_id_missing(client, db, make_staff) ->
 
 
 def test_create_pet_returns_409_when_tutor_inactive(client, db, make_staff) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
+    _, headers = _headers(client, make_staff, "Recepcionista")
     tutor_id = _create_tutor(client, headers)
     db.expire_all()
     tutor = db.get(Tutor, tutor_id)
@@ -379,8 +379,8 @@ def test_create_pet_returns_409_when_tutor_inactive(client, db, make_staff) -> N
 def test_deactivate_pet_sets_inactive_when_manage_scope(
     client, db, make_staff, make_tenant
 ) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
-    _, reader = _headers(client, make_staff, "Clinician")
+    _, headers = _headers(client, make_staff, "Recepcionista")
+    _, reader = _headers(client, make_staff, "Veterinário")
     other = make_tenant()
     _, other_headers = _headers(client, make_staff, "Admin", tenant=other)
     tutor_id = _create_tutor(client, headers)
@@ -438,8 +438,8 @@ def test_deactivate_pet_sets_inactive_when_manage_scope(
 
 
 def test_reactivate_pet_sets_active_when_manage_scope(client, db, make_staff) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
-    _, reader = _headers(client, make_staff, "Clinician")
+    _, headers = _headers(client, make_staff, "Recepcionista")
+    _, reader = _headers(client, make_staff, "Veterinário")
     tutor_id = _create_tutor(client, headers)
     created = client.post(
         "/v1/pets/", headers=headers, json=_pet_payload(tutor_id, name="Returns")

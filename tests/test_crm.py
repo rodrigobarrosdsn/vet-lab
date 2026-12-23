@@ -23,7 +23,7 @@ SEED_NAMES = {
 }
 
 
-def _headers(client, make_staff, group_name="Reception", tenant=None):
+def _headers(client, make_staff, group_name="Recepcionista", tenant=None):
     user, password = make_staff(group_name, tenant=tenant)
     slug = tenant.slug if tenant is not None else "megavet"
     token = login(client, user.email, password, tenant_slug=slug).json()["access_token"]
@@ -149,7 +149,7 @@ def test_create_origin_returns_201_when_name_is_outside_ad008_list(
 def test_create_origin_returns_403_when_missing_manage_scope(
     client, make_staff
 ) -> None:
-    _user, headers = _headers(client, make_staff, "Clinician")
+    _user, headers = _headers(client, make_staff, "Veterinário")
     response = client.post(
         "/v1/crm/origins/", headers=headers, json={"name": "side door"}
     )
@@ -458,7 +458,7 @@ def test_list_clients_returns_401_when_no_token(client) -> None:
 def test_list_clients_returns_403_when_missing_read_scope(
     client, make_staff, make_tenant
 ) -> None:
-    _user, headers = _headers(client, make_staff, tenant=make_tenant())
+    _user, headers = _headers(client, make_staff, "Reception", tenant=make_tenant())
     response = client.get(
         "/v1/crm/clients/", headers=headers, params={"lifecycle": "archived"}
     )

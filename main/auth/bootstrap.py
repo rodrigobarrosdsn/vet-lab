@@ -8,11 +8,14 @@ from main.models import Group, StaffUser, Tenant
 
 logger = logging.getLogger(__name__)
 
+# The seeded group that holds the whole permission catalog.
+ADMIN_GROUP = "Administrador"
+
 
 async def bootstrap_admin(
     session: AsyncSession, *, tenant_slug: str, email: str, name: str, password: str
 ) -> None:
-    """Create the tenant's first active Admin user when it does not exist yet."""
+    """Create the tenant's first active administrator when it does not exist yet."""
     if not email or not password:
         return
     tenant = await session.scalar(select(Tenant).where(Tenant.slug == tenant_slug))
@@ -28,10 +31,12 @@ async def bootstrap_admin(
     if existing is not None:
         return
     admin_group = await session.scalar(
-        select(Group).where(Group.tenant_id == tenant.id, Group.name == "Admin")
+        select(Group).where(Group.tenant_id == tenant.id, Group.name == ADMIN_GROUP)
     )
     if admin_group is None:
-        logger.warning("Bootstrap admin skipped: no Admin group in %r.", tenant_slug)
+        logger.warning(
+            "Bootstrap admin skipped: no %s group in %r.", ADMIN_GROUP, tenant_slug
+        )
         return
     session.add(
         StaffUser(

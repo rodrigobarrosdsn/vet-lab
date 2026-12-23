@@ -20,20 +20,23 @@ insert into permissions (name, description) values
 
 insert into groups (tenant_id, name)
 select id, g.name
-from tenants, (values ('Admin'), ('Reception'), ('Clinician')) as g (name)
+from tenants, (values
+    ('Administrador'), ('Recepcionista'), ('Veterinário'), ('Esteticista'), ('Gestor')
+) as g (name)
 where slug = 'megavet';
 
+-- Esteticista and Gestor start empty: an administrator decides what they open.
 insert into group_permissions (group_id, permission_id)
 select g.id, p.id
 from groups g
 join tenants t on t.id = g.tenant_id and t.slug = 'megavet'
 join permissions p on
-    g.name = 'Admin'
-    or (g.name = 'Reception' and p.name in (
+    g.name = 'Administrador'
+    or (g.name = 'Recepcionista' and p.name in (
         'staff:read', 'permission:read',
         'tutor:read', 'tutor:manage', 'pet:read', 'pet:manage',
         'appointment:read', 'appointment:manage', 'crm:read', 'crm:manage'
     ))
-    or (g.name = 'Clinician' and p.name in (
+    or (g.name = 'Veterinário' and p.name in (
         'tutor:read', 'pet:read', 'appointment:read', 'appointment:manage', 'crm:read'
     ));

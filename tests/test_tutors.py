@@ -10,7 +10,7 @@ from tests.conftest import bearer, login
 TUTOR_FIELDS = {"id", "name", "phone", "email", "notes", "is_active", "created_at"}
 
 
-def _headers(client, make_staff, group_name="Reception", tenant=None):
+def _headers(client, make_staff, group_name="Recepcionista", tenant=None):
     user, password = make_staff(group_name, tenant=tenant)
     slug = tenant.slug if tenant is not None else "megavet"
     token = login(client, user.email, password, tenant_slug=slug).json()["access_token"]
@@ -35,7 +35,7 @@ def _tenant_count(db, tenant_id):
 
 
 def test_create_tutor_returns_201_when_manage_scope(client, db, make_staff) -> None:
-    user, headers = _headers(client, make_staff, "Reception")
+    user, headers = _headers(client, make_staff, "Recepcionista")
     raw_name = f"Tutor {uuid.uuid4().hex[:8]}"
     raw_phone = f"119{uuid.uuid4().hex[:8]}"
 
@@ -71,7 +71,7 @@ def test_create_tutor_returns_201_when_manage_scope(client, db, make_staff) -> N
 def test_create_tutor_returns_422_when_name_or_phone_blank(
     client, db, make_staff
 ) -> None:
-    user, headers = _headers(client, make_staff, "Reception")
+    user, headers = _headers(client, make_staff, "Recepcionista")
     before = _tenant_count(db, user.tenant_id)
     created = client.post("/v1/tutors/", headers=headers, json=_tutor_payload())
     assert created.status_code == 201
@@ -109,7 +109,7 @@ def test_create_tutor_returns_422_when_name_or_phone_blank(
 def test_list_tutors_returns_only_caller_tenant(
     client, db, make_staff, make_tenant
 ) -> None:
-    user, headers = _headers(client, make_staff, "Reception")
+    user, headers = _headers(client, make_staff, "Recepcionista")
     other = make_tenant()
     _, other_headers = _headers(client, make_staff, "Admin", tenant=other)
     mine = client.post("/v1/tutors/", headers=headers, json=_tutor_payload())
@@ -136,7 +136,7 @@ def test_list_tutors_returns_only_caller_tenant(
 
 
 def test_get_tutor_returns_200_when_in_tenant(client, db, make_staff) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
+    _, headers = _headers(client, make_staff, "Recepcionista")
     created = client.post("/v1/tutors/", headers=headers, json=_tutor_payload())
     tutor_id = created.json()["id"]
 
@@ -152,7 +152,7 @@ def test_get_tutor_returns_200_when_in_tenant(client, db, make_staff) -> None:
 def test_get_tutor_returns_404_when_other_tenant(
     client, db, make_staff, make_tenant
 ) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
+    _, headers = _headers(client, make_staff, "Recepcionista")
     other = make_tenant()
     _, other_headers = _headers(client, make_staff, "Admin", tenant=other)
     theirs = client.post("/v1/tutors/", headers=other_headers, json=_tutor_payload())
@@ -166,7 +166,7 @@ def test_get_tutor_returns_404_when_other_tenant(
 
 
 def test_update_tutor_persists_when_manage_scope(client, db, make_staff) -> None:
-    user, headers = _headers(client, make_staff, "Reception")
+    user, headers = _headers(client, make_staff, "Recepcionista")
     created = client.post(
         "/v1/tutors/",
         headers=headers,
@@ -203,7 +203,7 @@ def test_update_tutor_persists_when_manage_scope(client, db, make_staff) -> None
 
 
 def test_list_tutors_returns_403_when_missing_read_scope(client, make_staff) -> None:
-    user, _ = make_staff("Clinician")
+    user, _ = make_staff("Veterinário")
     token, _ = create_access_token(user.id, user.tenant_id, [Scopes.STAFF_READ])
     headers = bearer(token)
     created_by = create_access_token(
@@ -226,8 +226,8 @@ def test_list_tutors_returns_403_when_missing_read_scope(client, make_staff) -> 
 def test_create_tutor_returns_403_when_missing_manage_scope(
     client, db, make_staff
 ) -> None:
-    _, headers = _headers(client, make_staff, "Clinician")
-    _, manager = _headers(client, make_staff, "Reception")
+    _, headers = _headers(client, make_staff, "Veterinário")
+    _, manager = _headers(client, make_staff, "Recepcionista")
     created = client.post("/v1/tutors/", headers=manager, json=_tutor_payload())
     assert created.status_code == 201
     tutor_id = created.json()["id"]
@@ -252,7 +252,7 @@ def test_list_tutors_returns_401_when_no_token(client) -> None:
 
 
 def test_list_tutors_filters_by_q_on_name_or_phone(client, make_staff) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
+    _, headers = _headers(client, make_staff, "Recepcionista")
     suffix = uuid.uuid4().hex[:8]
     by_name = client.post(
         "/v1/tutors/",
@@ -299,7 +299,7 @@ def test_list_tutors_filters_by_q_on_name_or_phone(client, make_staff) -> None:
 
 
 def test_list_tutors_ignores_empty_q(client, make_staff) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
+    _, headers = _headers(client, make_staff, "Recepcionista")
     omitted = client.get("/v1/tutors/?limit=100", headers=headers)
     empty = client.get("/v1/tutors/?limit=100&q=", headers=headers)
 
@@ -313,7 +313,7 @@ def test_list_tutors_ignores_empty_q(client, make_staff) -> None:
 
 
 def test_tutor_response_excludes_crm_fields(client, db, make_staff) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
+    _, headers = _headers(client, make_staff, "Recepcionista")
     phone = f"119{uuid.uuid4().hex[:8]}"
     rejected = client.post(
         "/v1/tutors/",
@@ -343,8 +343,8 @@ def test_tutor_response_excludes_crm_fields(client, db, make_staff) -> None:
 def test_deactivate_tutor_sets_inactive_when_manage_scope(
     client, db, make_staff, make_tenant
 ) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
-    _, reader = _headers(client, make_staff, "Clinician")
+    _, headers = _headers(client, make_staff, "Recepcionista")
+    _, reader = _headers(client, make_staff, "Veterinário")
     other = make_tenant()
     _, other_headers = _headers(client, make_staff, "Admin", tenant=other)
     created = client.post("/v1/tutors/", headers=headers, json=_tutor_payload())
@@ -381,7 +381,7 @@ def test_deactivate_tutor_sets_inactive_when_manage_scope(
 
 
 def test_list_tutors_excludes_inactive_by_default(client, db, make_staff) -> None:
-    user, headers = _headers(client, make_staff, "Reception")
+    user, headers = _headers(client, make_staff, "Recepcionista")
     suffix = uuid.uuid4().hex[:8]
     created = client.post(
         "/v1/tutors/",
@@ -420,8 +420,8 @@ def test_list_tutors_excludes_inactive_by_default(client, db, make_staff) -> Non
 
 
 def test_reactivate_tutor_sets_active_when_manage_scope(client, db, make_staff) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
-    _, reader = _headers(client, make_staff, "Clinician")
+    _, headers = _headers(client, make_staff, "Recepcionista")
+    _, reader = _headers(client, make_staff, "Veterinário")
     suffix = uuid.uuid4().hex[:8]
     created = client.post(
         "/v1/tutors/",
@@ -449,7 +449,7 @@ def test_reactivate_tutor_sets_active_when_manage_scope(client, db, make_staff) 
 
 
 def test_delete_tutor_soft_deactivates_not_hard_delete(client, db, make_staff) -> None:
-    _, headers = _headers(client, make_staff, "Reception")
+    _, headers = _headers(client, make_staff, "Recepcionista")
     created = client.post("/v1/tutors/", headers=headers, json=_tutor_payload())
     tutor_id = created.json()["id"]
     before = db.scalar(select(func.count()).select_from(Tutor))
@@ -469,7 +469,7 @@ def test_delete_tutor_soft_deactivates_not_hard_delete(client, db, make_staff) -
 
 
 def test_create_tutor_allows_duplicate_phone_in_tenant(client, db, make_staff) -> None:
-    user, headers = _headers(client, make_staff, "Reception")
+    user, headers = _headers(client, make_staff, "Recepcionista")
     phone = f"77{uuid.uuid4().hex[:10]}"
     first = client.post(
         "/v1/tutors/",
