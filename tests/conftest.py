@@ -71,7 +71,7 @@ def make_staff(db, megavet):
     """Insert a staff user with a unique email; returns (user, plaintext password)."""
 
     def factory(
-        group_name="Reception", *, active=True, password=STAFF_PASSWORD, tenant=None
+        group_name="Recepcionista", *, active=True, password=STAFF_PASSWORD, tenant=None
     ):
         tenant = tenant or megavet
         group = db.scalar(

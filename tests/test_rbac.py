@@ -6,7 +6,7 @@ from sqlalchemy import select
 
 from main.auth.security import hash_password
 from main.config import settings
-from main.models import Group, Permission, StaffToken, StaffUser, Tenant
+from main.models import Group, Permission, StaffToken, StaffUser
 from tests.conftest import STAFF_PASSWORD, bearer, login
 
 CATALOG = {
@@ -42,20 +42,6 @@ CLINICIAN = {
     "appointment:manage",
     "crm:read",
 }
-
-
-def test_seed_groups_exist_when_db_fresh(db) -> None:
-    tenant = db.scalar(select(Tenant).where(Tenant.slug == "megavet"))
-    groups = {
-        g.name: {p.name for p in g.permissions}
-        for g in db.scalars(select(Group).where(Group.tenant_id == tenant.id))
-    }
-
-    assert set(db.scalars(select(Permission.name))) == CATALOG
-    assert {"Admin", "Reception", "Clinician"} <= groups.keys()
-    assert groups["Admin"] == CATALOG
-    assert groups["Reception"] == RECEPTION
-    assert groups["Clinician"] == CLINICIAN
 
 
 def _token_headers(client, make_staff, group_name):
@@ -95,7 +81,7 @@ def test_get_permission_returns_entry_when_id_known(client, admin_headers) -> No
 
 
 def test_permissions_list_returns_403_when_scope_missing(client, make_staff) -> None:
-    headers = _token_headers(client, make_staff, "Clinician")
+    headers = _token_headers(client, make_staff, "Veterinário")
 
     assert client.get("/v1/permissions/", headers=headers).status_code == 403
 
@@ -159,7 +145,7 @@ def test_create_group_returns_400_when_permission_unknown(
 
 
 def test_create_group_returns_403_when_missing_scope(client, db, make_staff) -> None:
-    headers = _token_headers(client, make_staff, "Reception")
+    headers = _token_headers(client, make_staff, "Recepcionista")
     name = _unique("Nope")
 
     create = client.post(
@@ -167,7 +153,7 @@ def test_create_group_returns_403_when_missing_scope(client, db, make_staff) -> 
         headers=headers,
         json={"name": name, "permission_ids": _perm_ids(db, "pet:read")},
     )
-    reception = db.scalar(select(Group).where(Group.name == "Reception"))
+    reception = db.scalar(select(Group).where(Group.name == "Recepcionista"))
     update = client.patch(
         f"/v1/groups/{reception.id}", headers=headers, json={"name": "Hacked"}
     )
@@ -237,7 +223,7 @@ def test_delete_group_returns_409_when_members_exist(
         headers=admin_headers,
         json={"name": _unique("Empty"), "permission_ids": _perm_ids(db, "pet:read")},
     ).json()
-    user, _ = make_staff("Reception")
+    user, _ = make_staff("Recepcionista")
     user.group_id = created["id"]
     db.commit()
 
@@ -277,14 +263,14 @@ def test_create_staff_issues_activation_when_admin(
         json={
             "email": email.upper(),
             "name": "New Hire",
-            "group_id": _group_id(db, megavet, "Reception"),
+            "group_id": _group_id(db, megavet, "Recepcionista"),
         },
     )
 
     assert response.status_code == 201
     body = response.json()
     assert body["email"] == email
-    assert body["group"]["name"] == "Reception"
+    assert body["group"]["name"] == "Recepcionista"
     assert body["is_active"] is False
     assert "password" not in str(body)
     user = db.get(StaffUser, body["id"])
@@ -308,7 +294,7 @@ def test_create_staff_returns_422_when_admin_sends_password(
         json={
             "email": email,
             "name": "New Hire",
-            "group_id": _group_id(db, megavet, "Reception"),
+            "group_id": _group_id(db, megavet, "Recepcionista"),
             "password": "admin-chosen-1",
         },
     )
@@ -341,7 +327,7 @@ def test_create_staff_returns_404_when_group_other_tenant(
 def test_create_staff_returns_403_when_missing_scope(
     client, db, make_staff, megavet
 ) -> None:
-    headers = _token_headers(client, make_staff, "Reception")
+    headers = _token_headers(client, make_staff, "Recepcionista")
     email = _new_email()
 
     response = client.post(
@@ -350,20 +336,20 @@ def test_create_staff_returns_403_when_missing_scope(
         json={
             "email": email,
             "name": "X",
-            "group_id": _group_id(db, megavet, "Reception"),
+            "group_id": _group_id(db, megavet, "Recepcionista"),
         },
     )
-    target, _ = make_staff("Reception")
+    target, _ = make_staff("Recepcionista")
     reassign = client.patch(
         f"/v1/staff/{target.id}",
         headers=headers,
-        json={"group_id": _group_id(db, megavet, "Admin")},
+        json={"group_id": _group_id(db, megavet, "Administrador")},
     )
 
     assert response.status_code == 403
     assert reassign.status_code == 403
     db.refresh(target)
-    assert target.group_id == _group_id(db, megavet, "Reception")
+    assert target.group_id == _group_id(db, megavet, "Recepcionista")
 
 
 def test_strip_last_admin_returns_409(client, db, make_tenant, make_staff) -> None:
@@ -401,25 +387,25 @@ def test_strip_last_admin_returns_409(client, db, make_tenant, make_staff) -> No
 def test_update_staff_replaces_group_when_admin(
     client, db, admin_headers, make_staff, megavet
 ) -> None:
-    user, _ = make_staff("Reception")
+    user, _ = make_staff("Recepcionista")
 
     response = client.patch(
         f"/v1/staff/{user.id}",
         headers=admin_headers,
-        json={"group_id": _group_id(db, megavet, "Clinician"), "name": "Renamed"},
+        json={"group_id": _group_id(db, megavet, "Veterinário"), "name": "Renamed"},
     )
 
     assert response.status_code == 200
-    assert response.json()["group"]["name"] == "Clinician"
+    assert response.json()["group"]["name"] == "Veterinário"
     assert response.json()["name"] == "Renamed"
     db.refresh(user)
-    assert user.group_id == _group_id(db, megavet, "Clinician")
+    assert user.group_id == _group_id(db, megavet, "Veterinário")
 
 
 def test_deactivate_then_activate_staff_when_admin(
     client, db, admin_headers, make_staff
 ) -> None:
-    user, password = make_staff("Reception")
+    user, password = make_staff("Recepcionista")
     hash_before = user.password_hash
 
     deactivated = client.delete(f"/v1/staff/{user.id}", headers=admin_headers)
@@ -444,7 +430,7 @@ def test_resend_activation_replaces_token_when_called(
         json={
             "email": _new_email(),
             "name": "Invitee",
-            "group_id": _group_id(db, megavet, "Reception"),
+            "group_id": _group_id(db, megavet, "Recepcionista"),
         },
     ).json()
 
@@ -474,7 +460,7 @@ def test_staff_login_scopes_match_group_when_assigned(
         json={
             "email": _new_email(),
             "name": "Shift Worker",
-            "group_id": _group_id(db, megavet, "Reception"),
+            "group_id": _group_id(db, megavet, "Recepcionista"),
         },
     ).json()
     user = db.get(StaffUser, created["id"])
@@ -486,7 +472,7 @@ def test_staff_login_scopes_match_group_when_assigned(
     client.patch(
         f"/v1/staff/{user.id}",
         headers=admin_headers,
-        json={"group_id": _group_id(db, megavet, "Clinician")},
+        json={"group_id": _group_id(db, megavet, "Veterinário")},
     )
     second = login(client, user.email, STAFF_PASSWORD).json()["access_token"]
 

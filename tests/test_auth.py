@@ -91,7 +91,7 @@ def _claims(token: str) -> dict:
 
 
 def test_login_returns_jwt_when_credentials_valid(client, db, make_staff) -> None:
-    user, password = make_staff("Clinician")
+    user, password = make_staff("Veterinário")
     group = db.get(Group, user.group_id)
 
     response = login(client, user.email, password)
@@ -144,7 +144,7 @@ def test_login_returns_401_when_tenant_slug_differs(client, make_staff) -> None:
 
 
 def test_me_returns_profile_when_bearer_valid(client, make_staff) -> None:
-    user, password = make_staff("Reception")
+    user, password = make_staff("Recepcionista")
     token = login(client, user.email, password).json()["access_token"]
 
     me = client.get("/v1/me", headers=bearer(token))
@@ -155,7 +155,7 @@ def test_me_returns_profile_when_bearer_valid(client, make_staff) -> None:
     assert body["id"] == user.id
     assert body["email"] == user.email
     assert body["tenant_id"] == user.tenant_id
-    assert body["group"]["name"] == "Reception"
+    assert body["group"]["name"] == "Recepcionista"
     assert body["mfa_enabled"] is False
     assert set(body["scopes"]) == set(_claims(token)["scopes"])
     assert scopes.status_code == 200
@@ -324,7 +324,7 @@ def test_reset_password_returns_400_when_password_short(
     assert login(client, user.email, password).status_code == 200
 
 
-def _invite(client, db, admin_headers, group_name="Reception"):
+def _invite(client, db, admin_headers, group_name="Recepcionista"):
     group_id = db.scalar(
         select(Group.id).where(
             Group.name == group_name,
@@ -463,7 +463,7 @@ def test_deactivate_voids_pending_activation_when_admin_deactivates(
     assert response.status_code == 400
 
 
-def _staff_headers(client, make_staff, group_name="Reception"):
+def _staff_headers(client, make_staff, group_name="Recepcionista"):
     user, password = make_staff(group_name)
     token = login(client, user.email, password).json()["access_token"]
     return user, password, bearer(token)
@@ -549,7 +549,7 @@ def test_mfa_disable_requires_totp_when_enrolled(client, db, make_staff) -> None
     assert db.get(StaffMfaDevice, user.id) is None
 
 
-def _mfa_user(client, make_staff, group_name="Reception"):
+def _mfa_user(client, make_staff, group_name="Recepcionista"):
     user, password, headers = _staff_headers(client, make_staff, group_name)
     secret, codes = enroll_mfa(client, headers)
     return user, password, secret, codes
@@ -578,7 +578,7 @@ def test_login_returns_mfa_token_when_mfa_enabled(client, make_staff) -> None:
 def test_mfa_challenge_returns_access_token_when_code_valid(
     client, db, make_staff
 ) -> None:
-    user, password, secret, _ = _mfa_user(client, make_staff, "Clinician")
+    user, password, secret, _ = _mfa_user(client, make_staff, "Veterinário")
     mfa_token = login(client, user.email, password).json()["mfa_token"]
 
     response = _challenge(client, mfa_token, totp_now(secret))
@@ -681,7 +681,7 @@ def test_admin_clear_mfa_allows_password_login(
 
 def test_admin_clear_mfa_returns_403_when_missing_scope(client, make_staff) -> None:
     target, _, _, _ = _mfa_user(client, make_staff)
-    _, _, headers = _staff_headers(client, make_staff, "Reception")
+    _, _, headers = _staff_headers(client, make_staff, "Recepcionista")
 
     response = client.delete(f"/v1/staff/{target.id}/mfa", headers=headers)
 

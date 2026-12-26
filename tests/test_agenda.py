@@ -28,7 +28,7 @@ OBSERVED_NAMES = {
 }
 
 
-def _headers(client, make_staff, group_name="Reception", tenant=None):
+def _headers(client, make_staff, group_name="Recepcionista", tenant=None):
     user, password = make_staff(group_name, tenant=tenant)
     slug = tenant.slug if tenant is not None else "megavet"
     token = login(client, user.email, password, tenant_slug=slug).json()["access_token"]
@@ -467,7 +467,7 @@ def test_create_appointment_returns_422_when_professional_not_in_tenant(
     user, headers, _tutor, _pet, _visit, _statuses, payload = _booking(
         client, db, make_staff
     )
-    outsider, _password = make_staff(tenant=make_tenant())
+    outsider, _password = make_staff("Reception", tenant=make_tenant())
     before = _appointment_count(db, user.tenant_id)
     payload["professional_id"] = outsider.id
 
@@ -482,7 +482,7 @@ def test_create_appointment_returns_403_when_missing_manage_scope(
     client, db, make_staff, make_tenant
 ) -> None:
     tenant = make_tenant()
-    user, headers = _headers(client, make_staff, tenant=tenant)
+    user, headers = _headers(client, make_staff, "Reception", tenant=tenant)
     before = _appointment_count(db, user.tenant_id)
 
     response = client.post(
@@ -639,7 +639,7 @@ def test_list_appointments_returns_401_when_no_token(client) -> None:
 def test_list_appointments_returns_403_when_missing_read_scope(
     client, make_staff, make_tenant
 ) -> None:
-    _user, headers = _headers(client, make_staff, tenant=make_tenant())
+    _user, headers = _headers(client, make_staff, "Reception", tenant=make_tenant())
     response = _list(client, headers)
     assert response.status_code == 403
 
