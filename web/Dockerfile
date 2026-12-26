@@ -1,5 +1,5 @@
 # Development image: Compose mounts the source over /web and runs `next dev`.
-# A production build (next build + next start) waits for a topic that deploys.
+# The production image is Dockerfile.prod.
 FROM node:22-alpine
 
 WORKDIR /web
