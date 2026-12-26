@@ -37,6 +37,22 @@ curl localhost:8000/health        # {"status":"ok"}
 - Concurrent bookings for one slot: `docker compose exec api python scripts/concurrent_bookings.py 50`
 - Reset the database (re-runs `db/init/*.sql`): `docker compose down -v`
 
+## Deploy
+
+[`docker-compose.prod.yml`](docker-compose.prod.yml) runs the production images behind Caddy, which gets the TLS certificate for `APP_HOST` and is the only service with published ports.
+
+```bash
+cp .env.prod.example .env.prod    # then replace every placeholder; git ignores this file
+docker compose --env-file .env.prod -f docker-compose.prod.yml up -d --build
+curl -fsS https://app.example.com/api/health    # your APP_HOST; {"status":"ok"}
+```
+
+- **Update:** `git pull`, then the same `up -d --build`.
+- **`--env-file .env.prod` goes in every command.** Without it Compose reads the development `.env` and stops because `APP_HOST` is missing.
+- **`APP_HOST` is fixed when the web image is built.** Changing it needs `--build`.
+- **Try it locally:** `APP_HOST=localhost` uses Caddy's own certificate authority, so call `curl -k`.
+- **Staging only, for now.** The database still starts from `db/init`, which inserts the lab's fictitious rows. Do not put real data in it.
+
 ## Pre-commit
 
 Every commit runs these checks:

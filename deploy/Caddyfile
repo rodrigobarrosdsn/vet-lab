@@ -1,0 +1,12 @@
+# The only public entry point. It answers for APP_HOST alone and talks to the web
+# server alone; the API is reached through the web server's /api rewrite.
+{$APP_HOST} {
+	encode zstd gzip
+	header Strict-Transport-Security "max-age=31536000"
+	reverse_proxy web:3000
+}
+
+# Any other host name on port 80. HTTPS needs no such rule: there is no certificate.
+http:// {
+	abort
+}

@@ -26,10 +26,10 @@ repos:
   - repo: local
     hooks:
       - id: forbid-env-file
-        name: forbid .env (put example values in .env.example)
-        entry: .env holds local secrets and must not be committed
+        name: forbid .env and .env.prod (example values go in the .example files)
+        entry: .env and .env.prod hold secrets and must not be committed
         language: fail
-        files: (^|/)\.env$
+        files: (^|/)\.env(\.prod)?$
   - repo: https://github.com/gitleaks/gitleaks
     rev: v8.30.0
     hooks:

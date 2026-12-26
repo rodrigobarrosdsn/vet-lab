@@ -21,7 +21,9 @@ services:
       - "1025:1025" # SMTP
 
   api:
-    build: .
+    build:
+      context: .
+      target: dev
     env_file: .env
     environment:
       SMTP_HOST: mailpit
